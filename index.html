@@ -122,26 +122,37 @@
   .sc-meta .pw { color: #fff; } .sc-meta .ws { color: #bfe3ff; }
   @keyframes slashIn { 0% { transform: translateX(-46px) skewX(-14deg); opacity: 0; }
     60% { transform: translateX(8px) skewX(-4deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+  .summon-art { max-width: 440px; margin: 2px auto 0; line-height: 0; }
+  .summon-art svg { width: 100%; height: auto; display: block; filter: drop-shadow(6px 6px 0 rgba(230,0,18,.55)); }
   .vs { font-family: "Archivo Black", sans-serif; font-size: 22px; color: #e60012; margin: 12px 0;
     text-shadow: 2px 2px 0 #fff; transform: rotate(-3deg); }
   .totals { font-size: 15px; font-weight: 900; }
   .cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
 
   /* 悪魔カード */
-  .card { width: 104px; min-height: 146px; background: linear-gradient(165deg, #1c1c22 0%, #0d0d12 70%);
+  .card { width: 118px; min-height: 196px; background: linear-gradient(165deg, #1c1c22 0%, #0d0d12 70%);
     color: #fff; border: 3px solid #fff; padding: 0 0 8px; text-align: center; position: relative;
     display: flex; flex-direction: column; align-items: stretch; user-select: none; overflow: hidden;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
+  .card .c-art { position: relative; line-height: 0; background: #111; }
+  .card .c-art svg { width: 100%; height: auto; display: block; }
+  .card .c-art::after { content: ""; position: absolute; inset: auto 0 0 0; height: 26px;
+    background: linear-gradient(transparent, rgba(0,0,0,.88)); pointer-events: none; }
+  .card .c-elem { position: absolute; right: 5px; bottom: 4px; z-index: 2; width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900;
+    color: #0a0a0a; background: #fff; border: 2px solid #0a0a0a; transform: rotate(-6deg);
+    box-shadow: 2px 2px 0 rgba(230,0,18,.9); }
   .card .c-top { display: flex; justify-content: space-between; align-items: center; gap: 4px;
-    background: #e60012; color: #fff; font-size: 10px; font-weight: 900; letter-spacing: .14em; padding: 4px 7px; }
+    background: #e60012; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: .04em; padding: 4px 6px;
+    white-space: nowrap; }
   .card.torso .c-top { background: #0057b8; } .card.left .c-top { background: #6a1bb0; }
   .card.equip .c-top { background: #b8860b; } .card.event { background: linear-gradient(165deg,#3d0006,#12000a 70%); }
   .card.event .c-top { background: #fff; color: #e60012; }
   .card .c-arcana { background: #0a0a0a; padding: 1px 6px; transform: skewX(-10deg); }
   .card .c-emblem { position: absolute; top: 30px; right: -6px; font-size: 62px; font-weight: 900; font-style: italic;
     color: rgba(255,255,255,.13); line-height: 1; pointer-events: none; }
-  .card .c-frag { font-size: 23px; font-weight: 900; font-style: italic; line-height: 1.3; word-break: break-all;
-    padding: 16px 4px 2px; text-shadow: 3px 3px 0 rgba(230,0,18,.8); position: relative; }
+  .card .c-frag { font-size: 24px; font-weight: 900; font-style: italic; line-height: 1.25; word-break: break-all;
+    padding: 3px 4px 0; text-shadow: 3px 3px 0 rgba(230,0,18,.8); position: relative; }
   .card .c-origin { font-size: 10px; font-weight: 700; color: #bbb; line-height: 1.35; padding: 0 4px; position: relative; }
   .card .c-stats { margin-top: auto; padding: 7px 8px 0; display: grid; gap: 4px; position: relative; }
   .card .st-row { display: flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 900; }
@@ -157,12 +168,12 @@
   .card.clickable:hover { transform: translateY(-4px) rotate(-1deg); }
   .card.selected { outline: 4px solid #ffd60a; outline-offset: -4px; transform: translateY(-8px) rotate(-1.5deg);
     box-shadow: 6px 8px 0 rgba(230,0,18,.9); }
-  .card.small { width: 88px; min-height: 128px; }
-  .card.small .c-frag { font-size: 18px; padding-top: 12px; }
-  .card.small .c-emblem { font-size: 48px; }
+  .card.small { width: 100px; min-height: 172px; }
+  .card.small .c-frag { font-size: 19px; }
+  .card.small .c-elem { width: 22px; height: 22px; font-size: 13px; }
   .hand { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 12px 0 4px; }
   .slots { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 12px 0; }
-  .slot { width: 104px; min-height: 146px; border: 3px dashed rgba(255,255,255,.45); background: rgba(255,255,255,.04);
+  .slot { width: 118px; min-height: 196px; border: 3px dashed rgba(255,255,255,.45); background: rgba(255,255,255,.04);
     display: flex; align-items: center; justify-content: center; color: #ddd; font-size: 14px; font-weight: 900;
     font-style: italic; text-align: center; padding: 4px;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%); }
@@ -184,15 +195,84 @@
   .pulse { animation: pulse 1.1s ease-in-out infinite; font-weight: 900; }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
   @media (max-width: 480px) {
-    .card { width: 88px; min-height: 132px; }
-    .slot { width: 88px; min-height: 132px; }
-    .card .c-frag { font-size: 19px; }
-    .card.small { width: 78px; min-height: 118px; }
+    .card { width: 104px; min-height: 182px; }
+    .slot { width: 104px; min-height: 182px; }
+    .card .c-frag { font-size: 21px; }
+    .card.small { width: 92px; min-height: 162px; }
+    .card.small .c-frag { font-size: 17px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .summon-cut, .pulse { animation: none; }
     button, .card.clickable { transition: none; }
   }
+
+  /* BGMコントロール（常時表示） */
+  #bgm-bar { position: fixed; z-index: 45; left: 50%; transform: translateX(-50%);
+    bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: flex; align-items: center; gap: 10px; background: rgba(10,10,10,.94);
+    border: 3px solid #fff; box-shadow: 5px 5px 0 rgba(230,0,18,.9); padding: 6px 12px 6px 6px;
+    clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%); max-width: calc(100vw - 16px); }
+  #bgm-bar button { min-height: 38px; padding: 6px 16px; font-size: 14px; white-space: nowrap; }
+  #bgm-bar .bgm-vol { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 900; letter-spacing: .1em; }
+  #bgm-bar input[type=range] { width: 86px; accent-color: #e60012; }
+  #bgm-bar .bgm-hint { font-size: 11px; font-weight: 700; color: #ffd9dc; white-space: nowrap; }
+  @media (max-width: 480px) { #bgm-bar .bgm-hint { display: none; } #bgm-bar input[type=range] { width: 64px; } }
+  body { padding-bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+
+  /* 召喚カットイン（全画面） */
+  #cutin { position: fixed; inset: 0; z-index: 80; display: none; overflow: hidden; cursor: pointer;
+    background: #050505; }
+  #cutin.open { display: block; }
+  #cutin .ci-bg { position: absolute; inset: -12% -20%; transform: rotate(-4deg);
+    background:
+      radial-gradient(circle, rgba(255,255,255,.20) 1.4px, transparent 1.5px) 0 0/16px 16px,
+      linear-gradient(100deg, #0a0a0a 0 34%, #e60012 34.2% 68%, #0a0a0a 68.2% 100%);
+    animation: ciBg .45s cubic-bezier(.16,1.2,.3,1) both; }
+  #cutin .ci-lines { position: absolute; inset: 0; opacity: .5;
+    background: repeating-linear-gradient(100deg, transparent 0 46px, rgba(255,255,255,.35) 46px 49px, transparent 49px 110px);
+    animation: ciLines .5s ease-out both; }
+  #cutin .ci-inner { position: relative; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding: 20px 14px 64px; }
+  #cutin .ci-label { font-family: "Archivo Black", sans-serif; letter-spacing: .55em; font-size: clamp(13px,3.4vw,18px);
+    background: #fff; color: #e60012; padding: 5px 14px 5px 22px; transform: skewX(-14deg);
+    animation: ciLabel .4s .05s cubic-bezier(.16,1.4,.3,1) both; }
+  #cutin .ci-art { width: min(97vw, 620px); line-height: 0; margin: -6px 0 -10px;
+    filter: drop-shadow(10px 10px 0 rgba(0,0,0,.65));
+    animation: ciArt .55s .08s cubic-bezier(.16,1.35,.3,1) both; }
+  #cutin .ci-art svg { width: 100%; height: auto; display: block; }
+  #cutin .ci-name { font-size: clamp(34px, 10vw, 76px); font-weight: 900; font-style: italic; line-height: 1.08;
+    max-width: 96vw; white-space: nowrap;
+    color: #fff; text-shadow: 6px 6px 0 #0a0a0a, -2px -2px 0 #0a0a0a, 2px -2px 0 #0a0a0a, -2px 2px 0 #0a0a0a;
+    word-break: break-all; animation: ciName .45s .18s cubic-bezier(.16,1.4,.3,1) both; }
+  #cutin .ci-meta { margin-top: 10px; background: #0a0a0a; border: 3px solid #fff; color: #fff;
+    font-weight: 900; font-size: clamp(12px,3.4vw,17px); line-height: 1.55; padding: 7px 16px; transform: skewX(-10deg);
+    max-width: 94vw;
+    box-shadow: 6px 6px 0 rgba(0,0,0,.6); animation: ciName .45s .28s cubic-bezier(.16,1.4,.3,1) both; }
+  #cutin .ci-meta .pw { color: #ff8f98; } #cutin .ci-meta .ws { color: #8fd0ff; }
+  #cutin .ci-skip { position: absolute; right: 16px;
+    bottom: calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    font-size: 12px; font-weight: 900; letter-spacing: .18em; color: #fff; background: rgba(0,0,0,.65);
+    border: 2px solid #fff; padding: 6px 14px; }
+  @keyframes ciBg { from { transform: rotate(-4deg) translateX(-70px) scale(1.15); opacity: 0; } to { transform: rotate(-4deg); opacity: 1; } }
+  @keyframes ciLines { from { transform: translateX(-160px); opacity: 0; } to { transform: none; opacity: .5; } }
+  @keyframes ciLabel { from { transform: skewX(-14deg) translateX(-90px); opacity: 0; } to { transform: skewX(-14deg); opacity: 1; } }
+  @keyframes ciArt { 0% { transform: translateX(120px) rotate(4deg) scale(.72); opacity: 0; }
+    65% { transform: translateX(-12px) rotate(-1.5deg) scale(1.04); opacity: 1; }
+    100% { transform: none; opacity: 1; } }
+  @keyframes ciName { from { transform: translateX(-110px) skewX(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  #cutin .ci-meta { animation-name: ciMeta; }
+  @keyframes ciMeta { from { transform: skewX(-10deg) translateX(90px); opacity: 0; } to { transform: skewX(-10deg); opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    #cutin .ci-bg, #cutin .ci-lines, #cutin .ci-label, #cutin .ci-art, #cutin .ci-name, #cutin .ci-meta { animation: none; }
+  }
+
+  /* ホームの召喚プレビュー */
+  .hero-preview { text-align: center; }
+  .hero-preview .hp-art { max-width: 460px; margin: 0 auto; line-height: 0; }
+  .hero-preview .hp-art svg { width: 100%; height: auto; display: block;
+    filter: drop-shadow(7px 7px 0 rgba(230,0,18,.55)); }
+  .hero-preview .hp-name { font-size: clamp(26px,7vw,38px); font-weight: 900; font-style: italic;
+    text-shadow: 4px 4px 0 #e60012; margin: 2px 0 8px; }
 
   #gh-bar { max-width:860px; margin:0 auto; padding:12px 12px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
   #gh-bar .gh-label { font-size:13px; font-weight:900; font-style:italic; color:#fff; margin-right:auto; }
@@ -240,6 +320,12 @@
     <button type="button" class="btn-gold gh-close" id="gh-close-guide">閉じる</button>
   </div>
 </div>
+<div id="bgm-bar" aria-label="BGMコントロール">
+  <button type="button" class="btn-gold" id="bgm-toggle">♪ BGM ON</button>
+  <span class="bgm-vol">音量 <input type="range" id="bgm-volume" min="0" max="100" value="55" aria-label="BGM音量"></span>
+  <span class="bgm-hint" id="bgm-hint">画面タップで再生開始</span>
+</div>
+<div id="cutin" role="dialog" aria-label="召喚カットイン"></div>
 <div id="app"></div>
 <script>
 "use strict";
@@ -326,6 +412,345 @@ function cardMeta(id) {
   return meta ? { arcana: meta[0], race: meta[1], element: meta[2] } : { arcana: "愚者", race: "夜魔", element: "念" };
 }
 var TYPE_LABEL = { right: "右腕", torso: "胴体", left: "左腕", equip: "装備", event: "イベント" };
+/* ================= 悪魔イラスト（オリジナルSVG生成） =================
+   種族でシルエット（翼・角・光輪など）、属性で配色、偉人ごとに
+   髪色・顔つき・髪型が変わる。公式素材は使っていない。 */
+var ELEM_PAL = {
+  "念": { main: "#9d4edd", deep: "#240046", accent: "#ff70a6", glow: "#e0aaff" },
+  "雷": { main: "#ffb703", deep: "#3a2a00", accent: "#ffe45e", glow: "#fff3b0" },
+  "火": { main: "#e63900", deep: "#3d0a00", accent: "#ffb703", glow: "#ffd60a" },
+  "呪": { main: "#5a189a", deep: "#10002b", accent: "#69f0ae", glow: "#b9fbc0" },
+  "斬": { main: "#457b9d", deep: "#0b2239", accent: "#e0fbfc", glow: "#ffffff" },
+  "祝": { main: "#f4a261", deep: "#4a2c00", accent: "#ffe8c2", glow: "#fff8e1" },
+  "核": { main: "#0096c7", deep: "#00333d", accent: "#80ffdb", glow: "#caf0f8" },
+  "風": { main: "#06a94d", deep: "#00331a", accent: "#ccff90", glow: "#eaffea" },
+  "氷": { main: "#219ebc", deep: "#00263d", accent: "#ade8f4", glow: "#e1f5fe" },
+  "神": { main: "#d4a017", deep: "#3a2a00", accent: "#fff3b0", glow: "#ffffff" },
+  "装": { main: "#b5651d", deep: "#2e1a05", accent: "#ffd60a", glow: "#ffe8c2" },
+  "滅": { main: "#e60012", deep: "#1a0003", accent: "#ff8f98", glow: "#ffd60a" }
+};
+function elemPal(element) { return ELEM_PAL[element] || ELEM_PAL["念"]; }
+var HAIR_COLORS = ["#14141c", "#f5f5f5", "#c1121f", "#1d4ed8", "#7b2cbf", "#c0c8d0",
+  "#f2c14e", "#0e9594", "#ff70a6", "#2a9d8f", "#5a3a1a", "#4361ee"];
+var RACE_SKIN = {
+  "夜魔": ["#e6d7ff", "#d8c7f5", "#f2e6ff"], "堕天使": ["#cfd4dc", "#b8bfca", "#e2e6ec"],
+  "魔王": ["#e8a08a", "#d97b5f", "#c95d43"], "闘鬼": ["#e0a878", "#c97b4a", "#d94f3d"],
+  "天使": ["#f6e3ce", "#f1d3b3", "#ffe9d6"], "女神": ["#f2c9a0", "#e8b98a", "#f6d7b8"],
+  "龍王": ["#a8dadc", "#8ec9c5", "#bfe3dd"], "妖精": ["#d9f2d0", "#c2e8c8", "#eaf7d8"],
+  "神": ["#ffe9b8", "#ffdf9e", "#fff3cf"]
+};
+function figureIdxOf(id) {
+  var m = /^fig(\d+)-/.exec(id || "");
+  return m ? Number(m[1]) : 26;
+}
+var OL = ' stroke="#0a0a0a" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
+
+function burstRays(cx, cy, r, color, opacity, n) {
+  var pts = [];
+  for (var i = 0; i < n * 2; i++) {
+    var ang = (Math.PI * i) / n - Math.PI / 2;
+    var rad = i % 2 === 0 ? r : r * 0.62;
+    pts.push((cx + rad * Math.cos(ang)).toFixed(1) + "," + (cy + rad * Math.sin(ang)).toFixed(1));
+  }
+  return '<polygon points="' + pts.join(" ") + '" fill="' + color + '" opacity="' + opacity + '"/>';
+}
+function wingAngel(side, fill, line) {
+  var s = side;
+  return '<path d="M' + (s * 26) + ',-6 C' + (s * 78) + ',-72 ' + (s * 112) + ',-84 ' + (s * 118) + ',-58' +
+    ' C' + (s * 96) + ',-52 ' + (s * 88) + ',-40 ' + (s * 104) + ',-22' +
+    ' C' + (s * 84) + ',-20 ' + (s * 78) + ',-8 ' + (s * 90) + ',8' +
+    ' C' + (s * 66) + ',8 ' + (s * 52) + ',20 ' + (s * 34) + ',30 Z" fill="' + fill + '"' + OL + '/>' +
+    '<path d="M' + (s * 38) + ',-14 C' + (s * 66) + ',-44 ' + (s * 88) + ',-56 ' + (s * 104) + ',-56' +
+    ' M' + (s * 40) + ',2 C' + (s * 62) + ',-18 ' + (s * 78) + ',-26 ' + (s * 94) + ',-26' +
+    '" fill="none" stroke="' + line + '" stroke-width="4" stroke-linecap="round"/>';
+}
+function wingBat(side, fill) {
+  var s = side;
+  return '<path d="M' + (s * 24) + ',-18 C' + (s * 66) + ',-78 ' + (s * 104) + ',-92 ' + (s * 120) + ',-86' +
+    ' C' + (s * 104) + ',-62 ' + (s * 108) + ',-44 ' + (s * 96) + ',-28' +
+    ' C' + (s * 82) + ',-44 ' + (s * 66) + ',-40 ' + (s * 60) + ',-20' +
+    ' C' + (s * 48) + ',-32 ' + (s * 34) + ',-28 ' + (s * 30) + ',-8 Z" fill="' + fill + '"' + OL + '/>';
+}
+function wingButterfly(side, pal) {
+  var s = side;
+  return '<ellipse cx="' + (s * 72) + '" cy="-42" rx="52" ry="30" fill="' + pal.accent + '" opacity=".75"' + OL +
+    ' transform="rotate(' + (s * -28) + ' ' + (s * 72) + ' -42)"/>' +
+    '<ellipse cx="' + (s * 64) + '" cy="8" rx="42" ry="24" fill="' + pal.main + '" opacity=".7"' + OL +
+    ' transform="rotate(' + (s * 24) + ' ' + (s * 64) + ' 8)"/>' +
+    '<circle cx="' + (s * 84) + '" cy="-50" r="9" fill="' + pal.deep + '"/>' +
+    '<circle cx="' + (s * 70) + '" cy="4" r="7" fill="#fff" opacity=".85"/>';
+}
+function hornCurved(side, fill) {
+  var s = side;
+  return '<path d="M' + (s * 30) + ',-50 C' + (s * 72) + ',-72 ' + (s * 84) + ',-108 ' + (s * 62) + ',-134' +
+    ' C' + (s * 60) + ',-98 ' + (s * 44) + ',-76 ' + (s * 18) + ',-64 Z" fill="' + fill + '"' + OL + '/>';
+}
+function hornOni(side, fill) {
+  var s = side;
+  return '<path d="M' + (s * 24) + ',-56 Q' + (s * 38) + ',-104 ' + (s * 14) + ',-120 Q' + (s * 4) + ',-88 ' +
+    (s * 2) + ',-60 Z" fill="' + fill + '"' + OL + '/>' +
+    '<path d="M' + (s * 16) + ',-84 Q' + (s * 24) + ',-88 ' + (s * 30) + ',-86" fill="none" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/>';
+}
+function antler(side, color) {
+  var s = side;
+  return '<path d="M' + (s * 26) + ',-54 C' + (s * 44) + ',-84 ' + (s * 58) + ',-104 ' + (s * 84) + ',-116' +
+    ' M' + (s * 46) + ',-86 C' + (s * 44) + ',-102 ' + (s * 50) + ',-112 ' + (s * 62) + ',-120' +
+    ' M' + (s * 62) + ',-102 C' + (s * 70) + ',-112 ' + (s * 80) + ',-116 ' + (s * 92) + ',-114' +
+    '" fill="none" stroke="' + color + '" stroke-width="8" stroke-linecap="round"/>';
+}
+
+/* 悪魔の上半身。頭の中心が原点、x:-120..120 / y:-135..115 */
+function demonBust(idx, meta) {
+  var pal = elemPal(meta.element);
+  var race = meta.race;
+  var skins = RACE_SKIN[race] || RACE_SKIN["夜魔"];
+  var skin = skins[idx % skins.length];
+  var hair = race === "神" ? "#ffffff" : HAIR_COLORS[(idx * 7 + 3) % HAIR_COLORS.length];
+  var fierce = race === "魔王" || race === "闘鬼" || race === "龍王";
+  var g = "";
+
+  /* 背後の要素 */
+  if (race === "天使") g += wingAngel(-1, "#ffffff", "#b9c6d4") + wingAngel(1, "#ffffff", "#b9c6d4");
+  else if (race === "堕天使") g += wingAngel(-1, "#17171f", "#4a4a5e") + wingAngel(1, "#17171f", "#4a4a5e");
+  else if (race === "夜魔") g += wingBat(-1, "#2b1245") + wingBat(1, "#2b1245");
+  else if (race === "妖精") g += wingButterfly(-1, pal) + wingButterfly(1, pal);
+  else if (race === "女神" || race === "神") g += burstRays(0, -18, 118, pal.accent, 0.5, 12);
+  else if (race === "魔王") g += '<path d="M-92,112 C-104,20 -78,-34 -40,-52 L0,-30 L40,-52 C78,-34 104,20 92,112 Z" fill="#160a12"' + OL + '/>';
+
+  /* 後ろ髪 */
+  var longHair = race === "女神" || race === "夜魔" || race === "天使" || idx % 3 === 0;
+  if (longHair) {
+    g += '<path d="M-46,-44 C-58,16 -52,72 -38,104 L-18,88 L-14,30 L14,30 L18,88 L38,104 C52,72 58,16 46,-44' +
+      ' C26,-64 -26,-64 -46,-44 Z" fill="' + hair + '"' + OL + '/>';
+  }
+
+  /* 肩・衣装 */
+  g += '<path d="M-80,114 C-74,64 -42,44 0,44 C42,44 74,64 80,114 Z" fill="' + pal.deep + '"' + OL + '/>';
+  g += '<path d="M-80,114 C-74,64 -42,44 0,44 L0,114 Z" fill="' + pal.main + '" opacity=".55"/>';
+  if (race === "魔王" || race === "闘鬼") {
+    g += '<path d="M-52,58 L-38,30 L-18,52 L0,26 L18,52 L38,30 L52,58 L34,72 L-34,72 Z" fill="#0a0a0a"' + OL + '/>';
+  } else {
+    g += '<path d="M-40,48 L0,86 L40,48 L28,44 L0,68 L-28,44 Z" fill="' + pal.accent + '"' + OL + '/>';
+  }
+  /* 胸の宝玉 */
+  g += '<polygon points="0,78 15,94 0,112 -15,94" fill="' + pal.glow + '"' + OL + '/>' +
+       '<circle cx="0" cy="94" r="5" fill="' + pal.main + '"/>';
+
+  /* 首と顔 */
+  g += '<rect x="-13" y="26" width="26" height="26" fill="' + skin + '"' + OL + '/>';
+  if (race === "夜魔" || race === "妖精" || race === "龍王") {
+    g += '<path d="M-38,-16 L-72,-34 L-44,14 Z" fill="' + skin + '"' + OL + '/>' +
+         '<path d="M38,-16 L72,-34 L44,14 Z" fill="' + skin + '"' + OL + '/>';
+  }
+  var facePaths = [
+    "M-39,-46 C-41,6 -24,40 0,53 C24,40 41,6 39,-46 C20,-62 -20,-62 -39,-46 Z",
+    "M-42,-40 C-44,14 -26,44 0,48 C26,44 44,14 42,-40 C22,-60 -22,-60 -42,-40 Z",
+    "M-40,-46 L-36,26 L-16,48 L16,48 L36,26 L40,-46 C20,-60 -20,-60 -40,-46 Z",
+    "M-36,-48 C-38,10 -18,48 0,58 C18,48 38,10 36,-48 C18,-64 -18,-64 -36,-48 Z"
+  ];
+  g += '<path d="' + facePaths[idx % 4] + '" fill="' + skin + '"' + OL + '/>';
+
+  /* 角・光輪など頭部 */
+  if (race === "魔王") g += hornCurved(-1, "#2b2b3a") + hornCurved(1, "#2b2b3a");
+  else if (race === "闘鬼") {
+    g += hornOni(-1, "#f2e3c6");
+    if (idx % 2 === 0) g += hornOni(1, "#f2e3c6");
+  }
+  else if (race === "龍王") g += antler(-1, "#e8f4e8") + antler(1, "#e8f4e8");
+  else if (race === "夜魔") g += hornOni(-1, "#3a1c5e") + hornOni(1, "#3a1c5e");
+  else if (race === "天使" || race === "神") {
+    g += '<ellipse cx="0" cy="-86" rx="36" ry="11" fill="none" stroke="#ffd60a" stroke-width="8"/>' +
+         '<ellipse cx="0" cy="-86" rx="36" ry="11" fill="none" stroke="#0a0a0a" stroke-width="2" opacity=".35"/>';
+  }
+  else if (race === "堕天使") {
+    g += '<g transform="rotate(-16 6 -84)"><ellipse cx="6" cy="-84" rx="34" ry="10" fill="none" stroke="#8a8a9a" stroke-width="7" stroke-dasharray="42 14"/></g>';
+  }
+  else if (race === "妖精") {
+    g += '<path d="M-14,-58 C-30,-88 -52,-96 -68,-90 M14,-58 C30,-88 52,-96 68,-90" fill="none" stroke="#0a0a0a" stroke-width="5" stroke-linecap="round"/>' +
+         '<circle cx="-70" cy="-90" r="10" fill="' + pal.accent + '"' + OL + '/>' +
+         '<circle cx="70" cy="-90" r="10" fill="' + pal.accent + '"' + OL + '/>';
+  }
+  else if (race === "女神") {
+    var leaves = "";
+    for (var i = 0; i < 7; i++) {
+      var ang = Math.PI * (0.12 + 0.76 * i / 6);
+      var lx = -Math.cos(ang) * 48, ly = -34 - Math.sin(ang) * 34;
+      leaves += '<ellipse cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" rx="13" ry="6" fill="#2a9d4a"' + OL +
+        ' transform="rotate(' + (-40 + i * 14) + ' ' + lx.toFixed(1) + ' ' + ly.toFixed(1) + ')"/>';
+    }
+    g += leaves;
+  }
+
+  /* 前髪 */
+  var fringe = [
+    "M-42,-38 C-44,-72 -20,-84 0,-84 C24,-84 44,-70 42,-36 L28,-52 L18,-34 L4,-56 L-8,-36 L-20,-54 L-30,-36 Z",
+    "M-42,-34 C-46,-74 -16,-86 6,-84 C34,-82 46,-62 40,-30 L24,-48 L10,-30 L-4,-52 L-18,-32 L-32,-48 Z",
+    "M-40,-40 C-38,-76 -8,-88 14,-82 C38,-76 44,-54 38,-34 L20,-44 L8,-28 L-6,-48 L-20,-30 L-32,-46 Z",
+    "M-42,-36 C-40,-70 -12,-84 12,-82 C36,-80 46,-60 40,-32 L26,-54 L12,-36 L0,-58 L-14,-38 L-28,-56 Z"
+  ];
+  g += '<path d="' + fringe[(idx * 3 + 1) % 4] + '" fill="' + hair + '"' + OL + '/>';
+  /* 額の宝玉 */
+  g += '<polygon points="0,-52 8,-42 0,-32 -8,-42" fill="' + pal.main + '"' + OL + '/>';
+
+  /* 眉・目 */
+  var browY = fierce ? -14 : -18;
+  g += '<path d="M-30,' + browY + ' L-8,' + (fierce ? -8 : -14) + ' M30,' + browY + ' L8,' + (fierce ? -8 : -14) +
+    '" fill="none" stroke="#0a0a0a" stroke-width="6" stroke-linecap="round"/>';
+  [-1, 1].forEach(function (s) {
+    g += '<polygon points="' + (s * 31) + ',-6 ' + (s * 7) + ',-9 ' + (s * 10) + ',3 ' + (s * 28) + ',4" fill="#0a0a0a"/>' +
+      '<circle cx="' + (s * 19) + '" cy="-2" r="5.5" fill="' + pal.glow + '"/>' +
+      '<circle cx="' + (s * 19) + '" cy="-2" r="2.4" fill="#0a0a0a"/>';
+  });
+  /* 鼻・頬の紋様 */
+  g += '<path d="M2,8 L-2,18 L4,20" fill="none" stroke="#0a0a0a" stroke-width="3.5" stroke-linecap="round"/>';
+  g += '<path d="M-36,12 L-24,16 M36,12 L24,16" stroke="' + pal.main + '" stroke-width="5" stroke-linecap="round"/>';
+  if (race === "闘鬼") {
+    g += '<path d="M24,-30 L30,6" stroke="#8a2b1d" stroke-width="4" stroke-linecap="round"/>';
+  }
+  if (race === "龍王") {
+    g += '<path d="M-30,26 C-52,30 -64,24 -72,12 M30,26 C52,30 64,24 72,12" fill="none" stroke="#e8f4e8" stroke-width="5" stroke-linecap="round"/>';
+  }
+
+  /* 口 */
+  var fang = race === "夜魔" || race === "魔王" || race === "闘鬼" || race === "龍王";
+  if (fang) {
+    g += '<path d="M-18,30 Q0,46 18,30 Q0,36 -18,30 Z" fill="#5e1224"' + OL + '/>' +
+      '<polygon points="-14,32 -8,32 -11,42" fill="#fff"/>' +
+      '<polygon points="14,32 8,32 11,42" fill="#fff"/>';
+  } else if (idx % 3 === 0) {
+    g += '<path d="M-14,32 Q2,42 16,30" fill="none" stroke="#0a0a0a" stroke-width="5" stroke-linecap="round"/>';
+  } else {
+    g += '<path d="M-12,34 Q0,42 12,34" fill="none" stroke="#0a0a0a" stroke-width="5" stroke-linecap="round"/>';
+  }
+  return g;
+}
+
+/* 大きな鉤爪の腕（右腕／左腕パーツの目印） */
+function clawArm(side, pal, skin) {
+  var s = side;
+  var g = '<path d="M' + (s * 96) + ',118 C' + (s * 84) + ',70 ' + (s * 66) + ',52 ' + (s * 44) + ',58' +
+    ' L' + (s * 58) + ',92 C' + (s * 70) + ',92 ' + (s * 78) + ',104 ' + (s * 80) + ',118 Z" fill="' + pal.main + '"' + OL + '/>';
+  g += '<ellipse cx="' + (s * 52) + '" cy="52" rx="24" ry="20" fill="' + skin + '"' + OL + '/>';
+  [-16, 0, 16].forEach(function (off) {
+    g += '<path d="M' + (s * 52 + off) + ',38 Q' + (s * 52 + off * 1.7) + ',8 ' + (s * 52 + off * 2.1) + ',-8' +
+      ' Q' + (s * 52 + off * 1.1) + ',16 ' + (s * 52 + off + 9) + ',36 Z" fill="#f5f0e6"' + OL + '/>';
+  });
+  return g;
+}
+
+/* 装備アイコン（中心が原点） */
+function equipIcon(i) {
+  var pal = elemPal("装");
+  var icons = [
+    /* 大剣 */ '<polygon points="8,-78 26,-58 2,34 -14,22" fill="#dfe7ee"' + OL + '/>' +
+      '<rect x="-30" y="26" width="52" height="13" fill="#ffd60a"' + OL + ' transform="rotate(38 -4 32)"/>' +
+      '<rect x="-12" y="38" width="14" height="34" fill="#5a3a1a"' + OL + ' transform="rotate(38 -5 55)"/>' +
+      '<circle cx="-22" cy="74" r="10" fill="#e60012"' + OL + '/>',
+    /* 魔導書 */ '<path d="M-52,-52 C-30,-64 -8,-60 0,-48 C8,-60 30,-64 52,-52 L52,52 C30,40 8,44 0,56 C-8,44 -30,40 -52,52 Z" fill="#fff8e6"' + OL + '/>' +
+      '<path d="M-52,-52 C-30,-64 -8,-60 0,-48 L0,56 C-8,44 -30,40 -52,52 Z" fill="#5a189a" opacity=".28"/>' +
+      '<polygon points="0,-34 8,-12 30,-12 13,2 19,24 0,10 -19,24 -13,2 -30,-12 -8,-12" fill="#ffd60a"' + OL + '/>',
+    /* ブーツ */ '<path d="M-44,-58 L-12,-58 L-12,18 L26,34 L26,56 L-44,56 Z" fill="#06a94d"' + OL + '/>' +
+      '<path d="M14,-34 L44,-34 L44,26 L72,40 L72,60 L14,60 Z" fill="#0e9594"' + OL + '/>' +
+      '<path d="M-58,-20 L-70,-34 M-54,6 L-72,-4 M-50,32 L-68,28" stroke="#ccff90" stroke-width="7" stroke-linecap="round"/>',
+    /* 大盾 */ '<path d="M0,-70 L52,-52 L52,6 C52,42 28,62 0,76 C-28,62 -52,42 -52,6 L-52,-52 Z" fill="#457b9d"' + OL + '/>' +
+      '<path d="M0,-70 L52,-52 L52,6 C52,42 28,62 0,76 Z" fill="#1d3557"/>' +
+      '<polygon points="0,-44 14,-16 44,-16 20,2 28,32 0,14 -28,32 -20,2 -44,-16 -14,-16" fill="#ffd60a"' + OL + '/>',
+    /* 王冠 */ '<polygon points="-58,44 -66,-34 -28,4 0,-58 28,4 66,-34 58,44" fill="#ffd60a"' + OL + '/>' +
+      '<rect x="-58" y="44" width="116" height="18" fill="#f4a261"' + OL + '/>' +
+      '<circle cx="0" cy="16" r="13" fill="#e60012"' + OL + '/>' +
+      '<circle cx="-38" cy="24" r="9" fill="#219ebc"' + OL + '/><circle cx="38" cy="24" r="9" fill="#06a94d"' + OL + '/>',
+    /* 鉄球 */ '<path d="M-8,-34 C-30,-64 -8,-84 14,-78 C36,-72 34,-44 16,-34" fill="none" stroke="#8a8a9a" stroke-width="9"/>' +
+      '<circle cx="0" cy="22" r="56" fill="#2b2b3a"' + OL + '/>' +
+      '<polygon points="-52,-6 -78,-22 -44,14" fill="#4a4a5e"' + OL + '/>' +
+      '<polygon points="52,-6 78,-22 44,14" fill="#4a4a5e"' + OL + '/>' +
+      '<polygon points="0,-34 -12,-62 14,-36" fill="#4a4a5e"' + OL + '/>' +
+      '<circle cx="-18" cy="2" r="9" fill="#e60012"/><circle cx="20" cy="34" r="7" fill="#e60012"/>',
+    /* 鈴 */ '<path d="M0,-66 C34,-66 48,-36 48,-2 L58,34 L-58,34 L-48,-2 C-48,-36 -34,-66 0,-66 Z" fill="#ffd60a"' + OL + '/>' +
+      '<rect x="-58" y="34" width="116" height="14" fill="#f4a261"' + OL + '/>' +
+      '<circle cx="0" cy="62" r="14" fill="#e60012"' + OL + '/>' +
+      '<path d="M-78,-30 Q-92,0 -78,30 M78,-30 Q92,0 78,30" fill="none" stroke="#ffe45e" stroke-width="7" stroke-linecap="round"/>',
+    /* 仮面 */ '<path d="M-54,-58 C-20,-74 20,-74 54,-58 C60,-6 40,48 0,72 C-40,48 -60,-6 -54,-58 Z" fill="#f5f0e6"' + OL + '/>' +
+      '<path d="M-54,-58 C-20,-74 0,-74 0,-74 L0,72 C-40,48 -60,-6 -54,-58 Z" fill="#2b2b3a"/>' +
+      '<ellipse cx="-24" cy="-12" rx="13" ry="8" fill="#e60012" transform="rotate(-14 -24 -12)"/>' +
+      '<ellipse cx="24" cy="-12" rx="13" ry="8" fill="#0a0a0a" transform="rotate(14 24 -12)"/>' +
+      '<path d="M-22,34 Q0,20 22,34" fill="none" stroke="#e60012" stroke-width="6" stroke-linecap="round"/>'
+  ];
+  return icons[i % icons.length];
+}
+function eventArt() {
+  return burstRays(100, 84, 96, "#ffb703", 0.55, 12) +
+    '<circle cx="100" cy="52" r="34" fill="#ff6b35"' + OL + '/>' +
+    '<circle cx="70" cy="66" r="24" fill="#e63900"' + OL + '/>' +
+    '<circle cx="130" cy="66" r="24" fill="#e63900"' + OL + '/>' +
+    '<path d="M84,78 L76,150 L124,150 L116,78 Z" fill="#8a5a44"' + OL + '/>' +
+    '<ellipse cx="100" cy="150" rx="72" ry="14" fill="none" stroke="#ffd60a" stroke-width="7"/>';
+}
+
+/* カード1枚分の絵柄 */
+function cardArt(id) {
+  var c = CARDS[id];
+  var meta = cardMeta(id);
+  var pal = elemPal(meta.element);
+  var uid = "dots-" + id.replace(/[^a-z0-9]/gi, "");
+  var inner = "";
+  if (c.type === "event") {
+    inner = eventArt();
+  } else if (c.type === "equip") {
+    var ei = Number(id.replace("equip", "")) || 0;
+    inner = burstRays(100, 84, 98, pal.main, 0.5, 12) +
+      '<circle cx="100" cy="84" r="66" fill="' + pal.deep + '" opacity=".72"/>' +
+      '<g transform="translate(100 84) scale(0.92)">' + equipIcon(ei) + "</g>";
+  } else {
+    var idx = figureIdxOf(id);
+    var skins = RACE_SKIN[meta.race] || RACE_SKIN["夜魔"];
+    var skin = skins[idx % skins.length];
+    var shiftX = c.type === "right" ? 82 : c.type === "left" ? 118 : 100;
+    inner = '<polygon points="0,168 130,0 200,0 70,168" fill="' + pal.main + '" opacity=".5"/>' +
+      '<circle cx="100" cy="78" r="66" fill="' + pal.accent + '" opacity=".32"/>' +
+      '<text x="168" y="66" font-size="64" font-weight="900" fill="#ffffff" opacity=".20" text-anchor="middle">' + esc(meta.element) + "</text>" +
+      '<g transform="translate(' + shiftX + ' 76) scale(0.84)">' + demonBust(idx, meta) + "</g>";
+    if (c.type === "right") inner += '<g transform="translate(96 58) scale(0.92)">' + clawArm(1, pal, skin) + "</g>";
+    if (c.type === "left") inner += '<g transform="translate(104 58) scale(0.92)">' + clawArm(-1, pal, skin) + "</g>";
+  }
+  return '<svg viewBox="0 0 200 168" role="img" aria-label="' + esc(c.origin) + "（" + esc(meta.race) + "・" + esc(meta.element) + '属性）の絵柄">' +
+    '<defs><pattern id="' + uid + '" width="13" height="13" patternUnits="userSpaceOnUse">' +
+    '<circle cx="3" cy="3" r="2.1" fill="#ffffff" opacity=".20"/></pattern></defs>' +
+    '<rect width="200" height="168" fill="' + pal.deep + '"/>' + inner +
+    '<rect width="200" height="168" fill="url(#' + uid + ')"/>' +
+    '<rect x="3" y="3" width="194" height="162" fill="none" stroke="#ffffff" stroke-width="2" opacity=".3"/></svg>';
+}
+
+/* 合体したキメラ悪魔（胴体が中心、左右のパーツが肩の頭＋鉤爪） */
+function chimeraArt(s) {
+  var metas = s.parts.map(function (id) { return cardMeta(id); });
+  var idxs = s.parts.map(function (id) { return figureIdxOf(id); });
+  var torsoPal = elemPal(metas[1].element);
+  var skins = s.parts.map(function (id, i) {
+    var arr = RACE_SKIN[metas[i].race] || RACE_SKIN["夜魔"];
+    return arr[idxs[i] % arr.length];
+  });
+  var g = burstRays(320, 212, 336, torsoPal.main, 0.42, 14) +
+    '<circle cx="320" cy="212" r="178" fill="' + torsoPal.accent + '" opacity=".22"/>' +
+    '<circle cx="320" cy="212" r="178" fill="none" stroke="#ffffff" stroke-width="4" opacity=".5" stroke-dasharray="16 12"/>';
+  g += '<g transform="translate(126 238) scale(0.88)">' + demonBust(idxs[0], metas[0]) + "</g>";
+  g += '<g transform="translate(514 238) scale(0.88)">' + demonBust(idxs[2], metas[2]) + "</g>";
+  g += '<g transform="translate(320 206) scale(1.3)">' + demonBust(idxs[1], metas[1]) + "</g>";
+  g += '<g transform="translate(122 318) scale(1.2)">' + clawArm(-1, elemPal(metas[0].element), skins[0]) + "</g>";
+  g += '<g transform="translate(518 318) scale(1.2)">' + clawArm(1, elemPal(metas[2].element), skins[2]) + "</g>";
+  /* 左右パーツの属性バッジ */
+  g += '<g transform="translate(126 128)"><circle r="27" fill="#fff"' + OL + '/>' +
+    '<text y="11" font-size="30" font-weight="900" text-anchor="middle" fill="#0a0a0a">' + esc(metas[0].element) + "</text></g>";
+  g += '<g transform="translate(514 128)"><circle r="27" fill="#fff"' + OL + '/>' +
+    '<text y="11" font-size="30" font-weight="900" text-anchor="middle" fill="#0a0a0a">' + esc(metas[2].element) + "</text></g>";
+  if (s.equip && CARDS[s.equip]) {
+    var ei = Number(String(s.equip).replace("equip", "")) || 0;
+    g += '<g transform="translate(548 66)"><circle r="46" fill="#0a0a0a" stroke="#ffd60a" stroke-width="5"/>' +
+      '<g transform="translate(0 4) scale(0.5)">' + equipIcon(ei) + "</g></g>";
+  }
+  return '<svg viewBox="0 0 640 430" role="img" aria-label="' + esc(summonName(s)) + 'の姿">' + g + "</svg>";
+}
+var SAMPLE_SUMMON = { parts: ["fig4-right", "fig8-torso", "fig1-left"], equip: "equip0" };
+
 
 function summonName(s) {
   var eq = s.equip && CARDS[s.equip] ? CARDS[s.equip].frag : "";
@@ -394,7 +819,7 @@ function newRoomState(code, hostName, hostToken) {
     players: [{ name: hostName, token: hostToken, isCpu: false, connected: true, hand: [], hall: [] }],
     deck: [], discard: [], grails: [], turn: 0, stage: "action",
     attacker: null, pendingTake: null, ww3: null,
-    lastEvent: null, log: [], winner: null
+    lastEvent: null, log: [], winner: null, summonSeq: 0, lastSummon: null
   };
 }
 
@@ -446,7 +871,7 @@ function startGame() {
   S.deck = shuffle(DECK_IDS);
   S.discard = [];
   S.grails = shuffle(GRAIL_TYPES);
-  S.winner = null; S.attacker = null; S.pendingTake = null; S.ww3 = null; S.lastEvent = null;
+  S.winner = null; S.attacker = null; S.pendingTake = null; S.ww3 = null; S.lastEvent = null; S.lastSummon = null;
   S.players.forEach(function (p) { p.hand = []; p.hall = []; });
   S.players.forEach(function (p) { drawCards(p, 7); });
   // 最初の手札に第三次世界大戦があれば引き直し
@@ -554,6 +979,7 @@ function resolveWW3() {
     if (e.summon.equip) S.discard.push(e.summon.equip);
   });
   if (winner) {
+    recordSummon(winner.idx, winner.summon, "ww3");
     log("世界大戦の勝者は " + pname(winner.idx) + " の「" + summonName(winner.summon) + "」！");
     hallOfFame(winner.idx, winner.summon);
   } else {
@@ -570,6 +996,11 @@ function resolveWW3() {
   }
 }
 
+function recordSummon(idx, summon, kind) {
+  S.summonSeq = (S.summonSeq || 0) + 1;
+  S.lastSummon = { seq: S.summonSeq, idx: idx, kind: kind,
+    parts: summon.parts.slice(), equip: summon.equip || null };
+}
 /* ---- 意図（intent）の適用。戻り値 true で状態変化あり ---- */
 function applyIntent(idx, msg) {
   if (!S || !msg || !msg.type) return false;
@@ -611,6 +1042,7 @@ function applyIntent(idx, msg) {
     if (!validSummon(p, msg.parts, msg.equip || null)) return false;
     removeFromHand(p, msg.parts.concat(msg.equip ? [msg.equip] : []));
     S.attacker = { idx: idx, parts: msg.parts.slice(), equip: msg.equip || null, fought: [], opp: null };
+    recordSummon(idx, S.attacker, "summon");
     S.stage = "choose";
     log("" + p.name + "「出でよ、" + summonName(S.attacker) + "！」");
     return true;
@@ -662,6 +1094,7 @@ function applyIntent(idx, msg) {
     removeFromHand(p, msg.parts.concat(msg.equip ? [msg.equip] : []));
     var dSummon = { parts: msg.parts.slice(), equip: msg.equip || null };
     var aSummon = { parts: S.attacker.parts.slice(), equip: S.attacker.equip };
+    recordSummon(idx, dSummon, "defend");
     var cmp = compareSummons(currentGrail(), aSummon, dSummon);
     var atkIdx = S.attacker.idx;
     log("" + p.name + "「出でよ、" + summonName(dSummon) + "！」");
@@ -804,7 +1237,7 @@ function makeView(me) {
     attacker: S.attacker ? { idx: S.attacker.idx, parts: S.attacker.parts, equip: S.attacker.equip, fought: S.attacker.fought, opp: S.attacker.opp } : null,
     pendingTake: S.pendingTake,
     ww3Submitted: S.ww3 ? S.players.map(function (_, i) { return i in S.ww3.subs; }) : null,
-    lastEvent: S.lastEvent,
+    lastEvent: S.lastEvent, lastSummon: S.lastSummon || null,
     log: S.log.slice(-40),
     winner: S.winner
   };
@@ -823,7 +1256,7 @@ var ui = {
   name: "", joinCode: "", error: "", status: "",
   sel: { right: null, torso: null, left: null, equip: null },
   exchangeMode: false, keepSel: null,
-  showRules: false, dismissedEvent: 0, copied: ""
+  showRules: false, dismissedEvent: 0, copied: "", seenSummonSeq: null
 };
 
 function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -1093,7 +1526,7 @@ function cardHtml(id, opts) {
   return '<div class="' + cls + '"' + (opts.action ? ' data-action="' + opts.action + '" data-id="' + id + '"' : "") + ">" +
     (c.god ? '<div class="god-mark">神</div>' : "") +
     '<div class="c-top"><span>' + TYPE_LABEL[c.type] + '</span><span class="c-arcana">' + esc(meta.arcana) + "</span></div>" +
-    '<div class="c-emblem">' + esc(meta.element) + "</div>" +
+    '<div class="c-art">' + cardArt(id) + '<span class="c-elem">' + esc(meta.element) + "</span></div>" +
     '<div class="c-frag">' + esc(c.frag) + "</div>" +
     '<div class="c-origin">' + originLine + "</div>" + stats + "</div>";
 }
@@ -1107,6 +1540,7 @@ function summonHtml(s, small) {
     '<div class="hero-name">' + esc(summonName(s)) + (isGodSummon(s) ? " ★" : "") + "</div>" +
     '<div class="sc-meta">アルカナ「' + esc(arcana) + '」　<span class="pw">武力 ' + tot.power +
     '</span> ／ <span class="ws">知力 ' + tot.wisdom + "</span></div></div>" +
+    '<div class="summon-art"' + (small ? ' style="max-width:330px"' : "") + ">" + chimeraArt(s) + "</div>" +
     '<div class="cards">' + cards + "</div>";
 }
 function inviteLink(code) {
@@ -1120,6 +1554,13 @@ function homeHtml() {
   var h = '<div class="logo-wrap"><div class="logo-en">CHIMERA GREAT-MAN BATTLE</div>' +
     '<h1 class="logo">ソクラ<span class="red">テスラ</span></h1>' +
     '<div class="sub"><span>偉人を悪魔として召喚し、合体させて殿堂入りを目指せ（2〜6人）</span></div></div>';
+  h += '<div class="panel hero-preview"><div class="note">召喚悪魔プレビュー</div>' +
+    '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
+    '<div class="hp-name">' + esc(summonName(SAMPLE_SUMMON)) + "</div>" +
+    '<div class="cards">' + cardHtml(SAMPLE_SUMMON.equip, { small: true }) +
+    SAMPLE_SUMMON.parts.map(function (id) { return cardHtml(id, { small: true }); }).join("") + "</div>" +
+    '<button class="btn-gold" data-action="demo-cutin">召喚カットインを見る</button>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。カードの絵柄は種族と属性で変わるよ。BGMは画面下のボタンで再生／停止できるよ。</p></div>';
   if (ui.error) h += '<div class="err">' + esc(ui.error) + "</div>";
   if (ui.status) h += '<div class="panel" style="text-align:center"><span class="pulse">' + esc(ui.status) + "</span></div>";
   h += '<div class="panel"><h3 class="menu-head">部屋を作る</h3>' +
@@ -1401,7 +1842,8 @@ function rulesHtml() {
     "<li><b>第三次世界大戦</b>：引いたら即発動。全員が悪魔を裏向きで召喚し、一斉公開。一番強い悪魔が殿堂入り、同点なら全員消える</li>" +
     "<li><b>神のパーツ</b>：右腕・胴体・左腕すべて神のパーツの悪魔は、聖杯のルールに関係なく勝つ</li>" +
     "<li>山札が尽きたら捨て札を切り直す</li>" +
-    "<li>カードの<b>アルカナ・種族・属性</b>（隠者／夜魔／念 など）は雰囲気の演出で、勝敗には影響しないよ</li></ul>" +
+    "<li>カードの<b>アルカナ・種族・属性</b>（隠者／夜魔／念 など）と悪魔の絵柄は雰囲気の演出で、勝敗には影響しないよ</li>" +
+    "<li>召喚時は全画面カットインが出るよ（タップでスキップ）。BGMは画面下のボタンで再生／停止・音量調整できるよ</li></ul>" +
     "<h3>オンラインの仕組み</h3><ul>" +
     "<li>ホストのブラウザが部屋を管理するP2P方式。対戦中はホストのタブを開いたままにしてね</li>" +
     "<li>接続が切れても、同じ端末・同じブラウザから再参加すれば席に戻れるよ</li>" +
@@ -1422,6 +1864,24 @@ function render() {
   app.innerHTML = html;
   var logEl = app.querySelector(".log");
   if (logEl) logEl.scrollTop = 0;
+  bgmBattle = !!(view && view.phase === "playing" &&
+    (view.stage === "choose" || view.stage === "defend" || view.stage === "take" || view.stage === "ww3"));
+  if (view) {
+    var ls = view.lastSummon;
+    if (ui.seenSummonSeq === null) {
+      /* 最初のビューで基準を決める。途中参加時は過去の召喚を再生せず、
+         ロビーから始めた場合は最初の召喚からカットインを出す */
+      ui.seenSummonSeq = ls ? ls.seq : 0;
+    } else if (ls && ls.seq < ui.seenSummonSeq) {
+      ui.seenSummonSeq = ls.seq;
+    } else if (ls && ls.seq > ui.seenSummonSeq) {
+      ui.seenSummonSeq = ls.seq;
+      var who = view.players[ls.idx] ? view.players[ls.idx].name : "";
+      var label = ls.kind === "defend" ? "COUNTER SUMMON!" :
+        ls.kind === "ww3" ? "WORLD WAR III!" : "SUMMON!";
+      showCutin({ parts: ls.parts, equip: ls.equip }, label, who);
+    }
+  }
 }
 
 function copyText(text, doneMsg) {
@@ -1442,7 +1902,8 @@ document.addEventListener("click", function (ev) {
   if (!el) return;
   var action = el.getAttribute("data-action");
   var id = el.getAttribute("data-id");
-  if (action === "create") { createRoom(null); }
+  if (action === "demo-cutin") { startBgm(); showCutin(SAMPLE_SUMMON, "SUMMON!", "プレビュー"); }
+  else if (action === "create") { createRoom(null); }
   else if (action === "join") { joinRoom(ui.joinCode, null); }
   else if (action === "resume-host") {
     try {
@@ -1480,6 +1941,7 @@ document.addEventListener("click", function (ev) {
     var c = CARDS[id];
     if (c && c.type !== "event") {
       ui.sel[c.type] = ui.sel[c.type] === id ? null : id;
+      sfxSelect();
       render();
     }
   }
@@ -1511,6 +1973,273 @@ document.addEventListener("input", function (ev) {
 document.addEventListener("keydown", function (ev) {
   if (ev.key === "Enter" && ev.target.id === "code-input") joinRoom(ui.joinCode, null);
 });
+
+
+/* ================= BGM（WebAudio生成・オリジナル） =================
+   アシッドジャズ／ファンク寄りのループ。既存曲は使わず、
+   コード進行・ベース・ドラム・メロディをその場で合成する。 */
+var audioCtx = null, musicGain = null, sfxGain = null, noiseBuf = null;
+var bgmEnabled = true, bgmPlaying = false, bgmTimer = null;
+var bgmStep = 0, bgmNextTime = 0, bgmLoopCount = 0, bgmBattle = false;
+var BGM_BPM = 116;
+/* Dm9 → G13 → Cmaj9 → A7#9 */
+var BGM_BARS = [
+  { root: 38, chord: [53, 57, 60, 64], stabs: [0, 6, 10], bass: { 0: 0, 3: 0, 6: 12, 8: 0, 10: 7, 12: 10, 14: 12 },
+    lead: { 4: 69, 7: 72, 10: 76, 14: 74 } },
+  { root: 43, chord: [53, 59, 64, 69], stabs: [3, 6, 12], bass: { 0: 0, 3: 12, 6: 0, 8: 10, 11: 7, 12: 0, 14: 11 },
+    lead: { 4: 74, 8: 71, 12: 69 } },
+  { root: 36, chord: [52, 55, 59, 62], stabs: [0, 7, 10], bass: { 0: 12, 3: 12, 6: 19, 8: 12, 10: 16, 12: 19, 14: 16 },
+    lead: { 4: 72, 7: 76, 11: 79, 14: 76 } },
+  { root: 45, chord: [49, 55, 60, 63], stabs: [3, 6, 10, 14], bass: { 0: 0, 3: 0, 6: 12, 8: 6, 10: 0, 12: 10, 14: 11 },
+    lead: { 4: 76, 8: 75, 12: 73, 15: 74 } }
+];
+function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+function ensureAudio() {
+  if (audioCtx) return true;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  audioCtx = new AC();
+  var comp = audioCtx.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.ratio.value = 6;
+  comp.connect(audioCtx.destination);
+  musicGain = audioCtx.createGain();
+  musicGain.gain.value = bgmVolumeValue();
+  musicGain.connect(comp);
+  sfxGain = audioCtx.createGain();
+  sfxGain.gain.value = 0.9;
+  sfxGain.connect(comp);
+  noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+  var d = noiseBuf.getChannelData(0);
+  for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  return true;
+}
+function bgmVolumeValue() {
+  var el = document.getElementById("bgm-volume");
+  var v = el ? Number(el.value) : 55;
+  return Math.pow(v / 100, 1.6) * 0.85;
+}
+function epNote(midi, t, vel, dur) {
+  [0, 4].forEach(function (det) {
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+    o.type = det ? "sine" : "triangle";
+    o.frequency.value = midiHz(midi) * (det ? 2 : 1);
+    o.detune.value = det ? 3 : -2;
+    f.type = "lowpass"; f.frequency.value = 2600;
+    var peak = vel * (det ? 0.10 : 0.20);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(f); f.connect(g); g.connect(musicGain);
+    o.start(t); o.stop(t + dur + 0.05);
+  });
+}
+function bassNote(midi, t, vel) {
+  var o = audioCtx.createOscillator(), o2 = audioCtx.createOscillator();
+  var g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+  o.type = "sine"; o.frequency.value = midiHz(midi);
+  o2.type = "triangle"; o2.frequency.value = midiHz(midi);
+  f.type = "lowpass";
+  f.frequency.setValueAtTime(900, t);
+  f.frequency.exponentialRampToValueAtTime(220, t + 0.16);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vel, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+  var g2 = audioCtx.createGain(); g2.gain.value = 0.35;
+  o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t + 0.3); o2.start(t); o2.stop(t + 0.3);
+}
+function vibeNote(midi, t, vel) {
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  var lfo = audioCtx.createOscillator(), lfoG = audioCtx.createGain();
+  o.type = "sine"; o.frequency.value = midiHz(midi);
+  lfo.frequency.value = 5.2; lfoG.gain.value = vel * 0.22;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vel, t + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + 0.85);
+  lfo.connect(lfoG); lfoG.connect(g.gain);
+  o.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t + 0.9); lfo.start(t); lfo.stop(t + 0.9);
+}
+function kick(t, vel) {
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = "sine";
+  o.frequency.setValueAtTime(150, t);
+  o.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+  g.gain.setValueAtTime(vel, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+  o.connect(g); g.connect(musicGain);
+  o.start(t); o.stop(t + 0.2);
+}
+function noiseHit(t, vel, dur, filterType, freq) {
+  var src = audioCtx.createBufferSource(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+  src.buffer = noiseBuf; src.loop = true;
+  f.type = filterType; f.frequency.value = freq;
+  g.gain.setValueAtTime(vel, t);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+  src.connect(f); f.connect(g); g.connect(musicGain);
+  src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.02);
+}
+function scheduleStep(step, t) {
+  var bar = BGM_BARS[Math.floor(step / 16) % 4];
+  var s16 = step % 16;
+  var swing = s16 % 2 === 1 ? 0.018 : 0;
+  t += swing;
+  /* ドラム */
+  if (s16 === 0 || s16 === 7 || s16 === 10) kick(t, 0.85);
+  if (bgmBattle && s16 === 14) kick(t, 0.5);
+  if (s16 === 4 || s16 === 12) {
+    noiseHit(t, 0.42, 0.13, "bandpass", 1900);
+    noiseHit(t, 0.16, 0.06, "highpass", 5000);
+  }
+  if (s16 % 2 === 0) noiseHit(t, s16 % 4 === 2 ? 0.15 : 0.10, 0.045, "highpass", 7800);
+  else if (bgmBattle) noiseHit(t, 0.05, 0.03, "highpass", 9000);
+  if (s16 === 14) noiseHit(t, 0.13, 0.28, "highpass", 7000);
+  /* ベース */
+  if (bar.bass[s16] !== undefined) bassNote(bar.root + bar.bass[s16], t, 0.62);
+  /* エレピのコードスタブ */
+  if (bar.stabs.indexOf(s16) >= 0) {
+    bar.chord.forEach(function (m, i) { epNote(m + 12, t + i * 0.012, 0.5, 0.55); });
+  }
+  /* ヴィブラフォンのメロディ（2ループに1回／バトル中は毎回） */
+  if ((bgmBattle || bgmLoopCount % 2 === 1) && bar.lead[s16] !== undefined) {
+    vibeNote(bar.lead[s16], t, 0.30);
+  }
+}
+function bgmScheduler() {
+  var stepDur = 60 / BGM_BPM / 4;
+  while (bgmNextTime < audioCtx.currentTime + 0.14) {
+    scheduleStep(bgmStep, bgmNextTime);
+    bgmStep++;
+    if (bgmStep % 64 === 0) bgmLoopCount++;
+    bgmNextTime += stepDur;
+  }
+}
+function updateBgmUi() {
+  var btn = document.getElementById("bgm-toggle");
+  var hint = document.getElementById("bgm-hint");
+  if (btn) btn.textContent = bgmEnabled ? "♪ BGM ON" : "♪ BGM OFF";
+  if (hint) hint.textContent = !bgmEnabled ? "BGM停止中" : bgmPlaying ? "再生中" : "画面タップで再生開始";
+}
+function startBgm() {
+  if (!bgmEnabled || bgmPlaying) { updateBgmUi(); return; }
+  if (!ensureAudio()) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  bgmPlaying = true;
+  bgmStep = 0; bgmLoopCount = 0;
+  bgmNextTime = audioCtx.currentTime + 0.06;
+  bgmTimer = setInterval(bgmScheduler, 27);
+  bgmScheduler();
+  updateBgmUi();
+}
+function stopBgm() {
+  bgmPlaying = false;
+  if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+  if (audioCtx && audioCtx.state === "running") audioCtx.suspend();
+  updateBgmUi();
+}
+/* 効果音 */
+function sfxSelect() {
+  if (!bgmPlaying || !audioCtx) return;
+  var t = audioCtx.currentTime;
+  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = "triangle";
+  o.frequency.setValueAtTime(880, t);
+  o.frequency.exponentialRampToValueAtTime(1320, t + 0.07);
+  g.gain.setValueAtTime(0.12, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+  o.connect(g); g.connect(sfxGain);
+  o.start(t); o.stop(t + 0.12);
+}
+function sfxSummon() {
+  if (!bgmPlaying || !audioCtx) return;
+  var t = audioCtx.currentTime;
+  /* 風切り音 */
+  var src = audioCtx.createBufferSource(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
+  src.buffer = noiseBuf; src.loop = true;
+  f.type = "bandpass"; f.Q.value = 1.4;
+  f.frequency.setValueAtTime(300, t);
+  f.frequency.exponentialRampToValueAtTime(4200, t + 0.32);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t + 0.3);
+  g.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+  src.connect(f); f.connect(g); g.connect(sfxGain);
+  src.start(t); src.stop(t + 0.6);
+  /* 決めのコードヒット＋低音 */
+  [50, 57, 62, 65, 69].forEach(function (m, i) {
+    var o = audioCtx.createOscillator(), og = audioCtx.createGain(), of = audioCtx.createBiquadFilter();
+    o.type = i === 0 ? "sine" : "sawtooth";
+    o.frequency.value = midiHz(m);
+    of.type = "lowpass"; of.frequency.value = 1800;
+    og.gain.setValueAtTime(0, t + 0.3);
+    og.gain.linearRampToValueAtTime(i === 0 ? 0.7 : 0.13, t + 0.315);
+    og.gain.exponentialRampToValueAtTime(0.001, t + 1.15);
+    o.connect(of); of.connect(og); og.connect(sfxGain);
+    o.start(t + 0.3); o.stop(t + 1.2);
+  });
+}
+(function bindBgm() {
+  var btn = document.getElementById("bgm-toggle");
+  var vol = document.getElementById("bgm-volume");
+  if (btn) btn.addEventListener("click", function () {
+    if (bgmEnabled && bgmPlaying) { bgmEnabled = false; stopBgm(); }
+    else { bgmEnabled = true; startBgm(); }
+    updateBgmUi();
+  });
+  if (vol) vol.addEventListener("input", function () {
+    if (musicGain && audioCtx) musicGain.gain.setTargetAtTime(bgmVolumeValue(), audioCtx.currentTime, 0.03);
+  });
+  document.addEventListener("pointerdown", function () {
+    if (bgmEnabled && !bgmPlaying) startBgm();
+  });
+  updateBgmUi();
+})();
+
+/* ================= 召喚カットイン（全画面） ================= */
+var cutinQueue = [], cutinShowing = false, cutinTimer = null;
+function showCutin(summon, label, playerName) {
+  if (!summon || !summon.parts) return;
+  if (cutinQueue.length >= 2) cutinQueue.shift();
+  cutinQueue.push({ summon: summon, label: label, playerName: playerName });
+  playNextCutin();
+}
+function playNextCutin() {
+  if (cutinShowing || !cutinQueue.length) return;
+  var item = cutinQueue.shift();
+  var s = item.summon;
+  var tot = summonTotals(s);
+  var arcana = cardMeta(s.parts[1]).arcana;
+  var races = s.parts.map(function (id) { return cardMeta(id).race; }).join(" × ");
+  var el = document.getElementById("cutin");
+  if (!el) return;
+  cutinShowing = true;
+  el.innerHTML =
+    '<div class="ci-bg"></div><div class="ci-lines"></div>' +
+    '<div class="ci-inner">' +
+    '<div class="ci-label">' + esc(item.label || "SUMMON!") + "</div>" +
+    '<div class="ci-art">' + chimeraArt(s) + "</div>" +
+    '<div class="ci-name" style="font-size:min(76px,' + (88 / Math.max(4, summonName(s).length)).toFixed(1) + 'vw)">' +
+    esc(summonName(s)) + (isGodSummon(s) ? " ★" : "") + "</div>" +
+    '<div class="ci-meta">' + (item.playerName ? esc(item.playerName) + "　" : "") +
+    "アルカナ「" + esc(arcana) + "」　" + esc(races) +
+    '　<span class="pw">武力 ' + tot.power + '</span> ／ <span class="ws">知力 ' + tot.wisdom + "</span></div>" +
+    "</div>" +
+    '<div class="ci-skip">タップでスキップ ▶</div>';
+  el.classList.add("open");
+  sfxSummon();
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  cutinTimer = setTimeout(closeCutin, reduced ? 1600 : 2600);
+}
+function closeCutin() {
+  if (cutinTimer) { clearTimeout(cutinTimer); cutinTimer = null; }
+  var el = document.getElementById("cutin");
+  if (el) { el.classList.remove("open"); el.innerHTML = ""; }
+  cutinShowing = false;
+  playNextCutin();
+}
+(function bindCutin() {
+  var el = document.getElementById("cutin");
+  if (el) el.addEventListener("click", closeCutin);
+})();
 
 /* ================= 初期化 ================= */
 (function init() {
@@ -1585,6 +2314,8 @@ document.addEventListener("keydown", function (ev) {
       "  ゲストも同じ端末から再参加すれば席に戻れます。",
       "- ごく一部のネットワーク環境（厳しいNATなど）ではP2P接続が",
       "  確立できない場合があります。その場合は別の回線でお試しください。",
+      "- 悪魔カードの絵柄・召喚カットイン・BGMはすべてページ内で生成される",
+      "  オリジナル演出です（BGMは画面下のボタンで再生／停止・音量調整）。",
       "- 非公式ファンメイドです。カードの名前の組み合わせ・数値・見た目は",
       "  オリジナル設計で、公式製品の素材は使っていません。", ""
     ];
