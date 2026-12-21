@@ -1,0 +1,1492 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ソクラテスラ オンライン GitHub版（非公式ファンメイド）</title>
+<meta name="description" content="キメラ偉人バトルをブラウザで2〜6人で遊べるP2Pオンラインゲーム。GitHub Pagesに置くだけで公開できます。">
+<link rel="icon" href="data:,">
+<script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 50% 30%, rgba(242,193,78,.14), transparent 55%),
+      radial-gradient(circle at 50% 115%, rgba(142,78,198,.25), transparent 60%),
+      #141b3d;
+    color: #fff8ec; min-height: 100dvh;
+  }
+  #app { max-width: 860px; margin: 0 auto; padding: 12px 12px 40px; }
+  h1.logo { font-size: 30px; margin: 18px 0 2px; text-align: center; letter-spacing: .04em; }
+  h1.logo .gold { color: #f2c14e; }
+  .sub { text-align: center; color: #b9c0e8; font-size: 13px; margin-bottom: 18px; }
+  .panel { background: rgba(255,248,236,.06); border: 1px solid rgba(255,248,236,.16); border-radius: 16px; padding: 16px; margin: 12px 0; }
+  label.f { display: block; font-size: 13px; color: #b9c0e8; margin: 10px 0 4px; }
+  input[type=text] {
+    width: 100%; padding: 12px; border-radius: 12px; border: 2px solid rgba(255,248,236,.25);
+    background: #0e1430; color: #fff8ec; font-size: 17px; font-family: inherit;
+  }
+  input.code { text-transform: uppercase; letter-spacing: .35em; text-align: center; font-weight: 700; }
+  button {
+    font-family: inherit; font-weight: 700; border: 0; border-radius: 999px; cursor: pointer;
+    padding: 12px 20px; font-size: 16px; min-height: 44px;
+  }
+  button:disabled { opacity: .38; cursor: default; }
+  .btn-gold { background: #f2c14e; color: #3a2a05; }
+  .btn-plain { background: rgba(255,248,236,.14); color: #fff8ec; }
+  .btn-red { background: #e5484d; color: #fff; }
+  .btn-small { padding: 7px 14px; font-size: 13px; min-height: 36px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .row > .grow { flex: 1; }
+  .err { background: rgba(229,72,77,.18); border: 1px solid #e5484d; color: #ffd7d8; border-radius: 12px; padding: 10px 14px; margin: 12px 0; font-size: 14px; }
+  .note { color: #b9c0e8; font-size: 13px; line-height: 1.7; }
+  .bigcode { font-size: 44px; font-weight: 900; letter-spacing: .3em; text-align: center; color: #f2c14e; margin: 6px 0; }
+  .topbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .topbar .code-chip { font-weight: 900; letter-spacing: .2em; color: #f2c14e; }
+  .grail {
+    text-align: center; border: 2px solid #f2c14e; border-radius: 16px; padding: 10px 12px;
+    background: linear-gradient(180deg, rgba(242,193,78,.20), rgba(242,193,78,.05));
+  }
+  .grail .g-label { font-size: 12px; color: #f2c14e; letter-spacing: .3em; }
+  .grail .g-rule { font-size: 21px; font-weight: 900; margin: 2px 0; }
+  .grail .g-hint { font-size: 12px; color: #d8dcf5; }
+  .players { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .player {
+    flex: 1 1 30%; min-width: 104px; border-radius: 14px; padding: 9px 11px;
+    background: rgba(255,248,236,.07); border: 2px solid transparent;
+  }
+  .player.turn { border-color: #f2c14e; }
+  .player.me { background: rgba(242,193,78,.13); }
+  .player .p-name { font-weight: 900; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .player .p-meta { font-size: 12px; color: #b9c0e8; margin-top: 2px; line-height: 1.6; }
+  .player .hall-names { font-size: 11px; color: #f2c14e; line-height: 1.5; }
+  .badge { display: inline-block; font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 7px; background: rgba(255,248,236,.18); margin-left: 4px; vertical-align: 2px; }
+  .badge.off { background: #e5484d; color: #fff; }
+  .stage-box { text-align: center; padding: 14px 10px; }
+  .stage-title { font-size: 19px; font-weight: 900; margin: 4px 0 8px; }
+  .hero-name { font-size: clamp(26px, 7vw, 40px); font-weight: 900; color: #f2c14e; margin: 6px 0; word-break: break-all; }
+  .vs { font-size: 15px; font-weight: 900; color: #b9c0e8; margin: 8px 0; }
+  .totals { font-size: 15px; font-weight: 700; }
+  .totals .pw { color: #ff9d9f; } .totals .ws { color: #9fd0ff; }
+  .cards { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .card {
+    width: 96px; min-height: 118px; border-radius: 12px; background: #fff8ec; color: #23203a;
+    border: 4px solid #999; padding: 7px 6px; text-align: center; position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    user-select: none;
+  }
+  .card.right { border-color: #e5484d; } .card.torso { border-color: #30a46c; }
+  .card.left { border-color: #8e4ec6; } .card.equip { border-color: #3e8ef7; }
+  .card.event { border-color: #23203a; background: #2b2650; color: #fff8ec; }
+  .card .c-type { font-size: 10px; font-weight: 900; letter-spacing: .2em; }
+  .card.right .c-type { color: #e5484d; } .card.torso .c-type { color: #30a46c; }
+  .card.left .c-type { color: #8e4ec6; } .card.equip .c-type { color: #3e8ef7; }
+  .card .c-frag { font-size: 21px; font-weight: 900; line-height: 1.25; word-break: break-all; }
+  .card .c-origin { font-size: 10px; color: #6b6785; line-height: 1.3; }
+  .card.event .c-origin { color: #b9c0e8; }
+  .card .c-stats { display: flex; gap: 5px; font-size: 12px; font-weight: 900; }
+  .card .st-pw { background: #ffe1e1; color: #b4232a; border-radius: 6px; padding: 1px 6px; }
+  .card .st-ws { background: #e0efff; color: #1757a8; border-radius: 6px; padding: 1px 6px; }
+  .card .god-mark { position: absolute; top: -9px; right: -6px; background: #f2c14e; color: #3a2a05; font-size: 11px; font-weight: 900; border-radius: 999px; padding: 2px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+  .card.clickable { cursor: pointer; }
+  .card.selected { outline: 4px solid #f2c14e; outline-offset: 1px; transform: translateY(-6px); }
+  .card.small { width: 76px; min-height: 96px; }
+  .card.small .c-frag { font-size: 16px; }
+  .hand { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin: 10px 0; }
+  .slots { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+  .slot {
+    width: 96px; min-height: 118px; border-radius: 12px; border: 3px dashed rgba(255,248,236,.4);
+    display: flex; align-items: center; justify-content: center; color: #b9c0e8; font-size: 13px; font-weight: 700;
+    text-align: center; padding: 4px;
+  }
+  .slot.filled { border: 0; padding: 0; }
+  .log { max-height: 180px; overflow-y: auto; font-size: 13px; line-height: 1.75; color: #d8dcf5; }
+  .log div { border-bottom: 1px solid rgba(255,248,236,.07); padding: 2px 0; }
+  .event-banner { border: 2px solid rgba(242,193,78,.65); }
+  .modal-bg { position: fixed; inset: 0; background: rgba(5,8,25,.75); display: flex; align-items: flex-end; justify-content: center; z-index: 50; }
+  .modal { background: #1c2450; color: #fff8ec; border-radius: 20px 20px 0 0; max-width: 860px; width: 100%; max-height: 88dvh; overflow-y: auto; padding: 20px; }
+  .modal h2 { margin: 4px 0 10px; font-size: 20px; }
+  .modal h3 { margin: 16px 0 6px; font-size: 16px; color: #f2c14e; }
+  .modal p, .modal li { font-size: 14px; line-height: 1.8; color: #e6e9fb; }
+  .modal ul { padding-left: 20px; margin: 4px 0; }
+  .winner { text-align: center; padding: 26px 10px; }
+  .winner .w-name { font-size: 34px; font-weight: 900; color: #f2c14e; margin: 8px 0; }
+  .pulse { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+  @media (max-width: 480px) {
+    .card { width: 82px; min-height: 104px; }
+    .slot { width: 82px; min-height: 104px; }
+    .card .c-frag { font-size: 17px; }
+  }
+
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+  #gh-bar { max-width:860px; margin:0 auto; padding:10px 12px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  #gh-bar .gh-label { font-size:13px; font-weight:700; color:#b9c0e8; margin-right:auto; }
+  #gh-bar button { min-height:38px; border:0; border-radius:999px; padding:8px 14px; font:inherit; font-size:13px; font-weight:700; cursor:pointer; background:rgba(255,248,236,.12); color:#fff8ec; }
+  #gh-bar button.gh-main { background:#f2c14e; color:#3a2a05; }
+  #gh-modal { position:fixed; inset:0; background:rgba(5,8,25,.75); display:none; align-items:flex-end; justify-content:center; z-index:60; }
+  #gh-modal.open { display:flex; }
+  #gh-modal .gh-sheet { background:#1c2450; color:#fff8ec; border-radius:20px 20px 0 0; max-width:760px; width:100%; max-height:88dvh; overflow-y:auto; padding:20px 20px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+  #gh-modal h2 { margin:4px 0 10px; font-size:20px; }
+  #gh-modal h3 { margin:16px 0 6px; font-size:16px; color:#f2c14e; }
+  #gh-modal p, #gh-modal li { font-size:14px; line-height:1.8; color:#e6e9fb; }
+  #gh-modal ol, #gh-modal ul { padding-left:20px; margin:4px 0; }
+  #gh-modal code { background:rgba(255,248,236,.14); border-radius:6px; padding:1px 6px; font-size:13px; word-break:break-all; }
+  #gh-modal a { color:#f2c14e; }
+  #gh-modal .gh-close { width:100%; min-height:44px; margin-top:16px; border:0; border-radius:999px; background:#f2c14e; color:#3a2a05; font:inherit; font-weight:800; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div id="gh-bar">
+  <span class="gh-label">GitHub公開用ファイル</span>
+  <button type="button" id="gh-dl-index">index.html を書き出す</button>
+  <button type="button" id="gh-dl-readme">README.md</button>
+  <button type="button" class="gh-main" id="gh-open-guide">公開手順</button>
+</div>
+<div id="gh-modal" role="dialog" aria-modal="true" aria-label="GitHub Pages 公開手順">
+  <div class="gh-sheet">
+    <h2>GitHub Pages で公開する手順</h2>
+    <p>公開先リポジトリ：<a href="https://github.com/kensuke0223/Socratesra" target="_blank" rel="noopener">github.com/kensuke0223/Socratesra</a>（Public）<br>
+    公開URLの予定：<code>https://kensuke0223.github.io/Socratesra/</code></p>
+    <ol>
+      <li>上の「index.html を書き出す」でゲーム本体をダウンロードする（README.md も一緒にどうぞ）</li>
+      <li>リポジトリ画面で <b>Add file → Upload files</b> を開き、<code>index.html</code> と <code>README.md</code> をドラッグ＆ドロップして Commit する</li>
+      <li>リポジトリの <b>Settings → Pages</b> を開く</li>
+      <li><b>Build and deployment</b> の Source を「Deploy from a branch」、Branch を <code>main</code> / <code>/ (root)</code> にして <b>Save</b></li>
+      <li>数分待つと <code>https://kensuke0223.github.io/Socratesra/</code> で公開される。そのリンクを友達に送れば、部屋を作って招待リンクで参加してもらえる</li>
+    </ol>
+    <h3>仕組み</h3>
+    <ul>
+      <li>サーバー不要のP2P方式（WebRTC）。ホストのブラウザが部屋を管理し、接続の仲介だけ無料のPeerJSブローカーを使う。有料サーバーもアカウント登録も不要</li>
+      <li>対戦中はホストのタブを開いたままにすること。ホストが再読み込みしても「前回の部屋を再開する」から復帰でき、ゲストも同じ端末から再参加すれば席に戻れる</li>
+      <li>更新するときは新しい index.html をアップロードし直すだけ。URLは同じまま最新版になる</li>
+      <li>ごく一部のネットワーク環境（厳しいNATなど）ではP2P接続が確立できない場合がある。その場合は別の回線で試してね</li>
+    </ul>
+    <button type="button" class="gh-close" id="gh-close-guide">閉じる</button>
+  </div>
+</div>
+<div id="app"></div>
+<script>
+"use strict";
+/* ================= カードデータ（オリジナル設計） ================= */
+var FIGURES = [
+  ["ソクラテス","ソク","ラ","テス",1,9,3,5,2,8],
+  ["ニコラ・テスラ","ニコ","ラ","テスラ",2,8,4,4,3,9],
+  ["織田信長","オダ","ノブ","ナガ",8,6,7,5,6,7],
+  ["ナポレオン","ナポ","レ","オン",9,7,5,5,7,6],
+  ["クレオパトラ","クレオ","パ","トラ",4,8,3,6,5,7],
+  ["アインシュタイン","アイン","シュ","タイン",1,10,2,6,1,9],
+  ["宮本武蔵","ミヤモト","ム","サシ",10,4,8,3,9,5],
+  ["ジャンヌ・ダルク","ジャン","ヌ","ダルク",8,5,6,6,7,4],
+  ["レオナルド・ダ・ヴィンチ","レオナルド","ダ","ヴィンチ",3,10,2,5,4,9],
+  ["坂本龍馬","サカモト","リョウ","マ",7,7,6,6,5,8],
+  ["エジソン","エジ","ソ","ン",2,9,3,4,2,7],
+  ["武田信玄","タケダ","シン","ゲン",9,8,7,7,8,6],
+  ["アレクサンドロス","アレク","サン","ドロス",10,6,8,5,9,7],
+  ["紫式部","ムラサキ","シキ","ブ",1,9,2,8,1,7],
+  ["ニュートン","ニュ","ー","トン",2,10,1,3,3,9],
+  ["卑弥呼","ヒ","ミ","コ",3,8,4,7,2,9],
+  ["ガンジー","ガン","ジ","ー",0,9,1,6,0,8],
+  ["劉備","リュ","ウ","ビ",6,7,5,6,6,8],
+  ["諸葛亮","ショカツ","コウ","メイ",3,10,2,9,2,10],
+  ["マリー・キュリー","マリー","キュ","リー",2,9,3,7,2,10],
+  ["源頼朝","ミナモト","ノ","ヨリトモ",8,7,4,5,7,8],
+  ["シーザー","シー","ザ","ー",9,8,6,5,8,7],
+  ["孔子","コ","ウ","シ",1,10,2,6,1,9],
+  ["モーツァルト","モー","ツァ","ルト",2,8,3,6,2,9],
+  ["徳川家康","トクガワ","イエ","ヤス",7,9,6,7,6,8],
+  ["アマテラス","アマ","テ","ラス",6,9,5,8,7,8]
+];
+var CARDS = {};
+var PART_TYPES = ["right","torso","left"];
+FIGURES.forEach(function (f, i) {
+  PART_TYPES.forEach(function (type, j) {
+    var id = "fig" + i + "-" + type;
+    CARDS[id] = { id: id, type: type, frag: f[1 + j], origin: f[0], power: f[4 + j * 2], wisdom: f[5 + j * 2] };
+  });
+});
+[["right","ゴッ",10,10],["torso","ドハン",9,9],["left","ド",10,10]].forEach(function (g) {
+  var id = "god-" + g[0];
+  CARDS[id] = { id: id, type: g[0], frag: g[1], origin: "神のパーツ", power: g[2], wisdom: g[3], god: true };
+});
+[["暴虐の","大剣",4,-1],["賢者の","魔導書",-1,4],["疾風の","ブーツ",2,1],["鉄壁の","大盾",3,0],
+ ["黄金の","王冠",2,2],["破壊の","鉄球",5,-2],["静寂の","鈴",-2,5],["呪われし","仮面",-3,-3]
+].forEach(function (e, i) {
+  var id = "equip" + i;
+  CARDS[id] = { id: id, type: "equip", frag: e[0], origin: e[1], power: e[2], wisdom: e[3] };
+});
+CARDS["ww3"] = { id: "ww3", type: "event", frag: "第三次世界大戦", origin: "イベント", power: 0, wisdom: 0 };
+var DECK_IDS = Object.keys(CARDS);
+
+var GRAILS = {
+  powerHigh:  { label: "武力が高い方が勝ち", hint: "脳筋偉人の出番" },
+  wisdomHigh: { label: "知力が高い方が勝ち", hint: "学者タイプが有利" },
+  totalHigh:  { label: "武力＋知力が高い方が勝ち", hint: "総合力勝負" },
+  powerLow:   { label: "武力が低い方が勝ち", hint: "最弱決定戦" },
+  wisdomLow:  { label: "知力が低い方が勝ち", hint: "考えなしが強い" },
+  totalLow:   { label: "武力＋知力が低い方が勝ち", hint: "最弱の総合力" },
+  balance:    { label: "武力と知力の差が小さい方が勝ち", hint: "文武両道が輝く" }
+};
+var GRAIL_TYPES = Object.keys(GRAILS);
+var CPU_NAMES = ["CPU・アイン","CPU・ムサシ","CPU・クレオ","CPU・ゲン","CPU・テスラ"];
+var TYPE_LABEL = { right: "右腕", torso: "胴体", left: "左腕", equip: "装備", event: "イベント" };
+
+function summonName(s) {
+  var eq = s.equip && CARDS[s.equip] ? CARDS[s.equip].frag : "";
+  return eq + s.parts.map(function (id) { return CARDS[id] ? CARDS[id].frag : "?"; }).join("");
+}
+function summonTotals(s) {
+  var power = 0, wisdom = 0;
+  s.parts.concat(s.equip ? [s.equip] : []).forEach(function (id) {
+    var c = CARDS[id]; if (c) { power += c.power; wisdom += c.wisdom; }
+  });
+  return { power: power, wisdom: wisdom };
+}
+function isGodSummon(s) { return s.parts.every(function (id) { return CARDS[id] && CARDS[id].god; }); }
+function grailScore(grail, power, wisdom) {
+  switch (grail) {
+    case "powerHigh": return power;
+    case "wisdomHigh": return wisdom;
+    case "totalHigh": return power + wisdom;
+    case "powerLow": return -power;
+    case "wisdomLow": return -wisdom;
+    case "totalLow": return -(power + wisdom);
+    case "balance": return -Math.abs(power - wisdom);
+  }
+  return 0;
+}
+function compareSummons(grail, a, b) {
+  var ga = isGodSummon(a), gb = isGodSummon(b);
+  if (ga && !gb) return 1;
+  if (gb && !ga) return -1;
+  var ta = summonTotals(a), tb = summonTotals(b);
+  var sa = grailScore(grail, ta.power, ta.wisdom);
+  var sb = grailScore(grail, tb.power, tb.wisdom);
+  return sa > sb ? 1 : sa < sb ? -1 : 0;
+}
+function canSummon(hand) {
+  var has = { right: false, torso: false, left: false };
+  hand.forEach(function (id) { var c = CARDS[id]; if (c && has[c.type] !== undefined) has[c.type] = true; });
+  return has.right && has.torso && has.left;
+}
+function shuffle(a) {
+  var arr = a.slice();
+  for (var i = arr.length - 1; i > 0; i--) {
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+/* ================= ホスト側ゲームエンジン ================= */
+var S = null; // authoritative state (host only)
+var eventSeq = 0;
+
+function log(text) {
+  S.log.push({ t: Date.now(), text: text });
+  if (S.log.length > 120) S.log = S.log.slice(-120);
+}
+function neededHall() { return S.players.length === 2 ? 3 : 2; }
+function currentGrail() { return S.grails[0]; }
+function pname(idx) { return S.players[idx] ? S.players[idx].name : "?"; }
+
+function newRoomState(code, hostName, hostToken) {
+  return {
+    phase: "lobby", code: code,
+    players: [{ name: hostName, token: hostToken, isCpu: false, connected: true, hand: [], hall: [] }],
+    deck: [], discard: [], grails: [], turn: 0, stage: "action",
+    attacker: null, pendingTake: null, ww3: null,
+    lastEvent: null, log: [], winner: null
+  };
+}
+
+function drawCards(p, n) {
+  var drawn = [];
+  for (var i = 0; i < n; i++) {
+    if (!S.deck.length) {
+      if (!S.discard.length) break;
+      S.deck = shuffle(S.discard); S.discard = [];
+      log("山札が尽きたので、捨て札を切り直して新しい山札にした");
+    }
+    var c = S.deck.pop();
+    p.hand.push(c); drawn.push(c);
+  }
+  return drawn;
+}
+function refillAll() {
+  var ww3Holder = -1;
+  S.players.forEach(function (p, idx) {
+    if (p.hand.length < 7) {
+      var d = drawCards(p, 7 - p.hand.length);
+      if (d.indexOf("ww3") >= 0) ww3Holder = idx;
+    }
+  });
+  return ww3Holder;
+}
+function removeFromHand(p, ids) {
+  ids.forEach(function (id) {
+    var i = p.hand.indexOf(id);
+    if (i >= 0) p.hand.splice(i, 1);
+  });
+}
+function validSummon(p, parts, equip) {
+  if (!parts || parts.length !== 3) return false;
+  var types = ["right", "torso", "left"];
+  for (var i = 0; i < 3; i++) {
+    var c = CARDS[parts[i]];
+    if (!c || c.type !== types[i]) return false;
+    if (p.hand.indexOf(parts[i]) < 0) return false;
+  }
+  if (equip) {
+    var e = CARDS[equip];
+    if (!e || e.type !== "equip" || p.hand.indexOf(equip) < 0) return false;
+  }
+  return true;
+}
+
+function startGame() {
+  S.deck = shuffle(DECK_IDS);
+  S.discard = [];
+  S.grails = shuffle(GRAIL_TYPES);
+  S.winner = null; S.attacker = null; S.pendingTake = null; S.ww3 = null; S.lastEvent = null;
+  S.players.forEach(function (p) { p.hand = []; p.hall = []; });
+  S.players.forEach(function (p) { drawCards(p, 7); });
+  // 最初の手札に第三次世界大戦があれば引き直し
+  var guard = 0;
+  while (guard++ < 50) {
+    var bad = null;
+    S.players.forEach(function (p) { if (p.hand.indexOf("ww3") >= 0) bad = p; });
+    if (!bad) break;
+    S.deck = shuffle(S.deck.concat(bad.hand));
+    bad.hand = [];
+    drawCards(bad, 7);
+  }
+  S.phase = "playing";
+  S.turn = Math.floor(Math.random() * S.players.length);
+  log("ゲーム開始！ 殿堂入り " + neededHall() + " 体で優勝。聖杯は「" + GRAILS[currentGrail()].label + "」");
+  beginTurn();
+}
+
+function beginTurn() {
+  var p = S.players[S.turn];
+  log("―― " + p.name + " のターン");
+  var drawn = drawCards(p, 1);
+  if (drawn.indexOf("ww3") >= 0 || p.hand.indexOf("ww3") >= 0) {
+    startWW3("action", S.turn);
+  } else {
+    S.stage = "action";
+  }
+}
+function nextTurn() {
+  S.attacker = null; S.pendingTake = null;
+  S.turn = (S.turn + 1) % S.players.length;
+  beginTurn();
+}
+function endTurn() {
+  var holder = refillAll();
+  if (holder >= 0 && S.phase === "playing") startWW3("next", holder);
+  else if (S.phase === "playing") nextTurn();
+}
+
+function hallOfFame(idx, summon) {
+  if (!S.grails.length) S.grails = shuffle(GRAIL_TYPES);
+  var grail = S.grails.shift();
+  var name = summonName(summon);
+  S.players[idx].hall.push({ name: name, parts: summon.parts.slice(), equip: summon.equip, grail: grail });
+  log("👑 " + pname(idx) + " の「" + name + "」が殿堂入り！（" + S.players[idx].hall.length + "/" + neededHall() + "体）");
+  if (S.players[idx].hall.length >= neededHall()) {
+    S.phase = "finished";
+    S.winner = idx;
+    log("🏆 " + pname(idx) + " の優勝！");
+  } else if (S.grails.length) {
+    log("次の聖杯は「" + GRAILS[currentGrail()].label + "」");
+  }
+}
+
+function afterAttackerWin() {
+  var atk = S.attacker;
+  if (atk.fought.length >= S.players.length - 1) {
+    var summon = { parts: atk.parts, equip: atk.equip };
+    var idx = atk.idx;
+    S.attacker = null;
+    hallOfFame(idx, summon);
+    if (S.phase === "playing") endTurn();
+  } else {
+    atk.opp = null;
+    S.stage = "choose";
+  }
+}
+
+function startWW3(resume, holderIdx) {
+  var holder = S.players[holderIdx];
+  removeFromHand(holder, ["ww3"]);
+  S.discard.push("ww3");
+  S.ww3 = { subs: {}, resume: resume };
+  S.stage = "ww3";
+  log("🌍 " + holder.name + " が「第三次世界大戦」を宣言！ 全員同時バトル！");
+  S.players.forEach(function (p, idx) {
+    if (!canSummon(p.hand)) S.ww3.subs[idx] = null;
+  });
+  checkWW3Complete();
+}
+function checkWW3Complete() {
+  if (!S.ww3) return;
+  for (var i = 0; i < S.players.length; i++) {
+    if (!(i in S.ww3.subs)) return;
+  }
+  resolveWW3();
+}
+function resolveWW3() {
+  var subs = S.ww3.subs;
+  var resume = S.ww3.resume;
+  S.ww3 = null;
+  var entries = S.players.map(function (p, idx) { return { idx: idx, summon: subs[idx] || null }; });
+  var candidates = entries.filter(function (e) { return e.summon; });
+  var winner = null;
+  candidates.forEach(function (e) {
+    var beatsAll = candidates.every(function (o) {
+      return o === e || compareSummons(currentGrail(), e.summon, o.summon) > 0;
+    });
+    if (beatsAll) winner = e;
+  });
+  S.lastEvent = { id: ++eventSeq, kind: "ww3", entries: entries, winnerIdx: winner ? winner.idx : null };
+  candidates.forEach(function (e) {
+    if (winner && e.idx === winner.idx) return;
+    S.discard = S.discard.concat(e.summon.parts);
+    if (e.summon.equip) S.discard.push(e.summon.equip);
+  });
+  if (winner) {
+    log("🌍 世界大戦の勝者は " + pname(winner.idx) + " の「" + summonName(winner.summon) + "」！");
+    hallOfFame(winner.idx, winner.summon);
+  } else {
+    log("🌍 世界大戦は決着つかず、全員の偉人が消えた…");
+  }
+  if (S.phase !== "playing") return;
+  var holder = refillAll();
+  if (holder >= 0) { startWW3(resume, holder); return; }
+  if (resume === "action") {
+    if (S.players[S.turn].hand.indexOf("ww3") >= 0) startWW3("action", S.turn);
+    else S.stage = "action";
+  } else {
+    nextTurn();
+  }
+}
+
+/* ---- 意図（intent）の適用。戻り値 true で状態変化あり ---- */
+function applyIntent(idx, msg) {
+  if (!S || !msg || !msg.type) return false;
+  var p = S.players[idx];
+  if (!p) return false;
+
+  if (msg.type === "start") {
+    if (idx !== 0 || S.phase !== "lobby" || S.players.length < 2) return false;
+    startGame();
+    return true;
+  }
+  if (msg.type === "addCpu") {
+    if (idx !== 0 || S.phase !== "lobby" || S.players.length >= 6) return false;
+    var used = S.players.map(function (x) { return x.name; });
+    var name = CPU_NAMES.filter(function (n) { return used.indexOf(n) < 0; })[0] || ("CPU" + S.players.length);
+    S.players.push({ name: name, token: "cpu-" + Date.now() + "-" + S.players.length, isCpu: true, connected: true, hand: [], hall: [] });
+    log(name + " が参加した");
+    return true;
+  }
+  if (msg.type === "removePlayer") {
+    if (idx !== 0 || S.phase !== "lobby") return false;
+    var t = msg.target;
+    if (typeof t !== "number" || t <= 0 || t >= S.players.length) return false;
+    log(S.players[t].name + " が退出した");
+    S.players.splice(t, 1);
+    return true;
+  }
+  if (msg.type === "rematch") {
+    if (idx !== 0 || S.phase !== "finished") return false;
+    S.phase = "lobby"; S.winner = null; S.attacker = null; S.pendingTake = null; S.ww3 = null; S.lastEvent = null;
+    S.players.forEach(function (x) { x.hand = []; x.hall = []; });
+    log("ロビーに戻った。もう一度遊べるよ");
+    return true;
+  }
+  if (S.phase !== "playing") return false;
+
+  if (msg.type === "summon") {
+    if (S.stage !== "action" || idx !== S.turn) return false;
+    if (!validSummon(p, msg.parts, msg.equip || null)) return false;
+    removeFromHand(p, msg.parts.concat(msg.equip ? [msg.equip] : []));
+    S.attacker = { idx: idx, parts: msg.parts.slice(), equip: msg.equip || null, fought: [], opp: null };
+    S.stage = "choose";
+    log("⚔ " + p.name + "「出でよ、" + summonName(S.attacker) + "！」");
+    return true;
+  }
+  if (msg.type === "exchange") {
+    if (S.stage !== "action" || idx !== S.turn) return false;
+    if (p.hand.indexOf(msg.keepId) < 0) return false;
+    var discarded = p.hand.filter(function (id) { return id !== msg.keepId; });
+    S.discard = S.discard.concat(discarded);
+    p.hand = [msg.keepId];
+    log("🔀 " + p.name + " はカードを1枚残して全部交換した");
+    endTurn();
+    return true;
+  }
+  if (msg.type === "pass") {
+    if (S.stage !== "action" || idx !== S.turn) return false;
+    log("💤 " + p.name + " は何もせずターンを終えた");
+    endTurn();
+    return true;
+  }
+  if (msg.type === "chooseOpp") {
+    if (S.stage !== "choose" || !S.attacker || idx !== S.attacker.idx) return false;
+    var opp = msg.target;
+    if (typeof opp !== "number" || opp === idx || opp < 0 || opp >= S.players.length) return false;
+    if (S.attacker.fought.indexOf(opp) >= 0) return false;
+    S.attacker.opp = opp;
+    var defender = S.players[opp];
+    if (canSummon(defender.hand)) {
+      S.stage = "defend";
+      log("⚔ " + p.name + " は " + defender.name + " に挑んだ！");
+    } else {
+      var stolen = null;
+      if (defender.hand.length) {
+        stolen = defender.hand.splice(Math.floor(Math.random() * defender.hand.length), 1)[0];
+        p.hand.push(stolen);
+      }
+      S.lastEvent = { id: ++eventSeq, kind: "battle", attackerIdx: idx, defenderIdx: opp,
+        aSummon: { parts: S.attacker.parts.slice(), equip: S.attacker.equip }, dSummon: null,
+        result: "forfeit", stole: !!stolen };
+      log("🏳 " + defender.name + " は偉人を召喚できず不戦敗。" + p.name + " は手札を1枚奪った");
+      S.attacker.fought.push(opp);
+      afterAttackerWin();
+    }
+    return true;
+  }
+  if (msg.type === "defend") {
+    if (S.stage !== "defend" || !S.attacker || idx !== S.attacker.opp) return false;
+    if (!validSummon(p, msg.parts, msg.equip || null)) return false;
+    removeFromHand(p, msg.parts.concat(msg.equip ? [msg.equip] : []));
+    var dSummon = { parts: msg.parts.slice(), equip: msg.equip || null };
+    var aSummon = { parts: S.attacker.parts.slice(), equip: S.attacker.equip };
+    var cmp = compareSummons(currentGrail(), aSummon, dSummon);
+    var atkIdx = S.attacker.idx;
+    log("🛡 " + p.name + "「出でよ、" + summonName(dSummon) + "！」");
+    if (cmp > 0) {
+      S.lastEvent = { id: ++eventSeq, kind: "battle", attackerIdx: atkIdx, defenderIdx: idx, aSummon: aSummon, dSummon: dSummon, result: "attacker" };
+      log("⚔ 「" + summonName(aSummon) + "」の勝利！ " + pname(atkIdx) + " は相手のパーツを1枚もらえる");
+      S.pendingTake = { fromIdx: idx, parts: dSummon.parts.slice(), equip: dSummon.equip };
+      S.stage = "take";
+    } else if (cmp < 0) {
+      S.lastEvent = { id: ++eventSeq, kind: "battle", attackerIdx: atkIdx, defenderIdx: idx, aSummon: aSummon, dSummon: dSummon, result: "defender" };
+      log("🛡 「" + summonName(dSummon) + "」が守り切った！ " + pname(atkIdx) + " の偉人は消えた");
+      S.discard = S.discard.concat(aSummon.parts);
+      if (aSummon.equip) S.discard.push(aSummon.equip);
+      p.hand = p.hand.concat(dSummon.parts);
+      if (dSummon.equip) p.hand.push(dSummon.equip);
+      S.attacker = null;
+      endTurn();
+    } else {
+      S.lastEvent = { id: ++eventSeq, kind: "battle", attackerIdx: atkIdx, defenderIdx: idx, aSummon: aSummon, dSummon: dSummon, result: "draw" };
+      log("🤝 引き分け！ 両方の偉人が消えた");
+      S.discard = S.discard.concat(aSummon.parts, dSummon.parts);
+      if (aSummon.equip) S.discard.push(aSummon.equip);
+      if (dSummon.equip) S.discard.push(dSummon.equip);
+      S.attacker = null;
+      endTurn();
+    }
+    return true;
+  }
+  if (msg.type === "take") {
+    if (S.stage !== "take" || !S.attacker || idx !== S.attacker.idx || !S.pendingTake) return false;
+    if (S.pendingTake.parts.indexOf(msg.cardId) < 0) return false;
+    p.hand.push(msg.cardId);
+    S.pendingTake.parts.forEach(function (id) { if (id !== msg.cardId) S.discard.push(id); });
+    if (S.pendingTake.equip) S.discard.push(S.pendingTake.equip);
+    log("🎁 " + p.name + " は「" + CARDS[msg.cardId].frag + "」(" + CARDS[msg.cardId].origin + ")を手に入れた");
+    S.attacker.fought.push(S.attacker.opp);
+    S.pendingTake = null;
+    afterAttackerWin();
+    return true;
+  }
+  if (msg.type === "ww3summon") {
+    if (S.stage !== "ww3" || !S.ww3 || idx in S.ww3.subs) return false;
+    if (!validSummon(p, msg.parts, msg.equip || null)) return false;
+    removeFromHand(p, msg.parts.concat(msg.equip ? [msg.equip] : []));
+    S.ww3.subs[idx] = { parts: msg.parts.slice(), equip: msg.equip || null };
+    log("🌍 " + p.name + " が偉人を裏向きで出した");
+    checkWW3Complete();
+    return true;
+  }
+  return false;
+}
+
+/* ---- CPU ---- */
+function bestSummon(hand) {
+  var rights = hand.filter(function (id) { return CARDS[id].type === "right"; });
+  var torsos = hand.filter(function (id) { return CARDS[id].type === "torso"; });
+  var lefts = hand.filter(function (id) { return CARDS[id].type === "left"; });
+  var equips = [null].concat(hand.filter(function (id) { return CARDS[id].type === "equip"; }));
+  var best = null, bestScore = -Infinity;
+  rights.forEach(function (r) { torsos.forEach(function (t) { lefts.forEach(function (l) { equips.forEach(function (e) {
+    var s = { parts: [r, t, l], equip: e };
+    var tot = summonTotals(s);
+    var score = grailScore(currentGrail(), tot.power, tot.wisdom) + (isGodSummon(s) ? 1000 : 0) + Math.random() * 0.5;
+    if (score > bestScore) { bestScore = score; best = s; }
+  }); }); }); });
+  return best;
+}
+function cpuStep() {
+  if (!S || S.phase !== "playing") return false;
+  var idx = -1, intent = null;
+  if (S.stage === "ww3" && S.ww3) {
+    for (var i = 0; i < S.players.length; i++) {
+      if (!(i in S.ww3.subs) && S.players[i].isCpu) { idx = i; break; }
+    }
+    if (idx < 0) return false;
+    var bs = bestSummon(S.players[idx].hand);
+    if (!bs) { S.ww3.subs[idx] = null; checkWW3Complete(); return true; }
+    intent = { type: "ww3summon", parts: bs.parts, equip: bs.equip };
+  } else if (S.stage === "action") {
+    idx = S.turn;
+    if (!S.players[idx].isCpu) return false;
+    var hand = S.players[idx].hand;
+    if (canSummon(hand) && Math.random() < 0.88) {
+      var s = bestSummon(hand);
+      intent = { type: "summon", parts: s.parts, equip: s.equip };
+    } else if (hand.length >= 4 && Math.random() < 0.75) {
+      var low = currentGrail().indexOf("Low") >= 0;
+      var keep = hand.slice().sort(function (a, b) {
+        var ca = CARDS[a], cb = CARDS[b];
+        var va = (ca.god ? 100 : 0) + (low ? -(ca.power + ca.wisdom) : ca.power + ca.wisdom);
+        var vb = (cb.god ? 100 : 0) + (low ? -(cb.power + cb.wisdom) : cb.power + cb.wisdom);
+        return vb - va;
+      })[0];
+      intent = { type: "exchange", keepId: keep };
+    } else {
+      intent = { type: "pass" };
+    }
+  } else if (S.stage === "choose" && S.attacker) {
+    idx = S.attacker.idx;
+    if (!S.players[idx].isCpu) return false;
+    var targets = S.players.map(function (p, i) { return i; })
+      .filter(function (i) { return i !== idx && S.attacker.fought.indexOf(i) < 0; })
+      .sort(function (a, b) { return S.players[a].hand.length - S.players[b].hand.length; });
+    intent = { type: "chooseOpp", target: targets[0] };
+  } else if (S.stage === "defend" && S.attacker) {
+    idx = S.attacker.opp;
+    if (!S.players[idx].isCpu) return false;
+    var ds = bestSummon(S.players[idx].hand);
+    intent = { type: "defend", parts: ds.parts, equip: ds.equip };
+  } else if (S.stage === "take" && S.attacker && S.pendingTake) {
+    idx = S.attacker.idx;
+    if (!S.players[idx].isCpu) return false;
+    var lowG = currentGrail().indexOf("Low") >= 0;
+    var pick = S.pendingTake.parts.slice().sort(function (a, b) {
+      var va = (CARDS[a].god ? 100 : 0) + (lowG ? -(CARDS[a].power + CARDS[a].wisdom) : CARDS[a].power + CARDS[a].wisdom);
+      var vb = (CARDS[b].god ? 100 : 0) + (lowG ? -(CARDS[b].power + CARDS[b].wisdom) : CARDS[b].power + CARDS[b].wisdom);
+      return vb - va;
+    })[0];
+    intent = { type: "take", cardId: pick };
+  }
+  if (idx < 0 || !intent) return false;
+  return applyIntent(idx, intent);
+}
+
+/* ---- ビュー生成（手札は本人だけ） ---- */
+function makeView(me) {
+  return {
+    phase: S.phase, code: S.code, me: me, isHost: me === 0,
+    players: S.players.map(function (p, i) {
+      return {
+        name: p.name, isCpu: p.isCpu, connected: p.connected,
+        handCount: p.hand.length, hall: p.hall,
+        hand: i === me ? p.hand.slice() : null
+      };
+    }),
+    deckCount: S.deck.length, discardCount: S.discard.length,
+    grail: S.grails[0] || null, grailsLeft: S.grails.length,
+    needed: S.phase === "lobby" ? null : neededHall(),
+    turn: S.turn, stage: S.stage,
+    attacker: S.attacker ? { idx: S.attacker.idx, parts: S.attacker.parts, equip: S.attacker.equip, fought: S.attacker.fought, opp: S.attacker.opp } : null,
+    pendingTake: S.pendingTake,
+    ww3Submitted: S.ww3 ? S.players.map(function (_, i) { return i in S.ww3.subs; }) : null,
+    lastEvent: S.lastEvent,
+    log: S.log.slice(-40),
+    winner: S.winner
+  };
+}
+/* ================= 通信（PeerJS / WebRTC P2P） ================= */
+var PEER_PREFIX = "sokuratesura-online-";
+var mode = "home"; // home | host | guest
+var peer = null;
+var hostConn = null; // guest -> host connection
+var guestConns = {}; // host: playerIdx -> conn
+var view = null;
+var myToken = null;
+var cpuTimer = null;
+
+var ui = {
+  name: "", joinCode: "", error: "", status: "",
+  sel: { right: null, torso: null, left: null, equip: null },
+  exchangeMode: false, keepSel: null,
+  showRules: false, dismissedEvent: 0, copied: ""
+};
+
+function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
+function lsSet(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+function lsDel(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+function makeToken() { return Math.random().toString(36).slice(2) + Date.now().toString(36); }
+function makeCode() {
+  var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  var code = "";
+  for (var i = 0; i < 5; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}
+
+function saveHostSession() {
+  if (mode !== "host" || !S) return;
+  lsSet("soku-host", JSON.stringify({ code: S.code, state: S }));
+}
+function broadcast() {
+  if (mode !== "host") return;
+  saveHostSession();
+  Object.keys(guestConns).forEach(function (k) {
+    var conn = guestConns[k];
+    if (conn && conn.open) {
+      try { conn.send({ type: "view", view: makeView(Number(k)) }); } catch (e) {}
+    }
+  });
+  view = makeView(0);
+  render();
+  scheduleCpu();
+}
+function scheduleCpu() {
+  if (mode !== "host" || cpuTimer) return;
+  cpuTimer = setTimeout(function () {
+    cpuTimer = null;
+    if (mode === "host" && cpuStep()) broadcast();
+  }, 1250);
+}
+
+function hostIntent(msg) {
+  if (applyIntent(0, msg)) { resetSelection(); broadcast(); }
+}
+function sendIntent(msg) {
+  ui.error = "";
+  if (mode === "host") { hostIntent(msg); return; }
+  if (mode === "guest" && hostConn && hostConn.open) {
+    hostConn.send({ type: "intent", intent: msg });
+    resetSelection();
+  } else {
+    ui.error = "ホストと接続できていないよ。再接続を試してね";
+    render();
+  }
+}
+function resetSelection() {
+  ui.sel = { right: null, torso: null, left: null, equip: null };
+  ui.exchangeMode = false; ui.keepSel = null;
+}
+
+function peerUnavailable() {
+  return typeof Peer === "undefined";
+}
+
+function createRoom(resumeState) {
+  ui.error = "";
+  if (peerUnavailable()) {
+    ui.error = "通信ライブラリ（PeerJS）を読み込めなかったよ。ネット接続を確認して再読み込みしてね";
+    render(); return;
+  }
+  var name = (ui.name || "").trim() || "ホスト";
+  lsSet("soku-name", name);
+  var code = resumeState ? resumeState.code : makeCode();
+  myToken = makeToken();
+  ui.status = "部屋を作っているよ…";
+  render();
+  peer = new Peer(PEER_PREFIX + code);
+  peer.on("open", function () {
+    mode = "host";
+    if (resumeState) {
+      S = resumeState.state;
+      S.players.forEach(function (p, i) { if (i > 0 && !p.isCpu) p.connected = false; });
+      log("ホストが再接続した。部屋を再開するよ");
+    } else {
+      S = newRoomState(code, name, myToken);
+      log(name + " が部屋を作った。ルームコードを友達に教えてね");
+    }
+    ui.status = "";
+    broadcast();
+  });
+  peer.on("connection", function (conn) {
+    var playerIdx = -1;
+    conn.on("data", function (msg) {
+      if (!msg) return;
+      if (msg.type === "join") {
+        var existing = -1;
+        S.players.forEach(function (p, i) { if (p.token === msg.token && i > 0) existing = i; });
+        if (existing >= 0) {
+          playerIdx = existing;
+          S.players[playerIdx].connected = true;
+          if (msg.name) S.players[playerIdx].name = String(msg.name).slice(0, 12);
+          log(S.players[playerIdx].name + " が再接続した");
+        } else if (S.phase === "lobby" && S.players.length < 6) {
+          playerIdx = S.players.length;
+          S.players.push({
+            name: String(msg.name || "ゲスト").slice(0, 12), token: msg.token,
+            isCpu: false, connected: true, hand: [], hall: []
+          });
+          log(S.players[playerIdx].name + " が参加した");
+        } else {
+          try { conn.send({ type: "error", message: S.phase === "lobby" ? "部屋が満員だよ（最大6人）" : "対戦中の部屋には途中参加できないよ" }); } catch (e) {}
+          setTimeout(function () { try { conn.close(); } catch (e) {} }, 300);
+          return;
+        }
+        guestConns[playerIdx] = conn;
+        try { conn.send({ type: "joined", code: S.code }); } catch (e) {}
+        broadcast();
+      } else if (msg.type === "intent" && playerIdx >= 0) {
+        if (applyIntent(playerIdx, msg.intent)) broadcast();
+      } else if (msg.type === "leave" && playerIdx >= 0) {
+        handleLeave(playerIdx);
+      }
+    });
+    conn.on("close", function () {
+      if (playerIdx >= 0 && S && S.players[playerIdx]) {
+        if (guestConns[playerIdx] === conn) delete guestConns[playerIdx];
+        if (!S.players[playerIdx].isCpu) {
+          S.players[playerIdx].connected = false;
+          log(S.players[playerIdx].name + " の接続が切れた（同じ端末から再参加で復帰できる）");
+          broadcast();
+        }
+      }
+    });
+  });
+  peer.on("error", function (err) {
+    if (err && err.type === "unavailable-id" && !resumeState) {
+      // コード衝突：作り直し
+      try { peer.destroy(); } catch (e) {}
+      createRoom(null);
+      return;
+    }
+    ui.status = "";
+    ui.error = "通信エラー（" + (err && err.type ? err.type : "不明") + "）。ネット接続を確認してね";
+    render();
+  });
+}
+
+function handleLeave(idx) {
+  if (!S || idx <= 0 || idx >= S.players.length) return;
+  var p = S.players[idx];
+  if (S.phase === "lobby") {
+    log(p.name + " が退出した");
+    S.players.splice(idx, 1);
+    // 接続マップの番号を詰め直す
+    var next = {};
+    Object.keys(guestConns).forEach(function (k) {
+      var n = Number(k);
+      if (n === idx) return;
+      next[n > idx ? n - 1 : n] = guestConns[k];
+    });
+    guestConns = next;
+  } else {
+    p.isCpu = true;
+    p.connected = true;
+    log(p.name + " が退出したので、CPUが引き継いだ");
+  }
+  broadcast();
+}
+
+function joinRoom(code, token) {
+  ui.error = "";
+  if (peerUnavailable()) {
+    ui.error = "通信ライブラリ（PeerJS）を読み込めなかったよ。ネット接続を確認して再読み込みしてね";
+    render(); return;
+  }
+  var name = (ui.name || "").trim() || "ゲスト";
+  lsSet("soku-name", name);
+  code = String(code || "").trim().toUpperCase();
+  if (!code) { ui.error = "ルームコードを入れてね"; render(); return; }
+  myToken = token || makeToken();
+  ui.status = "部屋 " + code + " に接続しているよ…";
+  render();
+  peer = new Peer();
+  var joinTimeout = setTimeout(function () {
+    if (mode !== "guest") {
+      ui.status = "";
+      ui.error = "部屋が見つからなかったよ。コードと、ホストが部屋を開いているか確認してね";
+      render();
+    }
+  }, 12000);
+  peer.on("open", function () {
+    hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
+    hostConn.on("open", function () {
+      hostConn.send({ type: "join", name: name, token: myToken });
+    });
+    hostConn.on("data", function (msg) {
+      if (!msg) return;
+      if (msg.type === "joined") {
+        mode = "guest";
+        clearTimeout(joinTimeout);
+        ui.status = "";
+        lsSet("soku-guest", JSON.stringify({ code: code, token: myToken, name: name }));
+        render();
+      } else if (msg.type === "view") {
+        view = msg.view;
+        render();
+      } else if (msg.type === "error") {
+        clearTimeout(joinTimeout);
+        ui.status = "";
+        ui.error = msg.message;
+        render();
+      }
+    });
+    hostConn.on("close", function () {
+      if (mode === "guest") {
+        ui.error = "ホストとの接続が切れたよ。ホストが部屋を開き直したら「再参加」から戻れるよ";
+        mode = "home"; view = null;
+        render();
+      }
+    });
+    hostConn.on("error", function () {
+      clearTimeout(joinTimeout);
+      ui.status = "";
+      ui.error = "接続に失敗したよ。コードを確認してね";
+      render();
+    });
+  });
+  peer.on("error", function (err) {
+    clearTimeout(joinTimeout);
+    ui.status = "";
+    if (err && err.type === "peer-unavailable") {
+      ui.error = "そのコードの部屋が見つからなかったよ。ホストが部屋を開いているか確認してね";
+    } else {
+      ui.error = "通信エラー（" + (err && err.type ? err.type : "不明") + "）";
+    }
+    render();
+  });
+}
+
+function leaveRoom() {
+  if (mode === "guest" && hostConn && hostConn.open) {
+    try { hostConn.send({ type: "leave" }); } catch (e) {}
+  }
+  if (mode === "host") lsDel("soku-host");
+  lsDel("soku-guest");
+  if (peer) { try { peer.destroy(); } catch (e) {} }
+  peer = null; hostConn = null; guestConns = {}; S = null; view = null; mode = "home";
+  ui.status = ""; ui.error = "";
+  resetSelection();
+  render();
+}
+/* ================= UI ================= */
+function cardHtml(id, opts) {
+  opts = opts || {};
+  var c = CARDS[id];
+  if (!c) return "";
+  var cls = "card " + c.type + (opts.small ? " small" : "") + (opts.clickable ? " clickable" : "") + (opts.selected ? " selected" : "");
+  var stats = c.type === "event"
+    ? '<div class="c-stats">全員同時バトル</div>'
+    : '<div class="c-stats"><span class="st-pw">武 ' + c.power + '</span><span class="st-ws">知 ' + c.wisdom + "</span></div>";
+  return '<div class="' + cls + '"' + (opts.action ? ' data-action="' + opts.action + '" data-id="' + id + '"' : "") + ">" +
+    (c.god ? '<div class="god-mark">神</div>' : "") +
+    '<div class="c-type">' + TYPE_LABEL[c.type] + "</div>" +
+    '<div class="c-frag">' + esc(c.frag) + "</div>" +
+    '<div class="c-origin">' + esc(c.origin) + "</div>" + stats + "</div>";
+}
+function summonHtml(s, small) {
+  var cards = "";
+  if (s.equip) cards += cardHtml(s.equip, { small: small });
+  s.parts.forEach(function (id) { cards += cardHtml(id, { small: small }); });
+  var tot = summonTotals(s);
+  return '<div class="hero-name">' + esc(summonName(s)) + (isGodSummon(s) ? " ✨" : "") + "</div>" +
+    '<div class="cards">' + cards + "</div>" +
+    '<div class="totals"><span class="pw">武力 ' + tot.power + '</span> ／ <span class="ws">知力 ' + tot.wisdom + "</span></div>";
+}
+function inviteLink(code) {
+  // 招待リンクは公開先（GitHub Pages）のURLで作る
+  return "https://kensuke0223.github.io/Socratesra/?room=" + code;
+}
+
+function homeHtml() {
+  var savedHost = lsGet("soku-host");
+  var savedGuest = lsGet("soku-guest");
+  var h = '<h1 class="logo">ソクラ<span class="gold">テスラ</span> オンライン</h1>' +
+    '<div class="sub">キメラ偉人バトル・非公式ファンメイド（2〜6人）</div>';
+  if (ui.error) h += '<div class="err">' + esc(ui.error) + "</div>";
+  if (ui.status) h += '<div class="panel" style="text-align:center"><span class="pulse">' + esc(ui.status) + "</span></div>";
+  h += '<div class="panel">' +
+    '<label class="f" for="name-input">あなたの名前</label>' +
+    '<input type="text" id="name-input" maxlength="12" placeholder="例：ken" value="' + esc(ui.name) + '">' +
+    '<div style="height:14px"></div>' +
+    '<button class="btn-gold" data-action="create" style="width:100%">部屋を作る（ホストになる）</button>' +
+    '<p class="note">ホストのブラウザが部屋を管理します。対戦中はホストのタブを開いたままにしてね。</p>' +
+    "</div>";
+  h += '<div class="panel">' +
+    '<label class="f" for="code-input">ルームコードで参加</label>' +
+    '<div class="row"><input type="text" id="code-input" class="code grow" maxlength="5" placeholder="ABCDE" value="' + esc(ui.joinCode) + '">' +
+    '<button class="btn-plain" data-action="join">参加する</button></div>' +
+    "</div>";
+  if (savedHost) {
+    h += '<div class="panel"><button class="btn-plain" data-action="resume-host" style="width:100%">前回の部屋（ホスト）を再開する</button></div>';
+  }
+  if (savedGuest) {
+    h += '<div class="panel"><button class="btn-plain" data-action="rejoin" style="width:100%">前回の部屋に再参加する</button></div>';
+  }
+  h += '<div class="row" style="justify-content:center"><button class="btn-plain btn-small" data-action="rules">遊び方</button></div>';
+  return h;
+}
+
+function playersHtml(v) {
+  var h = '<div class="players">';
+  v.players.forEach(function (p, i) {
+    var cls = "player" + (v.phase === "playing" && v.turn === i ? " turn" : "") + (i === v.me ? " me" : "");
+    h += '<div class="' + cls + '"><div class="p-name">' + esc(p.name) +
+      (i === 0 ? '<span class="badge">ホスト</span>' : "") +
+      (p.isCpu ? '<span class="badge">CPU</span>' : "") +
+      (!p.connected && !p.isCpu ? '<span class="badge off">切断中</span>' : "") +
+      (i === v.me ? '<span class="badge">あなた</span>' : "") + "</div>";
+    if (v.phase !== "lobby") {
+      h += '<div class="p-meta">手札 ' + p.handCount + "枚 ／ 殿堂入り " + p.hall.length + "/" + v.needed + "体</div>";
+      if (p.hall.length) {
+        h += '<div class="hall-names">👑 ' + p.hall.map(function (x) { return esc(x.name); }).join("、") + "</div>";
+      }
+      if (v.attacker && v.attacker.idx !== i && v.attacker.fought.indexOf(i) >= 0) {
+        h += '<div class="p-meta">✓ 撃破済み</div>';
+      }
+    }
+    h += "</div>";
+  });
+  return h + "</div>";
+}
+
+function lobbyHtml(v) {
+  var link = inviteLink(v.code);
+  var h = '<div class="panel" style="text-align:center">' +
+    '<div class="note">ルームコード</div><div class="bigcode">' + esc(v.code) + "</div>" +
+    '<div class="row" style="justify-content:center">' +
+    '<button class="btn-plain btn-small" data-action="copy-code">コードをコピー</button>' +
+    (link ? '<button class="btn-plain btn-small" data-action="copy-link">招待リンクをコピー</button>' : "") +
+    "</div>" +
+    (ui.copied ? '<div class="note" style="margin-top:6px">' + esc(ui.copied) + "</div>" : "") +
+    '<p class="note">友達にコード' + (link ? "か招待リンク" : "") + "を送って、このページを開いて参加してもらってね（2〜6人）。</p></div>";
+  h += playersHtml(v);
+  if (v.isHost) {
+    h += '<div class="panel"><div class="row">' +
+      '<button class="btn-plain" data-action="add-cpu" ' + (v.players.length >= 6 ? "disabled" : "") + ">CPUを追加</button>" +
+      '<span class="note">人数が足りないときはCPUで埋められるよ</span></div>';
+    v.players.forEach(function (p, i) {
+      if (i > 0) {
+        h += '<div class="row" style="margin-top:8px"><span class="grow">' + esc(p.name) + "</span>" +
+          '<button class="btn-plain btn-small" data-action="remove-player" data-id="' + i + '">退出させる</button></div>';
+      }
+    });
+    h += '<div style="height:12px"></div><button class="btn-gold" data-action="start" style="width:100%" ' +
+      (v.players.length < 2 ? "disabled" : "") + ">ゲーム開始（" + v.players.length + "人）</button></div>";
+  } else {
+    h += '<div class="panel" style="text-align:center"><span class="pulse">ホストの開始を待っているよ…</span></div>';
+  }
+  return h;
+}
+
+function eventHtml(v) {
+  var ev = v.lastEvent;
+  if (!ev || ev.id <= ui.dismissedEvent) return "";
+  var h = '<div class="panel event-banner"><div class="stage-box">';
+  if (ev.kind === "battle") {
+    var aName = v.players[ev.attackerIdx] ? v.players[ev.attackerIdx].name : "?";
+    var dName = v.players[ev.defenderIdx] ? v.players[ev.defenderIdx].name : "?";
+    if (ev.result === "forfeit") {
+      h += '<div class="stage-title">🏳 ' + esc(dName) + " は召喚できず不戦敗</div>" +
+        summonHtml(ev.aSummon, true) +
+        '<p class="note">' + esc(aName) + " は手札を1枚奪った</p>";
+    } else {
+      var title = ev.result === "attacker" ? "⚔ " + esc(aName) + " の勝利！" :
+        ev.result === "defender" ? "🛡 " + esc(dName) + " が守り切った！" : "🤝 引き分け！";
+      h += '<div class="stage-title">' + title + "</div>" +
+        "<div>" + summonHtml(ev.aSummon, true) + "</div>" +
+        '<div class="vs">― VS ―</div>' +
+        "<div>" + summonHtml(ev.dSummon, true) + "</div>";
+    }
+  } else if (ev.kind === "ww3") {
+    h += '<div class="stage-title">🌍 第三次世界大戦の結果</div>';
+    ev.entries.forEach(function (e) {
+      var nm = v.players[e.idx] ? v.players[e.idx].name : "?";
+      if (e.summon) {
+        h += '<div style="margin:10px 0"><div class="note">' + esc(nm) + (ev.winnerIdx === e.idx ? " 👑 殿堂入り！" : "") + "</div>" + summonHtml(e.summon, true) + "</div>";
+      } else {
+        h += '<p class="note">' + esc(nm) + " は召喚できなかった</p>";
+      }
+    });
+    if (ev.winnerIdx === null) h += '<p class="note">決着つかず、全員の偉人が消えた…</p>';
+  }
+  h += '<div style="height:8px"></div><button class="btn-plain btn-small" data-action="dismiss-event">閉じる</button>';
+  return h + "</div></div>";
+}
+
+function selectionHtml(v, purpose) {
+  var me = v.players[v.me];
+  var hand = me.hand || [];
+  var sel = ui.sel;
+  var slots = ["right", "torso", "left", "equip"].map(function (type) {
+    if (sel[type]) {
+      return '<div class="slot filled">' + cardHtml(sel[type], { clickable: true, action: "unselect", selected: true }) + "</div>";
+    }
+    return '<div class="slot">' + TYPE_LABEL[type] + (type === "equip" ? "（任意）" : "") + "</div>";
+  }).join("");
+  var ready = sel.right && sel.torso && sel.left;
+  var preview = "";
+  if (ready) {
+    preview = summonHtml({ parts: [sel.right, sel.torso, sel.left], equip: sel.equip }, true);
+  }
+  var btnLabel = purpose === "defend" ? "この偉人で迎え撃つ！" :
+    purpose === "ww3" ? "裏向きで出す" : "召喚する！";
+  var h = '<div class="slots">' + slots + "</div>" + preview +
+    '<div style="height:10px"></div><button class="btn-gold" data-action="confirm-summon" data-purpose="' + purpose + '" ' +
+    (ready ? "" : "disabled") + ">" + btnLabel + "</button>" +
+    '<p class="note">手札のカードをタップして部位ごとに選んでね。聖杯は「' + GRAILS[v.grail].label + "」</p>";
+  return h;
+}
+
+function handHtml(v, clickableAction) {
+  var me = v.players[v.me];
+  var hand = me.hand || [];
+  var order = { right: 0, torso: 1, left: 2, equip: 3, event: 4 };
+  var sorted = hand.slice().sort(function (a, b) { return order[CARDS[a].type] - order[CARDS[b].type]; });
+  var selectedIds = [ui.sel.right, ui.sel.torso, ui.sel.left, ui.sel.equip, ui.keepSel];
+  var h = '<div class="panel"><div class="note" style="text-align:center">あなたの手札（' + hand.length + "枚）</div>" + '<div class="hand">';
+  sorted.forEach(function (id) {
+    h += cardHtml(id, {
+      clickable: !!clickableAction, action: clickableAction || null,
+      selected: selectedIds.indexOf(id) >= 0
+    });
+  });
+  return h + "</div></div>";
+}
+
+function stageHtml(v) {
+  var me = v.me;
+  var h = '<div class="panel"><div class="stage-box">';
+  if (v.phase === "finished") {
+    var w = v.players[v.winner];
+    h += '<div class="winner"><div style="font-size:44px">🏆</div>' +
+      '<div class="w-name">' + esc(w ? w.name : "?") + " の優勝！</div>";
+    if (w) w.hall.forEach(function (x) {
+      h += "<div>" + summonHtml({ parts: x.parts, equip: x.equip }, true) + "</div>";
+    });
+    if (v.isHost) h += '<div style="height:12px"></div><button class="btn-gold" data-action="rematch">ロビーに戻ってもう一度</button>';
+    else h += '<p class="note">ホストがロビーに戻すのを待ってね</p>';
+    return h + "</div></div></div>";
+  }
+
+  var atk = v.attacker;
+  if (v.stage === "ww3") {
+    var submitted = v.ww3Submitted || [];
+    var waiting = v.players.filter(function (_, i) { return !submitted[i]; }).map(function (p) { return p.name; });
+    h += '<div class="stage-title">🌍 第三次世界大戦！ 全員同時バトル</div>';
+    if (!submitted[me] && canSummon(v.players[me].hand || [])) {
+      h += '<p class="note">偉人を裏向きで出してね。一番強い偉人がそのまま殿堂入り！</p>' + selectionHtml(v, "ww3");
+    } else if (!submitted[me]) {
+      h += '<p class="note">あなたは召喚できる組み合わせがない…</p>';
+    } else {
+      h += '<p class="note"><span class="pulse">他の人の提出を待っているよ…</span></p>';
+    }
+    if (waiting.length) h += '<p class="note">提出待ち：' + waiting.map(esc).join("、") + "</p>";
+    return h + "</div></div>";
+  }
+
+  if (atk && v.stage !== "action") {
+    h += '<div class="note">' + esc(v.players[atk.idx].name) + " の偉人（撃破 " + atk.fought.length + "/" + (v.players.length - 1) + "）</div>" +
+      summonHtml({ parts: atk.parts, equip: atk.equip }, true);
+  }
+
+  if (v.stage === "action") {
+    if (v.turn === me) {
+      if (ui.exchangeMode) {
+        h += '<div class="stage-title">🔀 カード交換</div>' +
+          '<p class="note">残す1枚をタップして選んでね。残りは全部捨てて、7枚まで引き直すよ。</p>' +
+          '<div class="row" style="justify-content:center">' +
+          '<button class="btn-gold" data-action="confirm-exchange" ' + (ui.keepSel ? "" : "disabled") + ">この1枚を残して交換</button>" +
+          '<button class="btn-plain" data-action="cancel-exchange">やめる</button></div>';
+      } else {
+        h += '<div class="stage-title">あなたのターン！</div>' + selectionHtml(v, "summon") +
+          '<div class="row" style="justify-content:center;margin-top:6px">' +
+          '<button class="btn-plain" data-action="exchange-mode">🔀 カード交換</button>' +
+          '<button class="btn-plain" data-action="pass">💤 何もしない</button></div>';
+      }
+    } else {
+      h += '<div class="stage-title"><span class="pulse">' + esc(v.players[v.turn].name) + " のターン…</span></div>";
+    }
+  } else if (v.stage === "choose" && atk) {
+    if (atk.idx === me) {
+      h += '<div class="stage-title">次に挑む相手を選んで！</div><div class="row" style="justify-content:center">';
+      v.players.forEach(function (p, i) {
+        if (i === me || atk.fought.indexOf(i) >= 0) return;
+        h += '<button class="btn-gold" data-action="choose-opp" data-id="' + i + '">' + esc(p.name) + "（手札" + p.handCount + "枚）</button>";
+      });
+      h += "</div>";
+    } else {
+      h += '<div class="stage-title"><span class="pulse">' + esc(v.players[atk.idx].name) + " が次の相手を選んでいる…</span></div>";
+    }
+  } else if (v.stage === "defend" && atk) {
+    if (atk.opp === me) {
+      h += '<div class="stage-title">🛡 挑まれた！ 偉人を召喚して迎え撃て</div>' + selectionHtml(v, "defend");
+    } else {
+      h += '<div class="stage-title"><span class="pulse">' + esc(v.players[atk.opp].name) + " が偉人を召喚している…</span></div>";
+    }
+  } else if (v.stage === "take" && atk && v.pendingTake) {
+    if (atk.idx === me) {
+      h += '<div class="stage-title">🎁 もらうパーツを1枚選んで！</div><div class="cards">';
+      v.pendingTake.parts.forEach(function (id) {
+        h += cardHtml(id, { clickable: true, action: "take" });
+      });
+      h += "</div>";
+    } else {
+      h += '<div class="stage-title"><span class="pulse">' + esc(v.players[atk.idx].name) + " がパーツを選んでいる…</span></div>";
+    }
+  }
+  return h + "</div></div>";
+}
+
+function roomHtml(v) {
+  var h = '<div class="topbar"><span class="code-chip">' + esc(v.code) + "</span>" +
+    '<span class="note grow">' + (v.phase === "lobby" ? "ロビー" : "山札 " + v.deckCount + "枚") + "</span>" +
+    '<button class="btn-plain btn-small" data-action="rules">遊び方</button>' +
+    '<button class="btn-plain btn-small" data-action="leave">' + (ui.confirmLeave ? "本当に閉じる？もう一度押して確定" : (v.isHost ? "部屋を閉じる" : "退出")) + "</button></div>";
+  if (ui.error) h += '<div class="err">' + esc(ui.error) + "</div>";
+  if (v.phase === "lobby") return h + lobbyHtml(v) + logHtml(v);
+  if (v.grail && GRAILS[v.grail]) {
+    h += '<div class="grail"><div class="g-label">🏆 聖 杯 🏆</div>' +
+      '<div class="g-rule">' + GRAILS[v.grail].label + "</div>" +
+      '<div class="g-hint">' + GRAILS[v.grail].hint + " ／ 残り聖杯 " + v.grailsLeft + " 個 ／ 殿堂入り " + v.needed + " 体で優勝</div></div>";
+  }
+  h += playersHtml(v);
+  h += eventHtml(v);
+  h += stageHtml(v);
+  var needPick = (v.stage === "action" && v.turn === v.me) ||
+    (v.stage === "defend" && v.attacker && v.attacker.opp === v.me) ||
+    (v.stage === "ww3" && v.ww3Submitted && !v.ww3Submitted[v.me]);
+  h += handHtml(v, needPick ? (ui.exchangeMode ? "keep" : "pick") : null);
+  h += logHtml(v);
+  return h;
+}
+function logHtml(v) {
+  if (!v.log || !v.log.length) return "";
+  var items = v.log.slice().reverse().map(function (l) { return "<div>" + esc(l.text) + "</div>"; }).join("");
+  return '<div class="panel"><div class="note">記録</div><div class="log">' + items + "</div></div>";
+}
+
+function rulesHtml() {
+  return '<div class="modal-bg" data-action="close-rules-bg"><div class="modal">' +
+    "<h2>遊び方</h2>" +
+    "<p>偉人の右腕・胴体・左腕パーツを組み合わせてキメラ偉人を召喚し、他の全員に勝ち切って「殿堂入り」を作るゲームだよ。2人対戦は3体、3〜6人は2体の殿堂入りで優勝。</p>" +
+    "<h3>ターンの流れ</h3><ul>" +
+    "<li>ターン開始に1枚引く（自動）</li>" +
+    "<li>アクションを1つ選ぶ：<b>偉人召喚</b>（右腕＋胴体＋左腕、装備は任意）／<b>カード交換</b>（1枚残して全部捨てる）／<b>何もしない</b></li>" +
+    "<li>ターン終了時に全員、手札7枚まで補充（自動）</li></ul>" +
+    "<h3>バトル</h3><ul>" +
+    "<li>召喚したら相手を1人選んで挑む。相手は召喚できるなら必ず召喚して迎え撃つ</li>" +
+    "<li>勝敗は場の<b>聖杯</b>のルールで決まる（武力が高い方が勝ち、武力が低い方が勝ち、など）</li>" +
+    "<li>攻撃側が勝てば相手のパーツを1枚もらって次の相手へ。全員に勝てば殿堂入り！</li>" +
+    "<li>相手が召喚できなければ不戦勝で、手札からランダムに1枚奪える</li>" +
+    "<li>攻撃側が負けると偉人は消え、守った側の偉人は手札に戻る。引き分けは両方消える</li></ul>" +
+    "<h3>特殊ルール</h3><ul>" +
+    "<li><b>第三次世界大戦</b>：引いたら即発動。全員が偉人を裏向きで出し、一斉公開。一番強い偉人が殿堂入り、同点なら全員消える</li>" +
+    "<li><b>神のパーツ</b>：右腕・胴体・左腕すべて神のパーツの偉人は、聖杯のルールに関係なく勝つ</li>" +
+    "<li>山札が尽きたら捨て札を切り直す</li></ul>" +
+    "<h3>オンラインの仕組み</h3><ul>" +
+    "<li>ホストのブラウザが部屋を管理するP2P方式。対戦中はホストのタブを開いたままにしてね</li>" +
+    "<li>接続が切れても、同じ端末・同じブラウザから再参加すれば席に戻れるよ</li>" +
+    "<li>人数が足りないときはロビーでCPUを追加できる</li></ul>" +
+    '<p class="note">非公式ファンメイドです。カードの名前の組み合わせ・数値・見た目はオリジナル設計です。</p>' +
+    '<button class="btn-gold" data-action="close-rules" style="width:100%">閉じる</button>' +
+    "</div></div>";
+}
+
+function render() {
+  var app = document.getElementById("app");
+  var nameEl = document.getElementById("name-input");
+  if (nameEl) ui.name = nameEl.value;
+  var codeEl = document.getElementById("code-input");
+  if (codeEl) ui.joinCode = codeEl.value;
+  var html = (mode === "home" || !view) ? homeHtml() : roomHtml(view);
+  if (ui.showRules) html += rulesHtml();
+  app.innerHTML = html;
+  var logEl = app.querySelector(".log");
+  if (logEl) logEl.scrollTop = 0;
+}
+
+function copyText(text, doneMsg) {
+  function done() { ui.copied = doneMsg; render(); setTimeout(function () { ui.copied = ""; render(); }, 2500); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+  } else fallback();
+  function fallback() {
+    var ta = document.createElement("textarea");
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta); done();
+  }
+}
+
+document.addEventListener("click", function (ev) {
+  var el = ev.target.closest ? ev.target.closest("[data-action]") : null;
+  if (!el) return;
+  var action = el.getAttribute("data-action");
+  var id = el.getAttribute("data-id");
+  if (action === "create") { createRoom(null); }
+  else if (action === "join") { joinRoom(ui.joinCode, null); }
+  else if (action === "resume-host") {
+    try {
+      var saved = JSON.parse(lsGet("soku-host") || "null");
+      if (saved && saved.state) createRoom(saved);
+    } catch (e) { ui.error = "前回の部屋を読み込めなかったよ"; render(); }
+  }
+  else if (action === "rejoin") {
+    try {
+      var g = JSON.parse(lsGet("soku-guest") || "null");
+      if (g) { ui.name = g.name || ui.name; joinRoom(g.code, g.token); }
+    } catch (e) { ui.error = "再参加情報を読み込めなかったよ"; render(); }
+  }
+  else if (action === "rules") { ui.showRules = true; render(); }
+  else if (action === "close-rules") { ui.showRules = false; render(); }
+  else if (action === "close-rules-bg") { if (ev.target === el) { ui.showRules = false; render(); } }
+  else if (action === "copy-code" && view) { copyText(view.code, "コードをコピーしたよ"); }
+  else if (action === "copy-link" && view) { var l = inviteLink(view.code); if (l) copyText(l, "招待リンクをコピーしたよ"); }
+  else if (action === "add-cpu") { sendIntent({ type: "addCpu" }); }
+  else if (action === "remove-player") { sendIntent({ type: "removePlayer", target: Number(id) }); }
+  else if (action === "start") { sendIntent({ type: "start" }); }
+  else if (action === "rematch") { sendIntent({ type: "rematch" }); }
+  else if (action === "leave") {
+    if (mode === "host" && view && view.phase === "playing" && !ui.confirmLeave) {
+      ui.confirmLeave = true; render(); return;
+    }
+    ui.confirmLeave = false;
+    leaveRoom();
+  }
+  else if (action === "dismiss-event") {
+    if (view && view.lastEvent) ui.dismissedEvent = view.lastEvent.id;
+    render();
+  }
+  else if (action === "pick") {
+    var c = CARDS[id];
+    if (c && c.type !== "event") {
+      ui.sel[c.type] = ui.sel[c.type] === id ? null : id;
+      render();
+    }
+  }
+  else if (action === "unselect") {
+    var c2 = CARDS[id];
+    if (c2) { ui.sel[c2.type] = null; render(); }
+  }
+  else if (action === "keep") { ui.keepSel = id; render(); }
+  else if (action === "exchange-mode") { ui.exchangeMode = true; ui.keepSel = null; render(); }
+  else if (action === "cancel-exchange") { ui.exchangeMode = false; ui.keepSel = null; render(); }
+  else if (action === "confirm-exchange") {
+    if (ui.keepSel) sendIntent({ type: "exchange", keepId: ui.keepSel });
+  }
+  else if (action === "pass") { sendIntent({ type: "pass" }); }
+  else if (action === "confirm-summon") {
+    var purpose = el.getAttribute("data-purpose");
+    var parts = [ui.sel.right, ui.sel.torso, ui.sel.left];
+    if (parts.indexOf(null) >= 0) return;
+    var type = purpose === "defend" ? "defend" : purpose === "ww3" ? "ww3summon" : "summon";
+    sendIntent({ type: type, parts: parts, equip: ui.sel.equip });
+  }
+  else if (action === "choose-opp") { sendIntent({ type: "chooseOpp", target: Number(id) }); }
+  else if (action === "take") { sendIntent({ type: "take", cardId: id }); }
+});
+document.addEventListener("input", function (ev) {
+  if (ev.target.id === "name-input") ui.name = ev.target.value;
+  if (ev.target.id === "code-input") ui.joinCode = ev.target.value.toUpperCase();
+});
+document.addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter" && ev.target.id === "code-input") joinRoom(ui.joinCode, null);
+});
+
+/* ================= 初期化 ================= */
+(function init() {
+  ui.name = lsGet("soku-name") || "";
+  try {
+    var params = new URLSearchParams(location.search);
+    var room = params.get("room");
+    if (room) ui.joinCode = room.toUpperCase();
+  } catch (e) {}
+  render();
+})();
+</script>
+
+<script>
+(function () {
+  var bar = document.getElementById("gh-bar");
+  if (!bar) return; // 書き出した index.html ではバー自体が無い
+  // 公開先（GitHub Pages）では書き出しバーを隠してゲームだけ見せる
+  if (/\.github\.io$/.test(location.hostname)) { bar.style.display = "none"; return; }
+  var modal = document.getElementById("gh-modal");
+  function download(name, content, type) {
+    var blob = new Blob([content], { type: type });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+  document.getElementById("gh-dl-index").addEventListener("click", function () {
+    var clone = document.documentElement.cloneNode(true);
+    var b = clone.querySelector("#gh-bar"); if (b) b.remove();
+    var m = clone.querySelector("#gh-modal"); if (m) m.remove();
+    var app = clone.querySelector("#app"); if (app) app.innerHTML = "";
+    download("index.html", "<!doctype html>\n" + clone.outerHTML, "text/html");
+  });
+  document.getElementById("gh-dl-readme").addEventListener("click", function () {
+    var lines = [
+      "# ソクラテスラ オンライン（非公式ファンメイド）", "",
+      "キメラ偉人バトルをブラウザで2〜6人で遊べるオンラインゲームです。",
+      "サーバー不要のP2P方式（WebRTC）で、ホストのブラウザが部屋を管理します。",
+      "GitHub Pages に置くだけで公開できます。", "",
+      "公開URL: https://kensuke0223.github.io/Socratesra/", "",
+      "## ファイル構成", "",
+      "```",
+      ".",
+      "├── index.html   ← ゲーム本体（これ1ファイルで完結）",
+      "└── README.md    ← このファイル",
+      "```", "",
+      "## GitHub Pages で公開する手順", "",
+      "1. `index.html`（と `README.md`）をリポジトリのルートにアップロードする",
+      "   （リポジトリ画面の「Add file」→「Upload files」からドラッグ＆ドロップでOK）",
+      "2. リポジトリの **Settings → Pages** を開く",
+      "3. **Build and deployment** の Source を「Deploy from a branch」にする",
+      "4. Branch を `main` / `/ (root)` にして **Save**",
+      "5. 数分待つと `https://kensuke0223.github.io/Socratesra/` で公開される", "",
+      "更新するときは、新しい `index.html` をアップロードし直すだけでOKです",
+      "（同じURLのまま最新版になります）。", "",
+      "## 遊び方", "",
+      "1. ホストが公開ページを開いて「部屋を作る」を押す",
+      "2. 表示されたルームコード、または招待リンクを友達に送る",
+      "3. 友達はリンクを開くか、コードを入力して参加（2〜6人）",
+      "4. ホストが「ゲーム開始」を押す。人数が足りないときはロビーでCPUを追加できます", "",
+      "ゲームのルールはページ内の「遊び方」ボタンから確認できます。", "",
+      "## 仕組みと注意点", "",
+      "- 通信は WebRTC のP2P接続です。接続の仲介（シグナリング）だけ",
+      "  PeerJS の無料公開ブローカーを使い、ゲームデータ自体は",
+      "  プレイヤー同士のブラウザ間で直接やり取りされます。",
+      "  有料サーバーやアカウント登録は不要です。",
+      "- ホストのブラウザが部屋の状態を管理します。対戦中は",
+      "  ホストのタブを開いたままにしてください（閉じると部屋が終わります）。",
+      "  ホストが再読み込みした場合は「前回の部屋を再開する」から復帰でき、",
+      "  ゲストも同じ端末から再参加すれば席に戻れます。",
+      "- ごく一部のネットワーク環境（厳しいNATなど）ではP2P接続が",
+      "  確立できない場合があります。その場合は別の回線でお試しください。",
+      "- 非公式ファンメイドです。カードの名前の組み合わせ・数値・見た目は",
+      "  オリジナル設計で、公式製品の素材は使っていません。", ""
+    ];
+    download("README.md", lines.join("\n"), "text/markdown");
+  });
+  document.getElementById("gh-open-guide").addEventListener("click", function () { modal.classList.add("open"); });
+  document.getElementById("gh-close-guide").addEventListener("click", function () { modal.classList.remove("open"); });
+  modal.addEventListener("click", function (ev) { if (ev.target === modal) modal.classList.remove("open"); });
+})();
+</script>
+</body>
+</html>
