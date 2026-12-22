@@ -419,46 +419,31 @@ function cardMeta(id) {
   return meta ? { arcana: meta[0], race: meta[1], element: meta[2] } : { arcana: "愚者", race: "夜魔", element: "念" };
 }
 var TYPE_LABEL = { right: "右腕", torso: "胴体", left: "左腕", equip: "装備", event: "イベント" };
-/* ================= コミック絵柄（オリジナルSVG生成） =================
-   円・三角・四角などの単純図形では描かない。インクの筆致（先細りの
-   ストローク）、髪の束、まつ毛、虹彩の放射線、ハーフトーンのドット、
-   集中線、ベタ塗りの影といった漫画イラストの描き込みで構成する。
-   種族で翼・角・光輪などの特徴、属性で配色、偉人ごとに髪色・
-   髪型・表情が変わる。公式素材は使っていない。 */
+/* ================= 象徴モチーフ・手書きインク絵柄（オリジナルSVG生成） =================
+   悪魔の顔を写実的に描くのではなく、種族・アルカナ・属性を象徴する
+   モチーフ（光輪・角・翼・炎・月・鍵・蛇・王冠など）を中心に据える。
+   円・三角・四角・楕円などの図形や、その組み合わせに見える描画は使わない。
+   線はすべて、太さが不均一にうねる筆のストローク、掠れ（途切れる筆跡）、
+   にじんだインクの溜まり、飛沫で構成し、最後に乱流変位フィルターで
+   輪郭全体を手描きらしくゆがませる。公式素材は使っていない。 */
 var ELEM_PAL = {
-  "念": { main: "#9d4edd", deep: "#240046", accent: "#ff70a6", glow: "#e0aaff", eye: "#c77dff" },
-  "雷": { main: "#ffb703", deep: "#3a2a00", accent: "#ffe45e", glow: "#fff3b0", eye: "#ffb703" },
-  "火": { main: "#e63900", deep: "#3d0a00", accent: "#ffb703", glow: "#ffd60a", eye: "#ff5400" },
-  "呪": { main: "#5a189a", deep: "#10002b", accent: "#69f0ae", glow: "#b9fbc0", eye: "#69f0ae" },
-  "斬": { main: "#457b9d", deep: "#0b2239", accent: "#e0fbfc", glow: "#ffffff", eye: "#4cc9f0" },
-  "祝": { main: "#f4a261", deep: "#4a2c00", accent: "#ffe8c2", glow: "#fff8e1", eye: "#f4a261" },
-  "核": { main: "#0096c7", deep: "#00333d", accent: "#80ffdb", glow: "#caf0f8", eye: "#00c2ff" },
-  "風": { main: "#06a94d", deep: "#00331a", accent: "#ccff90", glow: "#eaffea", eye: "#2ee66b" },
-  "氷": { main: "#219ebc", deep: "#00263d", accent: "#ade8f4", glow: "#e1f5fe", eye: "#48cae4" },
-  "神": { main: "#d4a017", deep: "#3a2a00", accent: "#fff3b0", glow: "#ffffff", eye: "#ffd60a" },
-  "装": { main: "#b5651d", deep: "#2e1a05", accent: "#ffd60a", glow: "#ffe8c2", eye: "#ffb703" },
-  "滅": { main: "#e60012", deep: "#1a0003", accent: "#ff8f98", glow: "#ffd60a", eye: "#ff2a3c" }
+  "念": { main: "#9d4edd", deep: "#1d0533", accent: "#ff70a6", glow: "#e0aaff", eye: "#c77dff" },
+  "雷": { main: "#ffb703", deep: "#2e2000", accent: "#ffe45e", glow: "#fff3b0", eye: "#ffb703" },
+  "火": { main: "#e63900", deep: "#300800", accent: "#ffb703", glow: "#ffd60a", eye: "#ff5400" },
+  "呪": { main: "#7b2cbf", deep: "#0d0221", accent: "#69f0ae", glow: "#b9fbc0", eye: "#69f0ae" },
+  "斬": { main: "#457b9d", deep: "#081c2e", accent: "#e0fbfc", glow: "#ffffff", eye: "#4cc9f0" },
+  "祝": { main: "#f4a261", deep: "#382000", accent: "#ffe8c2", glow: "#fff8e1", eye: "#f4a261" },
+  "核": { main: "#0096c7", deep: "#00262e", accent: "#80ffdb", glow: "#caf0f8", eye: "#00c2ff" },
+  "風": { main: "#06a94d", deep: "#00240f", accent: "#ccff90", glow: "#eaffea", eye: "#2ee66b" },
+  "氷": { main: "#219ebc", deep: "#001c2e", accent: "#ade8f4", glow: "#e1f5fe", eye: "#48cae4" },
+  "神": { main: "#d4a017", deep: "#2e2000", accent: "#fff3b0", glow: "#ffffff", eye: "#ffd60a" },
+  "装": { main: "#b5651d", deep: "#241203", accent: "#ffd60a", glow: "#ffe8c2", eye: "#ffb703" },
+  "滅": { main: "#e60012", deep: "#140003", accent: "#ff8f98", glow: "#ffd60a", eye: "#ff2a3c" }
 };
 function elemPal(element) { return ELEM_PAL[element] || ELEM_PAL["念"]; }
-var HAIR_COLORS = ["#17171f", "#f2f2f2", "#c1121f", "#1d4ed8", "#7b2cbf", "#aeb9c6",
-  "#f2c14e", "#0e9594", "#ff70a6", "#2a9d8f", "#5a3a1a", "#4361ee"];
-var RACE_SKIN = {
-  "夜魔": ["#e9dcff", "#dcc9f7", "#f4eaff"], "堕天使": ["#d3d8e0", "#bcc3cf", "#e6eaf0"],
-  "魔王": ["#eda88f", "#e08a68", "#d1714f"], "闘鬼": ["#e5b183", "#d18a55", "#e06a4e"],
-  "天使": ["#f8e6d2", "#f3d7ba", "#ffedd9"], "女神": ["#f4cda4", "#ecbf92", "#f8dcbc"],
-  "龍王": ["#b2dedd", "#97cfc9", "#c6e7e1"], "妖精": ["#def4d4", "#c9eccf", "#eef9dc"],
-  "神": ["#ffecbc", "#ffe3a3", "#fff5d4"]
-};
 function figureIdxOf(id) {
   var m = /^fig(\d+)-/.exec(id || "");
   return m ? Number(m[1]) : 26;
-}
-function skinOf(idx, race) {
-  var arr = RACE_SKIN[race] || RACE_SKIN["夜魔"];
-  return arr[idx % arr.length];
-}
-function hairOf(idx, race) {
-  return race === "神" ? "#ffffff" : HAIR_COLORS[(idx * 7 + 3) % HAIR_COLORS.length];
 }
 function shade(hex, amt) {
   var n = parseInt(hex.slice(1), 16);
@@ -468,752 +453,896 @@ function shade(hex, amt) {
   return "#" + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
 }
 function hash(n) { var x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
-function f1(n) { return Math.round(n * 10) / 10; }
+function f1(n) { return Math.round(n); }
+var INK = "#12060d";
 
-/* 滑らかな閉曲線（手描きの輪郭） */
-function smoothClosed(pts) {
-  var n = pts.length, d = "M" + f1(pts[0][0]) + "," + f1(pts[0][1]);
-  for (var i = 0; i < n; i++) {
-    var p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
-    d += " C" + f1(p1[0] + (p2[0] - p0[0]) / 6) + "," + f1(p1[1] + (p2[1] - p0[1]) / 6) +
-      " " + f1(p2[0] - (p3[0] - p1[0]) / 6) + "," + f1(p2[1] - (p3[1] - p1[1]) / 6) +
-      " " + f1(p2[0]) + "," + f1(p2[1]);
-  }
-  return d + " Z";
+/* 手描きのゆがみ（乱流変位）。図形的な輪郭を残さないための仕上げ */
+function inkFilterDef(uid, scale, seed) {
+  return '<filter id="' + uid + '-ink" x="-10%" y="-10%" width="120%" height="120%">' +
+    '<feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="' + (seed % 97) + '" result="n"/>' +
+    '<feDisplacementMap in="SourceGraphic" in2="n" scale="' + scale + '"/></filter>';
 }
-/* ゆがんだ手描きの塊（瞳・ハイライト・インク飛沫・ドット用） */
-function blobPath(cx, cy, rx, ry, seed, wobble) {
-  var pts = [], n = 9, w = wobble === undefined ? 0.16 : wobble;
+
+/* 点列を滑らかにつなぐ（手の動きの軌跡） */
+function catmull(pts, sub) {
+  if (pts.length === 2) {
+    var line = [];
+    for (var li = 0; li <= sub; li++) {
+      line.push([pts[0][0] + (pts[1][0] - pts[0][0]) * li / sub,
+        pts[0][1] + (pts[1][1] - pts[0][1]) * li / sub]);
+    }
+    return line;
+  }
+  if (pts.length < 3) return pts.slice();
+  var out = [], ext = [pts[0]].concat(pts, [pts[pts.length - 1]]);
+  for (var i = 1; i < ext.length - 2; i++) {
+    var p0 = ext[i - 1], p1 = ext[i], p2 = ext[i + 1], p3 = ext[i + 2];
+    for (var j = 0; j < sub; j++) {
+      var t = j / sub, t2 = t * t, t3 = t2 * t;
+      out.push([
+        0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+        0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+      ]);
+    }
+  }
+  out.push(pts[pts.length - 1]);
+  return out;
+}
+function ptsPath(pts) {
+  var d = "M" + f1(pts[0][0]) + "," + f1(pts[0][1]);
+  for (var i = 1; i < pts.length; i++) d += " " + f1(pts[i][0]) + "," + f1(pts[i][1]);
+  return d;
+}
+/* 筆ストローク：太さが不均一にうねり、掠れて途切れる。
+   opts: opacity, dry(掠れ具合), blunt(両端を太く残す), stray(脇の掠れ線) */
+function brush(pts, w, color, seed, opts) {
+  opts = opts || {};
+  var sm = catmull(pts, 5), n = sm.length;
+  var left = [], right = [];
+  for (var i = 0; i < n; i++) {
+    var t = n === 1 ? 0.5 : i / (n - 1);
+    var a = sm[Math.max(0, i - 1)], b = sm[Math.min(n - 1, i + 1)];
+    var dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+    var profile = opts.blunt ? 0.55 + 0.45 * Math.sin(Math.PI * Math.min(1, Math.max(0, t * 0.92 + 0.04)))
+      : Math.pow(Math.sin(Math.PI * Math.min(0.985, Math.max(0.015, t))), 0.62);
+    var wid = w * 0.5 * (0.18 + 0.82 * profile) * (0.72 + 0.56 * hash(seed + Math.floor(i / 3) * 1.93));
+    var nx = -dy / len, ny = dx / len;
+    left.push([sm[i][0] + nx * wid, sm[i][1] + ny * wid]);
+    right.push([sm[i][0] - nx * wid, sm[i][1] - ny * wid]);
+  }
+  /* 掠れ：筆跡を途切れさせる（端ほど途切れやすい） */
+  var runs = [], run = [];
+  for (var k = 0; k < n; k++) {
+    var tt = k / (n - 1);
+    var edge = 1 - Math.sin(Math.PI * Math.min(0.98, Math.max(0.02, tt)));
+    var gap = opts.dry && k > 1 && k < n - 2 && hash(seed * 3.1 + k * 1.71) < opts.dry * (0.25 + edge);
+    if (gap) { if (run.length > 2) runs.push(run); run = []; }
+    else run.push(k);
+  }
+  if (run.length > 2) runs.push(run);
+  if (!runs.length) runs = [sm.map(function (_, i) { return i; })];
+  var d = "";
+  runs.forEach(function (r) {
+    var lp = r.map(function (i) { return left[i]; });
+    var rp = r.slice().reverse().map(function (i) { return right[i]; });
+    d += ptsPath(lp.concat(rp)) + " Z ";
+  });
+  var g = '<path d="' + d + '" fill="' + color + '"' +
+    (opts.opacity !== undefined ? ' opacity="' + opts.opacity + '"' : "") + "/>";
+  if (opts.stray) {
+    var off = w * (0.75 + hash(seed + 4) * 0.5);
+    var shifted = pts.map(function (p) { return [p[0] + off * 0.4, p[1] + off]; });
+    g += brush(shifted, w * 0.3, color, seed + 17, { opacity: (opts.opacity || 1) * 0.5, dry: 0.55 });
+    var shifted2 = pts.map(function (p) { return [p[0] - off * 0.5, p[1] - off * 0.7]; });
+    g += brush(shifted2, w * 0.22, color, seed + 29, { opacity: (opts.opacity || 1) * 0.38, dry: 0.65 });
+  }
+  return g;
+}
+/* にじんだインクの溜まり（不規則な輪郭を重ねる） */
+function blotPts(cx, cy, rx, ry, seed, rough) {
+  var pts = [], n = 15;
   for (var i = 0; i < n; i++) {
     var a = (Math.PI * 2 * i) / n;
-    var k = 1 + (hash(seed + i * 3.7) - 0.5) * w;
+    var k = 1 + (hash(seed + i * 2.39) - 0.5) * (rough || 0.42) + 0.13 * Math.sin(a * 3 + seed);
     pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
   }
-  return smoothClosed(pts);
+  return pts;
 }
-function blob(cx, cy, rx, ry, seed, fill, extra) {
-  return '<path d="' + blobPath(cx, cy, rx, ry, seed) + '" fill="' + fill + '"' + (extra || "") + "/>";
-}
-/* 先細りの筆致（髪の束・まつ毛・集中線・影のハッチング用） */
-function taperPath(x1, y1, x2, y2, w, bend) {
-  var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy) || 1;
-  var nx = -dy / len, ny = dx / len, b = bend || 0;
-  var mx = (x1 + x2) / 2 + nx * b, my = (y1 + y2) / 2 + ny * b;
-  return "M" + f1(x1) + "," + f1(y1) +
-    " Q" + f1(mx + nx * w) + "," + f1(my + ny * w) + " " + f1(x2) + "," + f1(y2) +
-    " Q" + f1(mx - nx * w) + "," + f1(my - ny * w) + " " + f1(x1) + "," + f1(y1) + " Z";
-}
-function taper(x1, y1, x2, y2, w, bend, fill, opacity) {
-  return '<path d="' + taperPath(x1, y1, x2, y2, w, bend) + '" fill="' + fill + '"' +
-    (opacity !== undefined ? ' opacity="' + opacity + '"' : "") + "/>";
-}
-function inkLine(d, w, color, opacity) {
-  return '<path d="' + d + '" fill="none" stroke="' + (color || "#0a0a0a") + '" stroke-width="' + w +
-    '" stroke-linecap="round" stroke-linejoin="round"' +
-    (opacity !== undefined ? ' opacity="' + opacity + '"' : "") + "/>";
-}
-var INK = ' stroke="#0a0a0a" stroke-linejoin="round" stroke-linecap="round"';
-function inkFill(d, fill, w, extra) {
-  return '<path d="' + d + '" fill="' + fill + '"' + INK + ' stroke-width="' + (w || 4) + '"' + (extra || "") + "/>";
-}
-/* 集中線 */
-function speedLines(cx, cy, r1, r2, count, color, opacity, seed, wMax) {
+function wash(cx, cy, rx, ry, color, seed, opacity) {
   var g = "";
-  for (var i = 0; i < count; i++) {
-    var a = (Math.PI * 2 * i) / count + (hash(seed + i) - 0.5) * 0.09;
-    var inner = r1 * (0.82 + hash(seed + i * 1.3) * 0.36);
-    var outer = r2 * (0.86 + hash(seed + i * 2.1) * 0.28);
-    g += taper(cx + Math.cos(a) * inner, cy + Math.sin(a) * inner,
-      cx + Math.cos(a) * outer, cy + Math.sin(a) * outer,
-      (wMax || 2.4) * (0.5 + hash(seed + i * 3.3)), 0, color, opacity);
-  }
-  return g;
-}
-/* 不規則な爆発状のベタ（背景の勢い） */
-function burstPath(cx, cy, r, seed, n) {
-  var pts = [];
-  for (var i = 0; i < n * 2; i++) {
-    var a = (Math.PI * i) / n - Math.PI / 2 + (hash(seed + i) - 0.5) * 0.1;
-    var rad = (i % 2 === 0 ? r : r * 0.6) * (0.9 + hash(seed + i * 1.7) * 0.2);
-    pts.push([cx + Math.cos(a) * rad, cy + Math.sin(a) * rad * 0.92]);
-  }
-  var d = "M" + f1(pts[0][0]) + "," + f1(pts[0][1]);
-  for (var j = 1; j <= pts.length; j++) {
-    var p = pts[j % pts.length], prev = pts[(j - 1) % pts.length];
-    var mx = (prev[0] + p[0]) / 2, my = (prev[1] + p[1]) / 2;
-    d += " Q" + f1(cx + (mx - cx) * 0.94) + "," + f1(cy + (my - cy) * 0.94) + " " + f1(p[0]) + "," + f1(p[1]);
-  }
-  return d + " Z";
-}
-/* ハーフトーン（ドットは手描きの塊） */
-function halftoneDef(uid, color, opacity, gap, dotR) {
-  var dots = blob(gap / 2, gap / 2, dotR, dotR * 0.92, 5) +
-    blob(0, 0, dotR * 0.62, dotR * 0.58, 9) + blob(gap, 0, dotR * 0.62, dotR * 0.58, 13) +
-    blob(0, gap, dotR * 0.62, dotR * 0.58, 17) + blob(gap, gap, dotR * 0.62, dotR * 0.58, 21);
-  return '<pattern id="' + uid + '" width="' + gap + '" height="' + gap + '" patternUnits="userSpaceOnUse">' +
-    '<g fill="' + color + '" opacity="' + opacity + '">' + dots.replace(/ fill="[^"]*"/g, "") + "</g></pattern>";
-}
-/* 影のハッチング（斜めの短い筆致の列） */
-function hatch(x, y, count, dx, dy, len, angle, color, opacity, w) {
-  var g = "", ex = Math.cos(angle) * len, ey = Math.sin(angle) * len;
-  for (var i = 0; i < count; i++) {
-    var sx = x + dx * i, sy = y + dy * i;
-    var l = len * (0.75 + hash(x + i * 2.9) * 0.45);
-    g += taper(sx, sy, sx + Math.cos(angle) * l, sy + Math.sin(angle) * l, w || 1.6, 0, color, opacity);
-  }
-  return g;
-}
-/* インク飛沫 */
-function splatter(cx, cy, r, color, seed, opacity) {
-  var g = blob(cx, cy, r, r * 0.85, seed, color, ' opacity="' + (opacity || 0.9) + '"');
-  for (var i = 0; i < 6; i++) {
-    var a = hash(seed + i * 4.1) * Math.PI * 2, d = r * (1.7 + hash(seed + i) * 1.6);
-    g += blob(cx + Math.cos(a) * d, cy + Math.sin(a) * d, r * 0.22, r * 0.19, seed + i, color,
-      ' opacity="' + (opacity || 0.9) + '"');
-  }
-  return g;
-}
-
-/* ===== 目（コミックの描き込み） =====
-   中心(cx,cy)、幅w・高さh。side=1で外側が+x、-1で反転。 */
-function comicEye(cx, cy, w, h, irisColor, side, fierce, seed, uid) {
-  var clipId = uid + "-eye" + (side > 0 ? "r" : "l") + Math.round(w);
-  var lidTop = fierce ? -0.52 : -0.62;
-  var sclera = "M" + f1(-w / 2) + ",0 C" + f1(-w * 0.30) + "," + f1(h * lidTop) + " " +
-    f1(w * 0.22) + "," + f1(h * (lidTop - 0.05)) + " " + f1(w / 2) + "," + f1(-h * 0.10) +
-    " C" + f1(w * 0.30) + "," + f1(h * 0.40) + " " + f1(-w * 0.26) + "," + f1(h * 0.46) + " " +
-    f1(-w / 2) + ",0 Z";
-  var ix = w * 0.03, iy = -h * 0.04, irx = h * 0.40, iry = h * 0.52;
-  var g = '<g transform="translate(' + f1(cx) + " " + f1(cy) + ") scale(" + side + ' 1)">';
-  g += "<defs><clipPath id=\"" + clipId + '"><path d="' + sclera + '"/></clipPath></defs>';
-  /* 眼窩の影 */
-  g += '<path d="M' + f1(-w * 0.52) + "," + f1(h * 0.06) + " C" + f1(-w * 0.3) + "," + f1(-h * 0.92) +
-    " " + f1(w * 0.3) + "," + f1(-h * 0.96) + " " + f1(w * 0.54) + "," + f1(-h * 0.2) +
-    " C" + f1(w * 0.28) + "," + f1(-h * 0.62) + " " + f1(-w * 0.3) + "," + f1(-h * 0.6) + " " +
-    f1(-w * 0.52) + "," + f1(h * 0.06) + ' Z" fill="#0a0a0a" opacity="0.16"/>';
-  g += inkFill(sclera, "#ffffff", Math.max(2.5, h * 0.045));
-  /* 虹彩（放射線・陰影・瞳孔・ハイライト） */
-  g += '<g clip-path="url(#' + clipId + ')">';
-  g += '<path d="M' + f1(-w / 2) + "," + f1(-h * 0.7) + " L" + f1(w / 2) + "," + f1(-h * 0.7) +
-    " L" + f1(w / 2) + "," + f1(-h * 0.34) + " C" + f1(w * 0.2) + "," + f1(-h * 0.16) + " " +
-    f1(-w * 0.2) + "," + f1(-h * 0.2) + " " + f1(-w / 2) + "," + f1(-h * 0.3) + ' Z" fill="#0a0a0a" opacity="0.14"/>';
-  g += blob(ix, iy, irx, iry, seed, irisColor);
-  g += '<path d="' + blobPath(ix, iy - iry * 0.42, irx * 0.96, iry * 0.62, seed + 2) +
-    '" fill="#0a0a0a" opacity="0.42"/>';
-  g += '<path d="' + blobPath(ix, iy + iry * 0.52, irx * 0.82, iry * 0.5, seed + 4) +
-    '" fill="#ffffff" opacity="0.34"/>';
-  for (var i = 0; i < 14; i++) {
-    var a = (Math.PI * 2 * i) / 14 + hash(seed + i) * 0.2;
-    g += taper(ix + Math.cos(a) * irx * 0.34, iy + Math.sin(a) * iry * 0.34,
-      ix + Math.cos(a) * irx * 0.92, iy + Math.sin(a) * iry * 0.92,
-      Math.max(1, h * 0.016), 0, i % 2 ? "#0a0a0a" : "#ffffff", i % 2 ? 0.4 : 0.5);
-  }
-  g += '<path d="' + blobPath(ix, iy, irx, iry, seed) + '" fill="none" stroke="#0a0a0a" stroke-width="' +
-    f1(Math.max(2, h * 0.05)) + '"/>';
-  g += blob(ix, iy + iry * 0.04, irx * 0.42, iry * 0.5, seed + 6, "#0a0a0a");
-  g += blob(ix - irx * 0.34, iy - iry * 0.4, irx * 0.3, iry * 0.24, seed + 8, "#ffffff");
-  g += blob(ix + irx * 0.4, iy + iry * 0.44, irx * 0.16, iry * 0.13, seed + 10, "#ffffff", ' opacity="0.9"');
-  g += "</g>";
-  /* 上まぶたの太いインク＋目尻の跳ね */
-  g += '<path d="M' + f1(-w / 2) + "," + f1(h * 0.03) + " C" + f1(-w * 0.3) + "," + f1(h * (lidTop - 0.1)) +
-    " " + f1(w * 0.24) + "," + f1(h * (lidTop - 0.14)) + " " + f1(w / 2) + "," + f1(-h * 0.16) +
-    " L" + f1(w / 2 + w * 0.17) + "," + f1(-h * 0.42) +
-    " C" + f1(w * 0.26) + "," + f1(h * (lidTop + 0.13)) + " " + f1(-w * 0.28) + "," + f1(h * (lidTop + 0.16)) +
-    " " + f1(-w / 2) + "," + f1(h * 0.1) + ' Z" fill="#0a0a0a"/>';
-  for (var j = 0; j < 3; j++) {
-    var lx = w * (0.3 + j * 0.1), ly = h * (lidTop + 0.02 + j * 0.07);
-    g += taper(lx, ly, lx + w * 0.13, ly - h * (0.3 - j * 0.06), Math.max(1.6, h * 0.045), -h * 0.06, "#0a0a0a");
-  }
-  /* 二重のライン */
-  g += inkLine("M" + f1(-w * 0.34) + "," + f1(h * (lidTop - 0.3)) + " C" + f1(-w * 0.05) + "," +
-    f1(h * (lidTop - 0.44)) + " " + f1(w * 0.24) + "," + f1(h * (lidTop - 0.4)) + " " + f1(w * 0.4) +
-    "," + f1(h * (lidTop - 0.16)), Math.max(1.6, h * 0.04), "#0a0a0a", 0.5);
-  /* 下まぶた＋下まつ毛 */
-  g += inkLine("M" + f1(-w * 0.4) + "," + f1(h * 0.3) + " C" + f1(-w * 0.1) + "," + f1(h * 0.52) + " " +
-    f1(w * 0.26) + "," + f1(h * 0.5) + " " + f1(w * 0.44) + "," + f1(h * 0.14),
-    Math.max(1.6, h * 0.04), "#0a0a0a", 0.75);
-  for (var k = 0; k < 4; k++) {
-    var ux = w * (-0.22 + k * 0.17), uy = h * (0.44 - Math.abs(k - 1.5) * 0.05);
-    g += taper(ux, uy, ux + w * 0.03, uy + h * 0.2, Math.max(1.2, h * 0.032), w * 0.02, "#0a0a0a", 0.85);
-  }
-  /* 目頭・目の下の影 */
-  g += blob(-w * 0.47, h * 0.05, w * 0.045, h * 0.09, seed + 12, "#ff9db0", ' opacity="0.85"');
-  g += hatch(-w * 0.3, h * 0.66, 5, w * 0.13, h * 0.015, w * 0.16, 0.5, "#0a0a0a", 0.28, Math.max(1, h * 0.02));
-  g += "</g>";
-  return g;
-}
-/* 眉（毛の流れ入り） */
-function comicBrow(cx, cy, w, side, fierce, color, seed) {
-  var innerY = fierce ? w * 0.07 : w * 0.01;
-  var g = '<g transform="translate(' + f1(cx) + " " + f1(cy) + ") scale(" + side + ' 1)">';
-  g += '<path d="M' + f1(-w / 2) + "," + f1(innerY) + " C" + f1(-w * 0.22) + "," + f1(-w * 0.09) + " " +
-    f1(w * 0.24) + "," + f1(-w * 0.10) + " " + f1(w * 0.54) + "," + f1(fierce ? w * 0.03 : -w * 0.02) +
-    " C" + f1(w * 0.24) + "," + f1(w * 0.005) + " " + f1(-w * 0.2) + "," + f1(w * 0.045) + " " +
-    f1(-w / 2) + "," + f1(innerY + w * 0.055) + ' Z" fill="' + color + '"/>';
-  for (var i = 0; i < 7; i++) {
-    var bx = -w * 0.42 + i * w * 0.13;
-    g += taper(bx, w * 0.025 - Math.sin(i / 6 * Math.PI) * w * 0.05, bx + w * 0.1,
-      -w * 0.04 - Math.sin(i / 6 * Math.PI) * w * 0.03, Math.max(1, w * 0.012), 0, "#ffffff", 0.35);
-  }
-  g += "</g>";
-  return g;
-}
-/* 髪の束（先細りの房） */
-function hairStrand(x, y, len, sway, w, color, inkW) {
-  var d = taperPath(x - w, y, x + sway, y + len, w * 0.72, sway * 0.35) ;
-  var d2 = taperPath(x + w, y, x + sway, y + len, w * 0.72, sway * 0.35);
-  return inkFill(d, color, inkW || 2.6) + inkFill(d2, shade(color, -14), inkW || 2.6);
-}
-function hairHighlights(x, y, count, dx, len, sway, seed) {
-  var g = "";
-  for (var i = 0; i < count; i++) {
-    var sx = x + dx * i + (hash(seed + i) - 0.5) * 8;
-    g += taper(sx, y + hash(seed + i * 2) * 10, sx + sway * (0.6 + hash(seed + i * 3) * 0.7),
-      y + len * (0.7 + hash(seed + i * 5) * 0.5), 1.7, sway * 0.3, "#ffffff", 0.4);
-  }
-  return g;
-}
-
-/* ===== 種族の特徴（ポートレート座標：頭中心が原点） ===== */
-function featherWing(side, fill, line, seed) {
-  var g = "", s = side;
-  var rows = [
-    { n: 5, len: 118, y: -58, spread: 0.62, w: 13 },
-    { n: 5, len: 96, y: -30, spread: 0.5, w: 12 },
-    { n: 4, len: 70, y: -4, spread: 0.38, w: 11 }
-  ];
-  rows.forEach(function (row, ri) {
-    for (var i = 0; i < row.n; i++) {
-      var t = i / (row.n - 1);
-      var ang = -0.95 + t * row.spread * 2.1;
-      var x1 = s * 26, y1 = row.y + ri * 6;
-      var x2 = x1 + s * Math.cos(ang) * row.len * (0.82 + hash(seed + ri * 9 + i) * 0.3);
-      var y2 = y1 + Math.sin(ang) * row.len * 0.72 + t * 34;
-      g += inkFill(taperPath(x1, y1, x2, y2, row.w, s * 12), ri === 2 ? shade(fill, -18) : fill, 3.4);
-      g += taper(x1 + s * 8, y1 + 2, x2 - s * 10, y2 - 2, 1.5, s * 8, line, 0.65);
-    }
+  var layers = [[1, 0.34], [0.8, 0.42], [0.58, 0.5]];
+  layers.forEach(function (L, i) {
+    var ox = (hash(seed + i * 7) - 0.5) * rx * 0.22, oy = (hash(seed + i * 11) - 0.5) * ry * 0.22;
+    var pts = blotPts(cx + ox, cy + oy, rx * L[0], ry * L[0], seed + i * 13);
+    g += '<path d="' + ptsPath(catmull(pts.concat([pts[0]]), 3)) + ' Z" fill="' + color +
+      '" opacity="' + Math.round(opacity * L[1] * 200) / 100 + '"/>';
   });
   return g;
 }
-function batWing(side, fill, seed) {
-  var s = side;
-  var d = "M" + s * 22 + ",-16 C" + s * 58 + ",-74 " + s * 94 + ",-96 " + s * 122 + ",-90" +
-    " C" + s * 108 + ",-68 " + s * 112 + ",-50 " + s * 100 + ",-30" +
-    " C" + s * 88 + ",-48 " + s * 70 + ",-46 " + s * 62 + ",-24" +
-    " C" + s * 52 + ",-38 " + s * 36 + ",-34 " + s * 30 + ",-10 Z";
-  var g = inkFill(d, fill, 4);
-  g += inkLine("M" + s * 26 + ",-18 C" + s * 62 + ",-66 " + s * 94 + ",-86 " + s * 118 + ",-88", 3.4, "#0a0a0a", 0.7);
-  g += inkLine("M" + s * 28 + ",-14 C" + s * 56 + ",-40 " + s * 80 + ",-44 " + s * 98 + ",-34", 2.8, "#0a0a0a", 0.55);
-  g += inkLine("M" + s * 28 + ",-10 C" + s * 44 + ",-26 " + s * 54 + ",-30 " + s * 60 + ",-26", 2.8, "#0a0a0a", 0.55);
-  g += inkFill(taperPath(s * 116, -90, s * 132, -112, 5, s * 4), "#f5f0e6", 3);
-  return g;
+function blot(cx, cy, rx, ry, color, seed, opacity) {
+  var pts = blotPts(cx, cy, rx, ry, seed, 0.5);
+  return '<path d="' + ptsPath(catmull(pts.concat([pts[0]]), 3)) + ' Z" fill="' + color + '"' +
+    (opacity !== undefined ? ' opacity="' + opacity + '"' : "") + "/>";
 }
-function butterflyWing(side, pal, seed) {
-  var s = side;
-  var upper = smoothClosed([[s * 24, -30], [s * 74, -86], [s * 122, -78], [s * 116, -30], [s * 70, -6], [s * 30, -8]]);
-  var lower = smoothClosed([[s * 26, 2], [s * 84, -8], [s * 112, 26], [s * 78, 58], [s * 36, 40]]);
-  var g = inkFill(upper, pal.accent, 3.6, ' opacity="0.88"') + inkFill(lower, pal.main, 3.6, ' opacity="0.85"');
-  g += inkLine("M" + s * 30 + ",-24 C" + s * 66 + ",-52 " + s * 96 + ",-64 " + s * 114 + ",-72", 2.6, "#0a0a0a", 0.5);
-  g += inkLine("M" + s * 30 + ",-16 C" + s * 62 + ",-30 " + s * 92 + ",-34 " + s * 110 + ",-32", 2.6, "#0a0a0a", 0.5);
-  g += inkLine("M" + s * 32 + ",8 C" + s * 62 + ",14 " + s * 88 + ",24 " + s * 104 + ",30", 2.6, "#0a0a0a", 0.5);
-  g += blob(s * 88, -56, 13, 11, seed, pal.deep, ' opacity="0.85"');
-  g += blob(s * 88, -56, 6, 5, seed + 2, "#ffffff");
-  g += blob(s * 74, 26, 10, 8, seed + 4, "#ffffff", ' opacity="0.8"');
-  return g;
-}
-function curvedHorn(side, fill, big) {
-  var s = side, k = big ? 1.18 : 0.82;
-  var d = "M" + s * 30 + ",-52 C" + s * 74 * k + "," + -74 * k + " " + s * 88 * k + "," + -112 * k +
-    " " + s * 64 * k + "," + -140 * k + " C" + s * 62 * k + "," + -100 * k + " " + s * 44 + ",-76 " + s * 16 + ",-64 Z";
-  var g = inkFill(d, fill, 4);
-  for (var i = 0; i < 4; i++) {
-    var t = i / 3;
-    g += inkLine("M" + f1(s * (34 + t * 26) * k) + "," + f1(-66 - t * 34) + " Q" + f1(s * (52 + t * 22) * k) +
-      "," + f1(-74 - t * 36) + " " + f1(s * (62 + t * 12) * k) + "," + f1(-64 - t * 40), 2.6, "#0a0a0a", 0.55);
+/* 飛沫と掠れの雫 */
+function splat(cx, cy, r, color, seed, opacity) {
+  var g = blot(cx, cy, r, r * (0.7 + hash(seed) * 0.4), color, seed, opacity);
+  for (var i = 0; i < 7; i++) {
+    var a = hash(seed + i * 4.13) * Math.PI * 2, d = r * (1.6 + hash(seed + i) * 2.1);
+    var ex = cx + Math.cos(a) * d, ey = cy + Math.sin(a) * d;
+    g += brush([[cx + Math.cos(a) * r * 0.7, cy + Math.sin(a) * r * 0.7],
+      [(cx + ex) / 2 + (hash(seed + i * 3) - 0.5) * 6, (cy + ey) / 2 + (hash(seed + i * 5) - 0.5) * 6],
+      [ex, ey]], r * 0.42, color, seed + i * 7, { opacity: opacity, dry: 0.3 });
+    g += blot(ex, ey, r * 0.24, r * 0.2, color, seed + i * 3, opacity);
   }
-  g += taper(s * 40, -70, s * 66 * k, -122 * k, 2.2, s * 6, "#ffffff", 0.45);
   return g;
 }
-function oniHorn(side, fill) {
+/* 崩れた弧（半径が揺れる） */
+function arcPts(cx, cy, rx, ry, a0, a1, seed, jit) {
+  var pts = [], n = Math.max(5, Math.round(Math.abs(a1 - a0) * 6));
+  for (var i = 0; i <= n; i++) {
+    var a = a0 + (a1 - a0) * i / n;
+    var k = 1 + (hash(seed + i * 1.37) - 0.5) * (jit || 0.14) + 0.05 * Math.sin(a * 2.3 + seed);
+    pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]);
+  }
+  return pts;
+}
+function arcBrush(cx, cy, rx, ry, a0, a1, w, color, seed, opts) {
+  return brush(arcPts(cx, cy, rx, ry, a0, a1, seed), w, color, seed + 3, opts || { dry: 0.16, stray: true });
+}
+/* 炎の舌 */
+function flame(x, y, len, ang, w, color, inner, seed) {
+  var dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+  var sway = (hash(seed) - 0.5) * len * 0.42;
+  var spine = [[x, y],
+    [x + dx * len * 0.36 + px * sway * 0.5, y + dy * len * 0.36 + py * sway * 0.5],
+    [x + dx * len * 0.72 - px * sway * 0.55, y + dy * len * 0.72 - py * sway * 0.55],
+    [x + dx * len + px * sway, y + dy * len + py * sway]];
+  var g = brush(spine, w, color, seed, { dry: 0.14, stray: true });
+  if (inner) {
+    var innerSpine = spine.map(function (p) {
+      return [x + (p[0] - x) * 0.62 + px * w * 0.12, y + (p[1] - y) * 0.62 + py * w * 0.12];
+    });
+    g += brush(innerSpine, w * 0.48, inner, seed + 9, { dry: 0.2, opacity: 0.92 });
+  }
+  return g;
+}
+/* 羽根一枚 */
+function feather(x, y, len, ang, w, color, line, seed) {
+  var dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+  var bend = (hash(seed) - 0.5) * len * 0.3;
+  var spine = [[x, y],
+    [x + dx * len * 0.42 + px * bend * 0.6, y + dy * len * 0.42 + py * bend * 0.6],
+    [x + dx * len * 0.78 + px * bend, y + dy * len * 0.78 + py * bend],
+    [x + dx * len + px * bend * 1.15, y + dy * len + py * bend * 1.15]];
+  var g = brush(spine, w, color, seed, { dry: 0.05 });
+  g += brush(spine, w * 0.16, line, seed + 5, { dry: 0.24, opacity: 0.85 });
+  var sm = catmull(spine, 5);
+  for (var i = 3; i < sm.length - 3; i += 3) {
+    var t = i / sm.length, bl = w * (1.5 - t) * (0.8 + hash(seed + i) * 0.45);
+    var side = i % 6 === 0 ? 1 : -1;
+    g += brush([sm[i], [sm[i][0] + px * bl * side + dx * bl * 0.85, sm[i][1] + py * bl * side + dy * bl * 0.85]],
+      1.7, line, seed + i, { dry: 0.42, opacity: 0.42 });
+  }
+  return g;
+}
+/* 閃き（放射する掠れ線の束） */
+function spark(x, y, r, color, seed) {
+  var g = blot(x, y, r * 0.16, r * 0.13, color, seed, 0.95);
+  var n = 6 + Math.floor(hash(seed) * 3);
+  for (var i = 0; i < n; i++) {
+    var a = (Math.PI * 2 * i) / n + (hash(seed + i * 3) - 0.5) * 0.55;
+    var len = r * (0.55 + hash(seed + i * 7) * 0.75);
+    g += brush([[x + Math.cos(a) * r * 0.18, y + Math.sin(a) * r * 0.18],
+      [x + Math.cos(a) * len * 0.6 + (hash(seed + i) - 0.5) * 5, y + Math.sin(a) * len * 0.6 + (hash(seed + i * 2) - 0.5) * 5],
+      [x + Math.cos(a) * len, y + Math.sin(a) * len]], 3.4, color, seed + i * 11, { dry: 0.3 });
+  }
+  return g;
+}
+/* 爪痕 */
+function claw(x, y, len, ang, color, seed, count) {
+  var g = "", dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+  var n = count || 4;
+  for (var i = 0; i < n; i++) {
+    var off = (i - (n - 1) / 2) * len * 0.21;
+    var l = len * (0.78 + hash(seed + i * 3) * 0.42);
+    var sx = x + px * off, sy = y + py * off;
+    g += brush([[sx, sy],
+      [sx + dx * l * 0.5 + px * l * 0.1, sy + dy * l * 0.5 + py * l * 0.1],
+      [sx + dx * l, sy + dy * l]], len * 0.1, color, seed + i * 13, { dry: 0.22, stray: i === 1 });
+  }
+  return g;
+}
+
+/* ===== 象徴モチーフ（中心 100,84 / 200x168 の画布） ===== */
+function haloMotif(cx, cy, rx, broken, color, seed) {
+  var g = "", ry = rx * 0.34;
+  var segs = broken ? [[-2.9, -0.7], [-0.35, 1.15], [1.55, 2.95]] : [[-3.05, -0.55], [-0.2, 1.5], [1.85, 3.05]];
+  segs.forEach(function (s, i) {
+    g += arcBrush(cx, cy, rx, ry, s[0], s[1], 9 - i * 1.2, color, seed + i * 19, { dry: 0.18, stray: true });
+  });
+  g += arcBrush(cx, cy + 3, rx * 0.94, ry * 0.9, -2.4, -0.9, 3.2, "#ffffff", seed + 41, { dry: 0.4, opacity: 0.8 });
+  for (var i = 0; i < 7; i++) {
+    var a = -2.7 + i * 0.42 + (hash(seed + i) - 0.5) * 0.2;
+    g += brush([[cx + Math.cos(a) * rx * 1.12, cy + Math.sin(a) * ry * 1.5],
+      [cx + Math.cos(a) * rx * (1.3 + hash(seed + i * 3) * 0.24), cy + Math.sin(a) * ry * 2.1 - 5]],
+      3, color, seed + i * 23, { dry: 0.38, opacity: 0.85 });
+  }
+  if (broken) {
+    g += brush([[cx + rx * 0.32, cy - ry * 1.15], [cx + rx * 0.46, cy - ry * 0.1], [cx + rx * 0.38, cy + ry * 0.9]],
+      5, INK, seed + 53, { dry: 0.18 });
+    g += feather(cx + rx * 0.72, cy + ry * 2.1, 30, 1.25, 9, "#e8e4da", "#8a8a9a", seed + 59);
+  }
+  return g;
+}
+function hornMotif(side, cx, cy, size, color, line, seed, big) {
+  var s = side, k = size * (big ? 1.16 : 0.86);
+  var outer = [[cx + s * 14 * k, cy + 22 * k], [cx + s * 52 * k, cy + 2 * k],
+    [cx + s * 66 * k, cy - 42 * k], [cx + s * 44 * k, cy - 80 * k]];
+  var inner = [[cx + s * 44 * k, cy - 80 * k], [cx + s * 40 * k, cy - 38 * k],
+    [cx + s * 26 * k, cy - 6 * k], [cx - s * 4 * k, cy + 10 * k]];
+  var outline = catmull(outer, 4).concat(catmull(inner, 4));
+  var g = '<path d="' + ptsPath(outline) + ' Z" fill="' + color + '"/>';
+  g += brush(outer, 5.2, INK, seed, { dry: 0.14 });
+  g += brush(inner, 4.2, INK, seed + 7, { dry: 0.2, opacity: 0.85 });
+  for (var i = 0; i < 4; i++) {
+    var t = 0.18 + i * 0.2;
+    var ox = cx + s * (30 + t * 34) * k, oy = cy + (12 - t * 76) * k;
+    g += brush([[ox, oy], [ox - s * 15 * k, oy + 9 * k], [ox - s * 27 * k, oy + 5 * k]],
+      3.4, line, seed + i * 13, { dry: 0.3, opacity: 0.75 });
+  }
+  g += brush([[cx + s * 34 * k, cy + 4 * k], [cx + s * 54 * k, cy - 34 * k], [cx + s * 46 * k, cy - 68 * k]],
+    3.6, "#ffffff", seed + 31, { dry: 0.42, opacity: 0.5 });
+  return g;
+}
+function oniHornMotif(side, cx, cy, color, seed) {
   var s = side;
-  var d = "M" + s * 26 + ",-56 C" + s * 40 + ",-96 " + s * 34 + ",-118 " + s * 14 + ",-130" +
-    " C" + s * 6 + ",-98 " + s * 2 + ",-76 " + s * 2 + ",-58 Z";
-  var g = inkFill(d, fill, 4);
-  g += inkLine("M" + s * 10 + ",-88 Q" + s * 22 + ",-92 " + s * 32 + ",-88", 2.8, "#0a0a0a", 0.55);
-  g += inkLine("M" + s * 12 + ",-106 Q" + s * 22 + ",-110 " + s * 30 + ",-106", 2.6, "#0a0a0a", 0.5);
+  var outer = [[cx + s * 26, cy + 16], [cx + s * 38, cy - 26], [cx + s * 30, cy - 62], [cx + s * 8, cy - 80]];
+  var inner = [[cx + s * 8, cy - 80], [cx + s * 4, cy - 40], [cx - s * 2, cy + 2]];
+  var g = '<path d="' + ptsPath(catmull(outer, 4).concat(catmull(inner, 4))) + ' Z" fill="' + color + '"/>';
+  g += brush(outer, 5, INK, seed, { dry: 0.14 });
+  g += brush(inner, 4, INK, seed + 7, { dry: 0.2, opacity: 0.85 });
+  g += brush([[cx + s * 8, cy - 34], [cx + s * 22, cy - 40], [cx + s * 34, cy - 34]], 3.4, "#a33b2a", seed + 13, { dry: 0.3 });
+  g += brush([[cx + s * 9, cy - 54], [cx + s * 20, cy - 59], [cx + s * 29, cy - 54]], 3, "#a33b2a", seed + 19, { dry: 0.3 });
   return g;
 }
-function antler(side, color) {
+function antlerMotif(side, cx, cy, color, seed) {
   var s = side;
-  var g = inkLine("M" + s * 26 + ",-56 C" + s * 46 + ",-88 " + s * 62 + ",-108 " + s * 90 + ",-120", 8, color);
-  g += inkLine("M" + s * 26 + ",-56 C" + s * 46 + ",-88 " + s * 62 + ",-108 " + s * 90 + ",-120", 2.4, "#0a0a0a", 0.35);
-  g += inkLine("M" + s * 48 + ",-88 C" + s * 46 + ",-106 " + s * 52 + ",-118 " + s * 66 + ",-128", 6, color);
-  g += inkLine("M" + s * 66 + ",-104 C" + s * 76 + ",-116 " + s * 88 + ",-122 " + s * 102 + ",-120", 5.4, color);
-  g += inkLine("M" + s * 36 + ",-72 C" + s * 30 + ",-88 " + s * 32 + ",-100 " + s * 42 + ",-110", 5, color);
+  var g = brush([[cx + s * 16, cy + 14], [cx + s * 38, cy - 26], [cx + s * 62, cy - 52], [cx + s * 88, cy - 62]],
+    8.5, color, seed, { dry: 0.12, blunt: true });
+  g += brush([[cx + s * 40, cy - 28], [cx + s * 38, cy - 54], [cx + s * 50, cy - 74]], 6.5, color, seed + 7, { dry: 0.16 });
+  g += brush([[cx + s * 60, cy - 48], [cx + s * 74, cy - 66], [cx + s * 94, cy - 70]], 6, color, seed + 13, { dry: 0.16 });
+  g += brush([[cx + s * 26, cy - 8], [cx + s * 18, cy - 34], [cx + s * 28, cy - 54]], 5.5, color, seed + 19, { dry: 0.2 });
+  g += brush([[cx + s * 20, cy + 8], [cx + s * 42, cy - 30], [cx + s * 66, cy - 54]], 2.6, INK, seed + 23, { dry: 0.34, opacity: 0.5 });
   return g;
 }
-function haloRing(cy, rx, broken) {
-  var outer = blobPath(0, cy, rx, rx * 0.3, 31, 0.05);
-  var inner = blobPath(0, cy, rx * 0.8, rx * 0.17, 37, 0.05);
-  var g = '<path d="' + outer + " " + inner + '" fill="' + (broken ? "#9aa3b2" : "#ffd60a") +
-    '" fill-rule="evenodd"' + INK + ' stroke-width="3.4"/>';
-  g += taper(-rx * 0.7, cy - rx * 0.2, -rx * 0.15, cy - rx * 0.3, 2.6, -3, "#ffffff", 0.85);
-  if (broken) g += taper(rx * 0.3, cy - rx * 0.34, rx * 0.52, cy + rx * 0.2, 5, 2, "#0a0a0a", 0.9);
-  return '<g transform="rotate(' + (broken ? -14 : -4) + " 0 " + cy + ')">' + g + "</g>";
+function featherWingMotif(side, cx, cy, color, line, seed) {
+  var g = "", s = side;
+  for (var i = 0; i < 6; i++) {
+    var t = i / 5;
+    var ang = s > 0 ? -0.58 + t * 1.5 : Math.PI + 0.58 - t * 1.5;
+    var len = 86 - Math.abs(t - 0.3) * 46 + hash(seed + i * 3) * 12;
+    g += feather(cx + s * 4, cy - 24 + t * 36, len, ang, 14.5 - t * 3.5,
+      i % 2 ? shade(color, -16) : color, line, seed + i * 17);
+  }
+  g += brush([[cx, cy - 26], [cx + s * 30, cy - 34], [cx + s * 58, cy - 22]], 6, line, seed + 61, { dry: 0.24, opacity: 0.8 });
+  return g;
 }
-function laurel() {
+function batWingMotif(side, cx, cy, color, seed) {
+  var s = side;
+  var edge = [[cx + s * 8, cy - 6], [cx + s * 46, cy - 52], [cx + s * 84, cy - 62], [cx + s * 80, cy - 26],
+    [cx + s * 62, cy - 40], [cx + s * 54, cy - 8], [cx + s * 38, cy - 22], [cx + s * 30, cy + 12],
+    [cx + s * 14, cy + 2]];
+  var g = '<path d="' + ptsPath(catmull(edge.concat([edge[0]]), 4)) + ' Z" fill="' + color + '" opacity="0.94"/>';
+  g += brush(edge.slice(0, 4), 5.4, INK, seed, { dry: 0.14 });
+  g += brush([[cx + s * 10, cy - 4], [cx + s * 48, cy - 34], [cx + s * 78, cy - 30]], 3.6, "#9d7bd8", seed + 7, { dry: 0.26, opacity: 0.8 });
+  g += brush([[cx + s * 10, cy - 2], [cx + s * 36, cy - 16], [cx + s * 52, cy - 10]], 3.2, "#9d7bd8", seed + 13, { dry: 0.3, opacity: 0.75 });
+  g += brush([[cx + s * 10, cy], [cx + s * 24, cy + 2], [cx + s * 29, cy + 10]], 3, INK, seed + 19, { dry: 0.3, opacity: 0.6 });
+  g += brush([[cx + s * 80, cy - 60], [cx + s * 92, cy - 76]], 5, "#f5f0e6", seed + 23, { dry: 0.1 });
+  return g;
+}
+function moonMotif(cx, cy, r, color, seed) {
+  var outer = arcPts(cx, cy, r, r * 1.05, -1.22, -5.06, seed, 0.08);
+  var inner = arcPts(cx + r * 0.72, cy, r * 0.95, r * 0.95, 1.98, 4.3, seed + 7, 0.1);
+  var g = '<path d="' + ptsPath(catmull(outer.concat(inner), 3)) + ' Z" fill="' + color + '"/>';
+  g += brush(outer, 4.6, INK, seed + 13, { dry: 0.18, opacity: 0.85 });
+  g += brush(inner, 3.6, INK, seed + 19, { dry: 0.26, opacity: 0.6 });
+  g += arcBrush(cx - r * 0.34, cy - r * 0.34, r * 0.3, r * 0.26, -0.6, 1.9, 3, INK, seed + 23, { dry: 0.4, opacity: 0.45 });
+  g += arcBrush(cx - r * 0.42, cy + r * 0.3, r * 0.22, r * 0.19, -0.4, 2.1, 2.6, INK, seed + 29, { dry: 0.4, opacity: 0.4 });
+  g += spark(cx + r * 0.95, cy - r * 0.72, r * 0.42, color, seed + 31);
+  g += spark(cx + r * 1.18, cy + r * 0.34, r * 0.3, "#ffffff", seed + 37);
+  return g;
+}
+function snakeMotif(pal, seed) {
+  var body = [[52, 132], [86, 118], [128, 128], [142, 104], [112, 84], [72, 88], [60, 64], [84, 46], [112, 42]];
+  var g = brush(body, 21, pal.main, seed, { dry: 0.08, blunt: true });
+  g += brush(body.map(function (p) { return [p[0] - 3, p[1] + 5]; }), 8, pal.accent, seed + 7, { dry: 0.3, opacity: 0.75 });
+  var sm = catmull(body, 5);
+  for (var i = 4; i < sm.length - 6; i += 4) {
+    g += arcBrush(sm[i][0], sm[i][1] - 2, 9, 7, 0.25, 2.7, 2.6, INK, seed + i * 3, { dry: 0.36, opacity: 0.55 });
+  }
+  g += brush([[44, 134], [30, 140], [18, 132]], 7, pal.main, seed + 41, { dry: 0.2 });
+  /* 頭 */
+  g += blot(124, 40, 19, 13, pal.main, seed + 43);
+  g += brush([[108, 32], [126, 26], [142, 34]], 4.6, INK, seed + 47, { dry: 0.2 });
+  g += brush([[112, 50], [128, 54], [140, 47]], 4, INK, seed + 53, { dry: 0.24 });
+  g += blot(128, 37, 4.4, 5.2, "#ffd60a", seed + 59);
+  g += brush([[128, 32], [128, 42]], 2.8, INK, seed + 61, { dry: 0.1 });
+  g += brush([[142, 43], [156, 45], [166, 38]], 3, "#e60012", seed + 67, { dry: 0.14 });
+  g += brush([[156, 45], [164, 52]], 2.6, "#e60012", seed + 71, { dry: 0.14 });
+  g += brush([[118, 28], [110, 12], [118, 2]], 4.4, pal.accent, seed + 73, { dry: 0.2 });
+  return g;
+}
+function keyMotif(cx, cy, size, color, seed) {
+  var g = arcBrush(cx, cy - size * 0.52, size * 0.34, size * 0.4, -2.6, 1.9, 8, color, seed, { dry: 0.16, stray: true });
+  g += arcBrush(cx, cy - size * 0.52, size * 0.2, size * 0.25, 2.4, 5.6, 4.4, INK, seed + 7, { dry: 0.3, opacity: 0.65 });
+  g += brush([[cx + 2, cy - size * 0.18], [cx - 2, cy + size * 0.3], [cx + 3, cy + size * 0.78]],
+    9, color, seed + 13, { dry: 0.12, blunt: true });
+  g += brush([[cx + 2, cy + size * 0.42], [cx + size * 0.34, cy + size * 0.4], [cx + size * 0.4, cy + size * 0.56]],
+    7, color, seed + 19, { dry: 0.16 });
+  g += brush([[cx + 3, cy + size * 0.68], [cx + size * 0.3, cy + size * 0.7]], 7, color, seed + 23, { dry: 0.16 });
+  g += brush([[cx - 1, cy - size * 0.1], [cx - 4, cy + size * 0.34], [cx, cy + size * 0.7]],
+    3, "#ffffff", seed + 29, { dry: 0.44, opacity: 0.65 });
+  g += spark(cx - size * 0.52, cy - size * 0.72, size * 0.3, color, seed + 31);
+  return g;
+}
+function crownMotif(cx, cy, size, color, pal, seed) {
+  var g = "";
+  var peaks = [-0.82, -0.42, 0, 0.42, 0.82];
+  peaks.forEach(function (p, i) {
+    var h = size * (i === 2 ? 1.05 : 0.72 + hash(seed + i) * 0.2);
+    g += flame(cx + p * size, cy + size * 0.3, h, -Math.PI / 2 + p * 0.34, size * 0.34,
+      color, i % 2 ? pal.accent : "#fff3b0", seed + i * 17);
+    g += blot(cx + p * size + p * 6, cy + size * 0.3 - h - 4, 5.5, 6.5, i === 2 ? "#e60012" : pal.main, seed + i * 7);
+  });
+  g += brush([[cx - size * 1.02, cy + size * 0.34], [cx - size * 0.4, cy + size * 0.52],
+    [cx + size * 0.42, cy + size * 0.5], [cx + size * 1.02, cy + size * 0.3]],
+    size * 0.42, color, seed + 41, { dry: 0.12, blunt: true, stray: true });
+  g += blot(cx, cy + size * 0.44, 8, 9.5, "#e60012", seed + 43);
+  g += blot(cx - size * 0.58, cy + size * 0.42, 6, 7, pal.main, seed + 47);
+  g += blot(cx + size * 0.58, cy + size * 0.42, 6, 7, pal.accent, seed + 53);
+  g += brush([[cx - size * 0.9, cy + size * 0.3], [cx, cy + size * 0.46], [cx + size * 0.9, cy + size * 0.28]],
+    3, "#ffffff", seed + 59, { dry: 0.46, opacity: 0.7 });
+  return g;
+}
+function laurelMotif(pal, seed) {
+  var g = "";
+  [-1, 1].forEach(function (s) {
+    var stem = arcPts(100, 86, 66, 58, s > 0 ? -1.25 : Math.PI + 1.25, s > 0 ? 1.05 : Math.PI - 1.05, seed + s, 0.06);
+    g += brush(stem, 4.6, "#2a7d3f", seed + s * 7, { dry: 0.2 });
+    var sm = catmull(stem, 4);
+    for (var i = 2; i < sm.length - 2; i += 3) {
+      var p = sm[i], out = Math.atan2(p[1] - 86, p[0] - 100);
+      var len = 24 + hash(seed + i * 3 + s) * 10;
+      g += brush([p, [p[0] + Math.cos(out - s * 0.55) * len * 0.6, p[1] + Math.sin(out - s * 0.55) * len * 0.6],
+        [p[0] + Math.cos(out - s * 0.8) * len, p[1] + Math.sin(out - s * 0.8) * len]],
+        9.5, i % 6 === 2 ? "#37b85c" : "#2a9d4a", seed + i * 11 + s, { dry: 0.16 });
+    }
+  });
+  g += brush([[82, 140], [100, 148], [118, 140]], 6, pal.accent, seed + 71, { dry: 0.2 });
+  return g;
+}
+function flowerMotif(cx, cy, r, pal, seed) {
   var g = "";
   for (var i = 0; i < 9; i++) {
-    var a = Math.PI * (0.08 + 0.84 * i / 8);
-    var x = -Math.cos(a) * 50, y = -36 - Math.sin(a) * 38;
-    var dirx = -Math.cos(a + 0.7), diry = -Math.sin(a + 0.7);
-    g += inkFill(taperPath(x, y, x + dirx * 26, y + diry * 26, 6.5, 4), i % 2 ? "#2a9d4a" : "#37b85c", 2.8);
-    g += taper(x, y, x + dirx * 22, y + diry * 22, 1.2, 2, "#0d4d24", 0.7);
+    var a = (Math.PI * 2 * i) / 9 + (hash(seed + i * 3) - 0.5) * 0.34;
+    var len = r * (0.78 + hash(seed + i * 7) * 0.5);
+    g += brush([[cx, cy],
+      [cx + Math.cos(a - 0.24) * len * 0.55, cy + Math.sin(a - 0.24) * len * 0.55],
+      [cx + Math.cos(a + 0.16) * len, cy + Math.sin(a + 0.16) * len]],
+      r * 0.42, i % 2 ? pal.main : pal.accent, seed + i * 13, { dry: 0.14 });
+  }
+  g += blot(cx, cy, r * 0.3, r * 0.26, "#ffd60a", seed + 61);
+  for (var j = 0; j < 8; j++) {
+    var aa = hash(seed + j * 17) * Math.PI * 2;
+    g += brush([[cx, cy], [cx + Math.cos(aa) * r * 0.4, cy + Math.sin(aa) * r * 0.4]],
+      2.4, INK, seed + j * 19, { dry: 0.3, opacity: 0.7 });
+    g += blot(cx + Math.cos(aa) * r * 0.42, cy + Math.sin(aa) * r * 0.42, 3, 2.6, "#e60012", seed + j * 23, 0.9);
   }
   return g;
 }
-function pointedEar(side, skin, fin) {
-  var s = side;
-  var d = "M" + s * 38 + ",-18 C" + s * 62 + ",-40 " + s * 76 + ",-44 " + s * 84 + ",-40" +
-    " C" + s * 68 + ",-16 " + s * 54 + ",2 " + s * 40 + ",12 Z";
-  var g = inkFill(d, skin, 3.8);
-  g += inkLine("M" + s * 44 + ",-12 C" + s * 58 + ",-26 " + s * 68 + ",-32 " + s * 76 + ",-34", 2.6, "#0a0a0a", 0.5);
-  if (fin) {
-    g += inkLine("M" + s * 46 + ",-4 C" + s * 58 + ",-12 " + s * 66 + ",-14 " + s * 72 + ",-12", 2.4, "#0a0a0a", 0.45);
-    g += inkLine("M" + s * 44 + ",4 C" + s * 54 + ",-2 " + s * 62 + ",-3 " + s * 68 + ",0", 2.4, "#0a0a0a", 0.45);
-  }
+function fangMotif(cx, cy, size, seed) {
+  var g = brush([[cx - size, cy - size * 0.3], [cx, cy - size * 0.02], [cx + size, cy - size * 0.3]],
+    size * 0.3, "#8a1226", seed, { dry: 0.14, blunt: true });
+  [-0.62, -0.22, 0.22, 0.62].forEach(function (p, i) {
+    var len = size * (Math.abs(p) > 0.4 ? 1.05 : 0.55);
+    g += brush([[cx + p * size, cy - size * 0.08],
+      [cx + p * size * 0.92, cy + len * 0.55], [cx + p * size * 0.8, cy + len]],
+      size * 0.24, "#f8f3e4", seed + i * 13, { dry: 0.1 });
+  });
+  g += brush([[cx - size * 0.7, cy + size * 0.72], [cx, cy + size * 0.95], [cx + size * 0.7, cy + size * 0.72]],
+    size * 0.18, "#8a1226", seed + 41, { dry: 0.24, opacity: 0.9 });
   return g;
 }
-
-/* ===== 悪魔ポートレート（カード絵柄） ===== */
-function comicPortrait(idx, meta, uid) {
-  var pal = elemPal(meta.element);
-  var race = meta.race;
-  var skin = skinOf(idx, race);
-  var hair = hairOf(idx, race);
-  var fierce = race === "魔王" || race === "闘鬼" || race === "龍王";
-  var fang = race === "夜魔" || race === "魔王" || race === "闘鬼" || race === "龍王";
-  var seed = idx * 13.7 + 3;
+function waveMotif(cx, cy, size, pal, seed) {
   var g = "";
-
-  /* 背後の特徴 */
-  if (race === "天使") g += featherWing(-1, "#ffffff", "#b9c6d4", seed) + featherWing(1, "#ffffff", "#b9c6d4", seed + 40);
-  else if (race === "堕天使") g += featherWing(-1, "#23232f", "#55556e", seed) + featherWing(1, "#23232f", "#55556e", seed + 40);
-  else if (race === "夜魔") g += batWing(-1, "#2b1245", seed) + batWing(1, "#2b1245", seed);
-  else if (race === "妖精") g += butterflyWing(-1, pal, seed) + butterflyWing(1, pal, seed + 20);
-  else if (race === "魔王") {
-    g += inkFill("M-96,118 C-108,24 -84,-36 -42,-56 L0,-34 L42,-56 C84,-36 108,24 96,118 C60,102 -60,102 -96,118 Z", "#160a12", 4.4);
-    g += hatch(-88, 40, 6, 7, 12, 30, 1.15, "#e60012", 0.35, 2);
-    g += hatch(52, 40, 6, 7, 12, 30, 1.15, "#e60012", 0.35, 2);
+  for (var i = 0; i < 4; i++) {
+    var y = cy + (i - 1.5) * size * 0.3;
+    var pts = [];
+    for (var j = 0; j <= 6; j++) {
+      pts.push([cx - size + j * size / 3, y + Math.sin(j * 1.7 + seed + i * 2.2) * size * 0.17]);
+    }
+    g += brush(pts, 6.5 - i * 0.7, i % 2 ? pal.accent : pal.main, seed + i * 17, { dry: 0.24, stray: i === 1 });
   }
-
-  /* 後ろ髪（流れのある房） */
-  var longHair = race === "女神" || race === "夜魔" || race === "天使" || idx % 3 === 0;
-  if (longHair) {
-    g += inkFill("M-48,-46 C-62,10 -58,66 -42,110 L-26,84 L-20,30 L20,30 L26,84 L42,110 C58,66 62,10 48,-46" +
-      " C28,-68 -28,-68 -48,-46 Z", shade(hair, -16), 4.2);
-    g += hairHighlights(-44, -20, 4, 9, 96, -8, seed + 5);
-    g += hairHighlights(20, -20, 4, 9, 96, 8, seed + 9);
-  }
-
-  /* 肩・衣装（襟・折り目・宝玉） */
-  g += inkFill("M-84,118 C-78,68 -44,46 0,46 C44,46 78,68 84,118 Z", pal.deep, 4.4);
-  g += '<path d="M-84,118 C-78,68 -44,46 0,46 L0,118 Z" fill="' + pal.main + '" opacity="0.5"/>';
-  g += hatch(-70, 84, 5, 9, 5, 26, 0.9, "#0a0a0a", 0.4, 2);
-  if (race === "魔王" || race === "闘鬼") {
-    [-1, 1].forEach(function (s) {
-      g += inkFill(taperPath(s * 34, 66, s * 78, 52, 17, s * 6), "#2b2b3a", 3.8);
-      g += inkFill(taperPath(s * 40, 84, s * 80, 76, 14, s * 5), "#3d3d52", 3.6);
-      g += inkFill(taperPath(s * 58, 58, s * 84, 30, 7, s * 4), "#f5f0e6", 3.2);
-    });
-    g += inkFill("M-40,60 L-24,34 L-8,56 L0,32 L8,56 L24,34 L40,60 L26,76 L-26,76 Z", "#0a0a0a", 3.8);
+  g += spark(cx + size * 0.8, cy - size * 0.72, size * 0.34, "#ffffff", seed + 43);
+  return g;
+}
+function swordMotif(cx, cy, size, pal, seed, scythe) {
+  var g = "";
+  if (scythe) {
+    g += brush([[cx - size * 0.5, cy + size], [cx - size * 0.28, cy], [cx - size * 0.1, cy - size * 0.92]],
+      8, "#5a3a1a", seed, { dry: 0.14, blunt: true });
+    g += brush([[cx - size * 0.1, cy - size * 0.92], [cx + size * 0.55, cy - size * 1.02],
+      [cx + size * 1.02, cy - size * 0.62], [cx + size * 1.12, cy - size * 0.14]],
+      size * 0.3, "#dfe7ee", seed + 7, { dry: 0.1 });
+    g += brush([[cx + size * 0.2, cy - size * 0.94], [cx + size * 0.8, cy - size * 0.72], [cx + size * 1.04, cy - size * 0.3]],
+      3.4, "#ffffff", seed + 13, { dry: 0.4, opacity: 0.85 });
   } else {
-    g += inkFill("M-42,50 L0,92 L42,50 L28,44 L0,72 L-28,44 Z", pal.accent, 3.8);
-    g += inkLine("M-30,58 L-8,84 M30,58 L8,84", 2.6, "#0a0a0a", 0.45);
+    g += brush([[cx + size * 0.16, cy + size * 0.42], [cx + size * 0.3, cy - size * 0.3],
+      [cx + size * 0.52, cy - size * 1.08]], size * 0.38, "#dfe7ee", seed, { dry: 0.08 });
+    g += brush([[cx + size * 0.24, cy + size * 0.3], [cx + size * 0.4, cy - size * 0.44], [cx + size * 0.52, cy - size * 0.98]],
+      3.2, "#7d8ea3", seed + 7, { dry: 0.3, opacity: 0.8 });
+    g += brush([[cx - size * 0.52, cy + size * 0.3], [cx, cy + size * 0.48], [cx + size * 0.62, cy + size * 0.36]],
+      8.5, "#ffd60a", seed + 13, { dry: 0.14, blunt: true });
+    g += brush([[cx + size * 0.08, cy + size * 0.5], [cx - size * 0.06, cy + size * 0.92]],
+      10, "#5a3a1a", seed + 19, { dry: 0.16, blunt: true });
+    g += blot(cx - size * 0.1, cy + size * 1.02, 8, 7.4, pal.main, seed + 23);
   }
-  g += inkFill(smoothClosed([[0, 80], [14, 94], [0, 114], [-14, 94]]), pal.glow, 3.6);
-  g += inkLine("M0,80 L0,114 M-14,94 L14,94", 2, "#0a0a0a", 0.4);
-  g += blob(-4, 90, 3.4, 4.6, seed + 3, "#ffffff");
-
-  /* 首と顔 */
-  g += inkFill("M-14,24 L14,24 L16,52 C6,60 -6,60 -16,52 Z", shade(skin, -22), 3.8);
-  g += hatch(-10, 34, 4, 6, 3, 13, 0.7, "#0a0a0a", 0.3, 1.6);
-  if (race === "夜魔" || race === "妖精") g += pointedEar(-1, skin, false) + pointedEar(1, skin, false);
-  if (race === "龍王") g += pointedEar(-1, skin, true) + pointedEar(1, skin, true);
-  var facePaths = [
-    "M-40,-48 C-43,4 -26,42 0,56 C26,42 43,4 40,-48 C22,-64 -22,-64 -40,-48 Z",
-    "M-43,-42 C-46,14 -28,46 0,50 C28,46 46,14 43,-42 C24,-62 -24,-62 -43,-42 Z",
-    "M-41,-48 L-37,24 L-17,50 L17,50 L37,24 L41,-48 C22,-62 -22,-62 -41,-48 Z",
-    "M-37,-50 C-40,10 -19,50 0,60 C19,50 40,10 37,-50 C20,-66 -20,-66 -37,-50 Z"
-  ];
-  g += inkFill(facePaths[idx % 4], skin, 4.4);
-  /* 頬のベタ影＋ハッチング */
-  g += '<path d="M24,-44 C38,-20 38,16 24,40 C34,10 34,-18 24,-44 Z" fill="#0a0a0a" opacity="0.13"/>';
-  g += hatch(24, 8, 4, 4.5, 6, 15, 0.85, "#0a0a0a", 0.22, 1.5);
-  if (race === "女神" || race === "妖精" || idx % 4 === 1) {
-    g += hatch(-36, 14, 4, 5, 2.4, 12, 0.35, "#ff7d9c", 0.55, 1.7);
-    g += hatch(18, 20, 4, 5, 2.4, 12, 0.35, "#ff7d9c", 0.45, 1.7);
-  }
-  if (race === "龍王") {
-    g += inkLine("M-34,24 Q-26,18 -18,24 Q-26,30 -34,24 M18,24 Q26,18 34,24 Q26,30 18,24", 2.2, pal.main, 0.7);
-    g += inkLine("M-30,30 C-54,34 -68,28 -78,14 M30,30 C54,34 68,28 78,14", 3.6, "#e8f4e8");
-  }
-  if ((race === "闘鬼" || race === "魔王") && idx % 2 === 0) {
-    g += inkLine("M26,-34 L33,4", 3, "#8a2b1d", 0.85);
-    g += inkLine("M24,-20 L34,-24 M26,-8 L36,-12", 2.2, "#8a2b1d", 0.8);
-  }
-  if (idx % 6 === 4) {
-    g += taper(-34, 26, -24, 16, 2, 0, pal.main, 0.9) + taper(-34, 16, -24, 26, 2, 0, pal.main, 0.9);
-  }
-
-  /* 角・光輪など */
-  if (race === "魔王") g += curvedHorn(-1, "#2b2b3a", true) + curvedHorn(1, "#2b2b3a", true);
-  else if (race === "闘鬼") { g += oniHorn(-1, "#f2e3c6"); if (idx % 2 === 0) g += oniHorn(1, "#f2e3c6"); }
-  else if (race === "龍王") g += antler(-1, "#e8f4e8") + antler(1, "#e8f4e8");
-  else if (race === "夜魔") g += curvedHorn(-1, "#3a1c5e", false) + curvedHorn(1, "#3a1c5e", false);
-  else if (race === "天使" || race === "神") g += haloRing(-92, 38, false);
-  else if (race === "堕天使") g += haloRing(-90, 36, true);
-  else if (race === "妖精") {
-    g += inkLine("M-14,-60 C-32,-92 -54,-100 -70,-94 M14,-60 C32,-92 54,-100 70,-94", 4, "#0a0a0a");
-    g += blob(-72, -94, 10, 9, seed, pal.accent, INK + ' stroke-width="3.2"');
-    g += blob(72, -94, 10, 9, seed + 2, pal.accent, INK + ' stroke-width="3.2"');
-    g += blob(-75, -97, 3, 2.6, seed + 4, "#ffffff");
-    g += blob(69, -97, 3, 2.6, seed + 6, "#ffffff");
-  }
-  else if (race === "女神") g += laurel();
-
-  /* 前髪（房の重なり） */
-  var fringeStyle = (idx * 3 + 1) % 4;
-  var fringeLens = [[52, 38, 58, 34, 56, 40, 50], [40, 56, 36, 60, 38, 54, 42],
-    [58, 34, 44, 30, 48, 36, 56], [36, 48, 62, 40, 60, 46, 38]][fringeStyle];
-  g += inkFill("M-46,-34 C-50,-78 -24,-92 0,-92 C26,-92 50,-76 46,-32 C30,-52 -30,-52 -46,-34 Z", hair, 4.2);
-  for (var fi = 0; fi < 7; fi++) {
-    var fx = -39 + fi * 13;
-    var sway = (fi - 3) * 3.4 + (fringeStyle - 1.5) * 4;
-    g += hairStrand(fx, -56, fringeLens[fi], sway, 8.5, fi % 2 ? shade(hair, -10) : hair, 2.8);
-  }
-  g += hairHighlights(-36, -80, 6, 13, 34, 6, seed + 15);
-  /* サイドの房 */
-  g += hairStrand(-44, -40, longHair ? 96 : 58, -7, 9, shade(hair, -8), 3);
-  g += hairStrand(44, -40, longHair ? 96 : 58, 7, 9, shade(hair, -8), 3);
-  /* 額の宝玉 */
-  g += inkFill(smoothClosed([[0, -56], [8, -45], [0, -33], [-8, -45]]), pal.main, 3);
-  g += blob(-2.5, -48, 2, 2.8, seed + 7, "#ffffff");
-
-  /* 眉・目・鼻・口 */
-  var browColor = shade(hair, hair === "#f2f2f2" || hair === "#ffffff" ? -110 : -58);
-  g += comicBrow(-21, -22, 34, -1, fierce, browColor, seed);
-  g += comicBrow(21, -22, 34, 1, fierce, browColor, seed);
-  g += comicEye(-21, -4, 36, 27, pal.eye, -1, fierce, seed + 21, uid);
-  g += comicEye(21, -4, 36, 27, pal.eye, 1, fierce, seed + 33, uid);
-  if (idx % 5 === 2) {
-    [-1, 1].forEach(function (s) {
-      var outer = blobPath(s * 21, -4, 24, 19, seed + s, 0.04);
-      var inner = blobPath(s * 21, -4, 20.5, 15.5, seed + s + 2, 0.04);
-      g += '<path d="' + outer + " " + inner + '" fill="#ffffff" fill-rule="evenodd" opacity="0.92"/>';
-      g += '<path d="' + outer + '" fill="#bfe3ff" opacity="0.16"/>';
-      g += inkLine("M" + s * 44 + ",-10 L" + s * 52 + ",-14", 3.4, "#0a0a0a");
-    });
-    g += inkLine("M-4,-12 Q0,-16 4,-12", 3.4, "#0a0a0a");
-  }
-  g += inkLine("M3,8 C0,14 -2,18 1,21 Q4,23 7,21", 2.8, "#0a0a0a", 0.8);
-  g += blob(-3, 22, 1.8, 1.4, seed + 8, "#0a0a0a", ' opacity="0.65"');
-  var mouthKind = fang ? 0 : idx % 3;
-  if (mouthKind === 0) {
-    g += inkFill("M-17,31 Q0,50 17,31 Q0,38 -17,31 Z", "#5e1224", 3.4);
-    g += '<path d="M-15,32 Q0,39 15,32 L12,38 Q0,43 -12,38 Z" fill="#ffffff"/>';
-    g += inkFill(taperPath(-13, 33, -10, 44, 3.4, 0), "#ffffff", 2.2);
-    g += inkFill(taperPath(13, 33, 10, 44, 3.4, 0), "#ffffff", 2.2);
-    g += blob(0, 43, 8, 3.6, seed + 9, "#e5637e");
-  } else if (mouthKind === 1) {
-    g += inkLine("M-13,34 Q3,43 16,31", 3.6, "#0a0a0a");
-    g += inkFill(taperPath(12, 33, 10, 41, 2.6, 0), "#ffffff", 2);
+  return g;
+}
+/* 種族の象徴（主モチーフ） */
+function raceMotif(race, pal, seed, idx) {
+  var g = "";
+  if (race === "天使") {
+    g += featherWingMotif(-1, 100, 100, "#efe6d2", "#8fa3b8", seed);
+    g += featherWingMotif(1, 100, 100, "#efe6d2", "#8fa3b8", seed + 40);
+    g += haloMotif(100, 32, 47, false, "#ffd60a", seed + 80);
+    g += feather(100, 134, 58, -Math.PI / 2 + 0.14, 14, "#ffffff", "#8fa3b8", seed + 97);
+    g += spark(100, 92, 30, pal.glow, seed + 103);
+  } else if (race === "堕天使") {
+    g += featherWingMotif(-1, 100, 100, "#3d3d4e", "#9a9ab8", seed);
+    g += featherWingMotif(1, 100, 100, "#3d3d4e", "#9a9ab8", seed + 40);
+    g += haloMotif(98, 32, 45, true, "#c8cfdb", seed + 80);
+    g += feather(88, 132, 56, -Math.PI / 2 - 0.3, 15, "#33333f", "#0a0a0a", seed + 97);
+    g += claw(112, 66, 54, 0.85, "#e60012", seed + 103, 3);
+  } else if (race === "魔王") {
+    g += hornMotif(-1, 100, 84, 1, "#2b2b3a", "#e60012", seed, true);
+    g += hornMotif(1, 100, 84, 1, "#2b2b3a", "#e60012", seed + 40, true);
+    g += crownMotif(100, 66, 34, "#ffd60a", pal, seed + 80);
+    g += flame(100, 138, 58, -Math.PI / 2, 30, pal.main, pal.accent, seed + 97);
+    g += flame(66, 140, 40, -Math.PI / 2 - 0.4, 19, pal.main, pal.glow, seed + 103);
+    g += flame(134, 140, 40, -Math.PI / 2 + 0.4, 19, pal.main, pal.glow, seed + 109);
+  } else if (race === "闘鬼") {
+    g += oniHornMotif(-1, 100, 74, "#f2e3c6", seed);
+    if (idx % 2 === 0) g += oniHornMotif(1, 100, 74, "#f2e3c6", seed + 40);
+    g += claw(58, 44, 88, 0.72, "#ffffff", seed + 80, 4);
+    g += fangMotif(100, 106, 46, seed + 97);
+  } else if (race === "夜魔") {
+    g += batWingMotif(-1, 100, 98, "#47206e", seed);
+    g += batWingMotif(1, 100, 98, "#47206e", seed + 40);
+    g += moonMotif(96, 78, 44, "#f2e6b8", seed + 80);
+    g += brush([[58, 128], [74, 118], [88, 128], [100, 116], [112, 128], [126, 118], [140, 128]],
+      5, INK, seed + 97, { dry: 0.16 });
+  } else if (race === "女神") {
+    g += laurelMotif(pal, seed);
+    g += flame(100, 122, 74, -Math.PI / 2, 34, pal.main, pal.glow, seed + 40);
+    g += spark(100, 40, 24, pal.glow, seed + 80);
+    g += waveMotif(100, 140, 42, pal, seed + 97);
+  } else if (race === "龍王") {
+    g += antlerMotif(-1, 100, 66, "#e8f4e8", seed);
+    g += antlerMotif(1, 100, 66, "#e8f4e8", seed + 40);
+    g += snakeMotif(pal, seed + 80);
+    g += waveMotif(96, 148, 52, pal, seed + 97);
+  } else if (race === "妖精") {
+    g += featherWingMotif(-1, 100, 104, pal.accent, pal.main, seed);
+    g += featherWingMotif(1, 100, 104, pal.accent, pal.main, seed + 40);
+    g += flowerMotif(100, 76, 46, pal, seed + 80);
+    g += spark(48, 36, 17, "#ffffff", seed + 97);
+    g += spark(154, 44, 14, pal.glow, seed + 103);
+  } else if (race === "神") {
+    g += haloMotif(100, 30, 44, false, "#ffd60a", seed);
+    g += keyMotif(100, 92, 62, "#ffd60a", seed + 40);
+    g += flame(56, 140, 44, -Math.PI / 2 - 0.36, 20, "#fff3b0", "#ffffff", seed + 80);
+    g += flame(144, 140, 44, -Math.PI / 2 + 0.36, 20, "#fff3b0", "#ffffff", seed + 97);
   } else {
-    g += inkLine("M-11,35 Q0,42 11,35", 3.6, "#0a0a0a");
-    g += inkLine("M-14,31 Q-15,35 -13,38 M14,31 Q15,35 13,38", 2.4, "#0a0a0a", 0.6);
+    g += spark(100, 84, 52, pal.main, seed);
   }
-  if (idx % 4 === 1) {
-    var ringO = blobPath(-46, 18, 6, 7.4, seed + 11, 0.06);
-    var ringI = blobPath(-46, 18, 3.4, 4.8, seed + 13, 0.06);
-    g += '<path d="' + ringO + " " + ringI + '" fill="#ffd60a" fill-rule="evenodd"' + INK + ' stroke-width="2.2"/>';
-    g += blob(-46, 29, 3.6, 4.6, seed + 15, pal.main, INK + ' stroke-width="2"');
+  return g;
+}
+/* アルカナの小モチーフ（下部に添える印） */
+function arcanaMotif(arcana, pal, seed) {
+  var cx = 100, cy = 146, g = "";
+  if (arcana === "月" || arcana === "女教皇") g = moonMotif(cx - 4, cy - 4, 17, "#f2e6b8", seed);
+  else if (arcana === "皇帝") g = crownMotif(cx, cy - 8, 17, "#ffd60a", pal, seed);
+  else if (arcana === "教皇" || arcana === "魔術師") g = keyMotif(cx, cy, 24, pal.glow, seed);
+  else if (arcana === "太陽" || arcana === "隠者" || arcana === "終焉") {
+    g = flame(cx, cy + 14, 34, -Math.PI / 2, 19, pal.main, pal.glow, seed) + spark(cx, cy - 16, 13, pal.glow, seed + 7);
+  }
+  else if (arcana === "女帝" || arcana === "恋愛") g = flowerMotif(cx, cy - 2, 19, pal, seed);
+  else if (arcana === "戦車" || arcana === "正義") g = swordMotif(cx, cy - 2, 20, pal, seed, false);
+  else if (arcana === "死神") g = swordMotif(cx, cy - 2, 20, pal, seed, true);
+  else if (arcana === "力") g = claw(cx - 16, cy - 12, 34, 0.8, "#ffffff", seed, 3);
+  else if (arcana === "節制") g = waveMotif(cx, cy, 24, pal, seed);
+  else if (arcana === "愚者") g = feather(cx - 16, cy + 12, 40, -0.7, 13, "#ffffff", pal.main, seed);
+  else if (arcana === "星") g = spark(cx, cy - 2, 21, pal.glow, seed);
+  else if (arcana === "世界") g = snakeMotif(pal, seed);
+  else if (arcana === "神") g = haloMotif(cx, cy - 2, 24, false, "#ffd60a", seed);
+  if (!g) return "";
+  return '<g opacity="0.96">' + wash(cx, cy, 30, 21, INK, seed + 3, 0.5) + g + "</g>";
+}
+/* 属性の気配（画布の縁に走る筆跡） */
+function elementTexture(element, pal, seed) {
+  var g = "";
+  if (element === "火" || element === "滅" || element === "神") {
+    g += flame(16, 166, 62, -Math.PI / 2 - 0.24, 24, pal.main, pal.accent, seed);
+    g += flame(186, 166, 70, -Math.PI / 2 + 0.28, 26, pal.main, pal.accent, seed + 7);
+    g += flame(40, 170, 38, -Math.PI / 2 + 0.16, 15, pal.accent, pal.glow, seed + 13);
+    g += flame(162, 170, 34, -Math.PI / 2 - 0.18, 14, pal.accent, pal.glow, seed + 19);
+  } else if (element === "雷") {
+    [[26, 8, 1], [176, 4, -1]].forEach(function (p, i) {
+      var x = p[0], y = p[1], s = p[2];
+      g += brush([[x, y], [x + s * 13, y + 34], [x - s * 5, y + 40], [x + s * 17, y + 82], [x + s * 4, y + 78], [x + s * 10, y + 116]],
+        7.5, pal.accent, seed + i * 17, { dry: 0.12, stray: true });
+    });
+  } else if (element === "氷") {
+    [[8, 10, 0.7], [192, 8, 2.35], [10, 160, -0.6], [190, 162, -2.5]].forEach(function (p, i) {
+      for (var j = 0; j < 4; j++) {
+        var a = p[2] + (j - 1.5) * 0.34;
+        g += brush([[p[0], p[1]], [p[0] + Math.cos(a) * 30, p[1] + Math.sin(a) * 30],
+          [p[0] + Math.cos(a + 0.14) * 52, p[1] + Math.sin(a + 0.14) * 52]],
+          3.6, pal.accent, seed + i * 23 + j * 5, { dry: 0.3, opacity: 0.9 });
+        g += brush([[p[0] + Math.cos(a) * 26, p[1] + Math.sin(a) * 26],
+          [p[0] + Math.cos(a - 0.62) * 42, p[1] + Math.sin(a - 0.62) * 42]],
+          2.6, pal.glow, seed + i * 29 + j * 7, { dry: 0.36, opacity: 0.85 });
+      }
+    });
+  } else if (element === "風") {
+    g += arcBrush(30, 44, 30, 19, 2.6, 6.6, 5, pal.accent, seed, { dry: 0.3, opacity: 0.85 });
+    g += arcBrush(172, 128, 34, 21, -0.6, 3.4, 5, pal.accent, seed + 7, { dry: 0.3, opacity: 0.85 });
+    g += brush([[6, 96], [52, 86], [92, 94]], 4.4, pal.glow, seed + 13, { dry: 0.4, opacity: 0.7 });
+    g += brush([[112, 30], [156, 22], [196, 30]], 4.4, pal.glow, seed + 19, { dry: 0.4, opacity: 0.7 });
+  } else if (element === "呪") {
+    g += brush([[8, 168], [16, 112], [6, 58], [20, 8]], 8, pal.main, seed, { dry: 0.16 });
+    g += brush([[192, 168], [184, 108], [194, 52], [180, 4]], 8, pal.main, seed + 7, { dry: 0.16 });
+    for (var i = 0; i < 6; i++) {
+      var y = 24 + i * 24, s = i % 2 ? 1 : -1;
+      g += brush([[s > 0 ? 188 : 12, y], [s > 0 ? 164 : 36, y - 10]], 7, pal.accent, seed + i * 11, { dry: 0.24, opacity: 0.9 });
+    }
+  } else if (element === "斬") {
+    g += claw(6, 22, 104, 0.62, "#ffffff", seed, 3);
+    g += claw(196, 148, 96, Math.PI + 0.62, pal.accent, seed + 7, 3);
+  } else if (element === "祝") {
+    for (var i2 = 0; i2 < 9; i2++) {
+      var a2 = Math.PI + i2 * Math.PI / 8 + (hash(seed + i2) - 0.5) * 0.16;
+      g += brush([[100 + Math.cos(a2) * 62, 92 + Math.sin(a2) * 54],
+        [100 + Math.cos(a2) * (88 + hash(seed + i2 * 3) * 26), 92 + Math.sin(a2) * (78 + hash(seed + i2 * 5) * 20)]],
+        4.6, pal.glow, seed + i2 * 13, { dry: 0.36, opacity: 0.8 });
+    }
+  } else if (element === "核") {
+    g += spark(28, 32, 24, pal.accent, seed);
+    g += spark(174, 138, 20, pal.glow, seed + 7);
+    g += arcBrush(100, 88, 86, 68, -2.7, -1.7, 4.4, pal.accent, seed + 13, { dry: 0.36, opacity: 0.75 });
+    g += arcBrush(100, 88, 88, 70, 0.5, 1.5, 4.4, pal.accent, seed + 19, { dry: 0.36, opacity: 0.75 });
+  } else { /* 念 */
+    g += arcBrush(34, 132, 30, 22, 2.9, 7.4, 5.4, pal.accent, seed, { dry: 0.28, opacity: 0.85 });
+    g += arcBrush(168, 38, 32, 23, -0.4, 4.1, 5.4, pal.accent, seed + 7, { dry: 0.28, opacity: 0.85 });
+    g += spark(172, 132, 16, pal.glow, seed + 13);
   }
   return g;
 }
 
-/* ===== 装備（コミック描画） ===== */
-function equipIcon(i) {
-  var icons = [
-    /* 大剣 */
-    inkFill("M14,-84 C24,-70 26,-58 22,-44 L-2,30 L-16,18 L4,-52 C6,-66 9,-76 14,-84 Z", "#dfe7ee", 4) +
-    inkLine("M10,-66 L-4,18", 2.6, "#7d8ea3") +
-    taper(16, -72, 2, -6, 2.4, 2, "#ffffff", 0.9) +
-    inkFill(smoothClosed([[-34, 20], [16, 44], [8, 58], [-42, 34]]), "#ffd60a", 3.8) +
-    inkFill("M-16,44 L2,52 L-12,84 L-28,76 Z", "#5a3a1a", 3.6) +
-    hatch(-24, 56, 4, 3, 7, 15, 0.45, "#0a0a0a", 0.55, 2) +
-    blob(-24, 88, 10, 9, 3, "#e60012", INK + ' stroke-width="3.4"') +
-    blob(-27, 85, 3, 2.6, 5, "#ffffff") +
-    taper(-52, -60, -34, -34, 2.6, 4, "#ffffff", 0.85) + taper(48, -30, 34, -6, 2.4, -3, "#ffffff", 0.8),
-    /* 魔導書 */
-    inkFill("M-56,-54 C-34,-68 -10,-64 0,-50 C10,-64 34,-68 56,-54 L56,54 C34,42 10,46 0,58 C-10,46 -34,42 -56,54 Z", "#fff8e6", 4.2) +
-    '<path d="M-56,-54 C-34,-68 -10,-64 0,-50 L0,58 C-10,46 -34,42 -56,54 Z" fill="#5a189a" opacity="0.3"/>' +
-    inkLine("M0,-50 L0,58", 3, "#0a0a0a", 0.6) +
-    hatch(-46, -34, 5, 3, 13, 30, 0.06, "#8a7a5a", 0.8, 2) +
-    hatch(16, -34, 5, 3, 13, 30, -0.06, "#8a7a5a", 0.8, 2) +
-    inkFill(burstPath(0, -6, 34, 7, 5), "#ffd60a", 3.4) +
-    blob(0, -6, 9, 8, 9, "#e60012", INK + ' stroke-width="2.8"') +
-    taper(-64, 66, -30, 58, 3, 3, "#0a0a0a", 0.5) + taper(64, 66, 30, 58, 3, -3, "#0a0a0a", 0.5),
-    /* 疾風ブーツ */
-    inkFill("M-50,-62 L-14,-62 L-12,14 L28,32 L28,58 L-50,58 Z", "#06a94d", 4.2) +
-    inkFill("M10,-38 L46,-38 L46,22 L76,38 L76,62 L10,62 Z", "#0e9594", 4.2) +
-    inkFill("M-50,44 L28,44 L28,58 L-50,58 Z", "#0a0a0a", 3.4) +
-    inkFill("M10,48 L76,48 L76,62 L10,62 Z", "#0a0a0a", 3.4) +
-    hatch(-42, -44, 4, 2, 14, 26, 0.05, "#ffffff", 0.75, 2.6) +
-    hatch(18, -22, 4, 2, 14, 26, 0.05, "#ffffff", 0.75, 2.6) +
-    taper(-66, -26, -84, -44, 3.4, 4, "#ccff90", 0.95) +
-    taper(-62, 4, -84, -6, 3.2, 3, "#ccff90", 0.95) +
-    taper(-58, 32, -80, 28, 3, 2, "#ccff90", 0.95),
-    /* 大盾 */
-    inkFill("M0,-76 C22,-66 40,-60 56,-56 C58,-16 52,34 0,80 C-52,34 -58,-16 -56,-56 C-40,-60 -22,-66 0,-76 Z", "#457b9d", 4.4) +
-    '<path d="M0,-76 C22,-66 40,-60 56,-56 C58,-16 52,34 0,80 Z" fill="#1d3557"/>' +
-    inkFill("M0,-62 C18,-54 32,-49 44,-46 C45,-14 40,26 0,64 C-40,26 -45,-14 -44,-46 C-32,-49 -18,-54 0,-62 Z", "none", 3) +
-    inkFill(burstPath(0, -2, 42, 11, 5), "#ffd60a", 3.6) +
-    blob(0, -2, 12, 11, 13, "#e60012", INK + ' stroke-width="3.2"') +
-    blob(-4, -6, 3.6, 3, 15, "#ffffff") +
-    hatch(-40, 30, 4, 6, 8, 20, 0.8, "#0a0a0a", 0.4, 2.2) +
-    taper(-48, -40, -30, -16, 2.6, 3, "#ffffff", 0.85),
-    /* 王冠 */
-    inkFill("M-62,46 C-66,12 -68,-16 -64,-40 L-30,2 L0,-64 L30,2 L64,-40 C68,-16 66,12 62,46 Z", "#ffd60a", 4.4) +
-    hatch(-48, -6, 5, 22, 4, 34, 1.25, "#b8860b", 0.65, 2.6) +
-    inkFill("M-62,46 L62,46 L58,68 L-58,68 Z", "#f4a261", 4) +
-    blob(0, 14, 14, 16, 17, "#e60012", INK + ' stroke-width="3.6"') +
-    blob(-42, 24, 10, 11, 19, "#219ebc", INK + ' stroke-width="3.2"') +
-    blob(42, 24, 10, 11, 21, "#06a94d", INK + ' stroke-width="3.2"') +
-    blob(-4, 8, 4, 5, 23, "#ffffff") + blob(-45, 20, 3, 3.6, 25, "#ffffff") + blob(39, 20, 3, 3.6, 27, "#ffffff") +
-    taper(-70, -58, -54, -44, 2.8, 3, "#ffffff", 0.9) + taper(70, -58, 54, -44, 2.8, -3, "#ffffff", 0.9),
-    /* 破壊の鉄球 */
-    inkLine("M-10,-36 C-34,-68 -10,-90 16,-84 C42,-78 40,-46 18,-36", 9, "#8a8a9a") +
-    inkLine("M-10,-36 C-34,-68 -10,-90 16,-84 C42,-78 40,-46 18,-36", 2.6, "#0a0a0a", 0.5) +
-    inkFill(taperPath(-46, -2, -84, -26, 13, -6), "#4a4a5e", 3.8) +
-    inkFill(taperPath(46, -2, 84, -26, 13, 6), "#4a4a5e", 3.8) +
-    inkFill(taperPath(-4, -40, -14, -78, 12, -4), "#4a4a5e", 3.8) +
-    inkFill(taperPath(-40, 44, -74, 62, 11, 4), "#4a4a5e", 3.8) +
-    inkFill(taperPath(40, 44, 74, 62, 11, -4), "#4a4a5e", 3.8) +
-    blob(0, 22, 58, 56, 29, "#2b2b3a", INK + ' stroke-width="4.4"') +
-    '<path d="' + blobPath(18, 34, 42, 40, 31) + '" fill="#0a0a0a" opacity="0.45"/>' +
-    inkLine("M-30,-16 L-14,6 L-26,22 M22,-24 L30,-2 L18,12", 2.8, "#0a0a0a", 0.7) +
-    blob(-20, 2, 9, 8, 33, "#e60012") + blob(22, 36, 7, 6.4, 35, "#e60012") +
-    taper(-40, -24, -18, -38, 3, -4, "#ffffff", 0.8),
-    /* 静寂の鈴 */
-    inkFill("M0,-72 C36,-72 52,-40 52,-4 L62,36 L-62,36 L-52,-4 C-52,-40 -36,-72 0,-72 Z", "#ffd60a", 4.4) +
-    '<path d="M18,-66 C40,-54 52,-32 52,-4 L62,36 L22,36 C30,0 28,-36 18,-66 Z" fill="#b8860b" opacity="0.55"/>' +
-    inkFill("M-62,36 L62,36 L58,52 L-58,52 Z", "#f4a261", 3.8) +
-    blob(0, 68, 15, 14, 37, "#e60012", INK + ' stroke-width="3.8"') +
-    blob(-5, 63, 4.4, 3.8, 39, "#ffffff") +
-    taper(-34, -52, -42, 8, 3.4, -6, "#ffffff", 0.9) +
-    inkLine("M-84,-34 C-96,-6 -96,22 -84,46 M84,-34 C96,-6 96,22 84,46", 6, "#ffe45e") +
-    inkLine("M-70,-22 C-78,-2 -78,16 -70,32 M70,-22 C78,-2 78,16 70,32", 4.4, "#ffe45e", 0.8),
-    /* 呪われし仮面 */
-    inkFill("M-58,-62 C-22,-80 22,-80 58,-62 C66,-8 44,52 0,78 C-44,52 -66,-8 -58,-62 Z", "#f5f0e6", 4.4) +
-    '<path d="M-58,-62 C-22,-80 0,-80 0,-80 L0,78 C-44,52 -66,-8 -58,-62 Z" fill="#2b2b3a"/>' +
-    blob(-26, -14, 15, 9, 41, "#e60012") + blob(26, -14, 15, 9, 43, "#0a0a0a") +
-    blob(-26, -14, 5, 4, 45, "#ffd60a") +
-    inkLine("M-24,36 Q0,20 24,36", 6, "#e60012") +
-    inkFill(taperPath(-18, 33, -15, 46, 3.4, 0), "#f5f0e6", 2.2) +
-    inkFill(taperPath(18, 33, 15, 46, 3.4, 0), "#f5f0e6", 2.2) +
-    inkLine("M34,-58 L26,-30 L38,-12 M-40,20 L-28,34", 2.6, "#0a0a0a", 0.65) +
-    hatch(30, 30, 4, 5, 7, 16, 0.8, "#0a0a0a", 0.35, 2)
-  ];
-  return icons[i % icons.length];
+/* ===== 装備・イベントの象徴 ===== */
+function equipMotif(i, pal, seed) {
+  var g = "";
+  if (i === 0) { /* 大剣 */
+    g += claw(22, 18, 54, 0.7, "#ffffff", seed + 31, 3);
+    g += swordMotif(94, 86, 72, pal, seed, false);
+  } else if (i === 1) { /* 魔導書 */
+    g += brush([[38, 52], [70, 40], [100, 54], [130, 40], [162, 52]], 9, "#5a189a", seed, { dry: 0.12, blunt: true });
+    g += brush([[40, 54], [42, 122], [72, 112], [100, 126], [128, 112], [160, 122], [162, 54]],
+      6.5, "#fff3d6", seed + 7, { dry: 0.18 });
+    g += brush([[100, 56], [100, 124]], 4.6, INK, seed + 13, { dry: 0.26, opacity: 0.7 });
+    for (var r = 0; r < 4; r++) {
+      g += brush([[52, 70 + r * 13], [72, 65 + r * 13], [90, 70 + r * 13]], 3.4, "#8a7a5a", seed + r * 7, { dry: 0.44, opacity: 0.85 });
+      g += brush([[112, 70 + r * 13], [130, 65 + r * 13], [150, 70 + r * 13]], 3.4, "#8a7a5a", seed + 40 + r * 7, { dry: 0.44, opacity: 0.85 });
+    }
+    g += spark(100, 34, 27, "#ffd60a", seed + 71);
+    g += flame(100, 66, 30, -Math.PI / 2, 15, pal.main, pal.glow, seed + 73);
+  } else if (i === 2) { /* 疾風のブーツ：翼の生えた足跡 */
+    g += brush([[66, 30], [62, 86], [78, 112], [126, 122], [152, 112], [138, 96], [92, 88], [88, 34]],
+      8, "#06a94d", seed, { dry: 0.12, blunt: true });
+    g += brush([[60, 124], [104, 132], [152, 120]], 9, INK, seed + 7, { dry: 0.14, blunt: true });
+    g += featherWingMotif(-1, 74, 66, "#ccff90", "#06a94d", seed + 13);
+    g += arcBrush(160, 52, 30, 18, 2.7, 6.5, 5, pal.accent, seed + 41, { dry: 0.32, opacity: 0.9 });
+    g += brush([[8, 142], [58, 134], [104, 142]], 4.6, pal.glow, seed + 47, { dry: 0.42, opacity: 0.8 });
+  } else if (i === 3) { /* 大盾 */
+    var shield = [[100, 18], [146, 34], [152, 84], [128, 128], [100, 150], [72, 128], [48, 84], [54, 34]];
+    g += '<path d="' + ptsPath(catmull(shield.concat([shield[0]]), 4)) + ' Z" fill="#2c5f85"/>';
+    g += brush(shield.concat([shield[0]]), 7.5, INK, seed, { dry: 0.14 });
+    g += brush([[100, 36], [132, 48], [136, 84], [118, 116], [100, 132], [82, 116], [64, 84], [68, 48], [100, 36]],
+      4.6, pal.glow, seed + 7, { dry: 0.3, opacity: 0.85 });
+    g += spark(100, 82, 38, "#ffd60a", seed + 13);
+    g += blot(100, 82, 10, 9, "#e60012", seed + 19);
+    g += claw(24, 118, 58, -0.5, "#ffffff", seed + 23, 3);
+  } else if (i === 4) { /* 王冠 */
+    g += crownMotif(100, 78, 58, "#ffd60a", pal, seed);
+    g += spark(38, 34, 18, "#ffffff", seed + 61);
+    g += spark(164, 42, 15, pal.glow, seed + 67);
+  } else if (i === 5) { /* 破壊の鉄球：鎖と棘の塊 */
+    g += arcBrush(100, 34, 30, 24, 2.8, 6.9, 8, "#8a8a9a", seed, { dry: 0.18 });
+    g += blot(100, 102, 52, 48, "#2b2b3a", seed + 7);
+    g += wash(118, 116, 38, 34, INK, seed + 13, 0.55);
+    for (var k = 0; k < 9; k++) {
+      var a = (Math.PI * 2 * k) / 9 + hash(seed + k) * 0.3;
+      g += brush([[100 + Math.cos(a) * 40, 102 + Math.sin(a) * 37],
+        [100 + Math.cos(a) * (66 + hash(seed + k * 3) * 16), 102 + Math.sin(a) * (60 + hash(seed + k * 5) * 14)]],
+        11, "#4a4a5e", seed + k * 11, { dry: 0.1 });
+    }
+    g += brush([[72, 74], [88, 94], [78, 112]], 3.6, INK, seed + 41, { dry: 0.3, opacity: 0.8 });
+    g += blot(82, 88, 8, 7, "#e60012", seed + 43, 0.95);
+    g += blot(120, 122, 6.4, 5.8, "#e60012", seed + 47, 0.95);
+    g += brush([[64, 66], [86, 56]], 4, "#ffffff", seed + 53, { dry: 0.42, opacity: 0.8 });
+  } else if (i === 6) { /* 静寂の鈴 */
+    g += brush([[100, 22], [132, 44], [140, 92], [152, 118], [48, 118], [60, 92], [68, 44], [100, 22]],
+      9, "#ffd60a", seed, { dry: 0.12, blunt: true });
+    g += brush([[44, 120], [100, 130], [156, 118]], 9, "#f4a261", seed + 7, { dry: 0.14, blunt: true });
+    g += blot(100, 142, 14, 13, "#e60012", seed + 13);
+    g += brush([[76, 42], [66, 84], [70, 108]], 5, "#ffffff", seed + 19, { dry: 0.4, opacity: 0.85 });
+    g += arcBrush(100, 84, 82, 62, 2.75, 3.65, 6, "#ffe45e", seed + 23, { dry: 0.3, opacity: 0.9 });
+    g += arcBrush(100, 84, 82, 62, -0.5, 0.42, 6, "#ffe45e", seed + 29, { dry: 0.3, opacity: 0.9 });
+    g += spark(100, 16, 16, "#ffffff", seed + 31);
+  } else { /* 呪われし仮面 */
+    var mask = [[52, 34], [100, 20], [148, 34], [154, 86], [126, 132], [100, 148], [74, 132], [46, 86]];
+    g += '<path d="' + ptsPath(catmull(mask.concat([mask[0]]), 4)) + ' Z" fill="#efe7d6"/>';
+    g += wash(66, 84, 34, 56, "#2b2b3a", seed + 3, 0.62);
+    g += brush(mask.concat([mask[0]]), 7.5, INK, seed, { dry: 0.14 });
+    g += brush([[58, 72], [78, 64], [94, 72]], 10, "#e60012", seed + 7, { dry: 0.12 });
+    g += brush([[108, 72], [126, 64], [144, 72]], 10, INK, seed + 13, { dry: 0.12 });
+    g += blot(76, 71, 4.6, 4, "#ffd60a", seed + 19);
+    g += brush([[70, 116], [100, 104], [132, 116]], 7.5, "#e60012", seed + 23, { dry: 0.16 });
+    g += brush([[84, 112], [86, 128]], 6, "#f8f3e4", seed + 29, { dry: 0.1 });
+    g += brush([[118, 112], [116, 128]], 6, "#f8f3e4", seed + 31, { dry: 0.1 });
+    g += brush([[132, 36], [122, 64], [136, 88]], 3.6, INK, seed + 37, { dry: 0.3, opacity: 0.75 });
+  }
+  return g;
 }
-function eventArt() {
-  var g = speedLines(100, 82, 58, 118, 30, "#ffd60a", 0.55, 51, 2.6);
-  g += inkFill("M82,76 L72,152 L128,152 L118,76 C108,88 92,88 82,76 Z", "#8a5a44", 4.2);
-  g += hatch(84, 96, 5, 8, 10, 30, 1.2, "#0a0a0a", 0.4, 2.4);
-  g += blob(100, 50, 38, 34, 53, "#ff6b35", INK + ' stroke-width="4.4"');
-  g += blob(66, 66, 27, 24, 55, "#e63900", INK + ' stroke-width="4"');
-  g += blob(134, 66, 27, 24, 57, "#e63900", INK + ' stroke-width="4"');
-  g += blob(84, 34, 24, 20, 59, "#ffb703", INK + ' stroke-width="3.6"');
-  g += blob(118, 36, 20, 17, 61, "#ffb703", INK + ' stroke-width="3.6"');
-  g += hatch(70, 44, 5, 11, 5, 22, 0.7, "#7a1f00", 0.55, 2.6);
-  g += taper(52, 118, 30, 140, 3.4, 4, "#ffd60a", 0.95) + taper(148, 118, 170, 140, 3.4, -4, "#ffd60a", 0.95);
-  var ringO = blobPath(100, 152, 78, 15, 63, 0.05), ringI = blobPath(100, 152, 66, 9, 65, 0.05);
-  g += '<path d="' + ringO + " " + ringI + '" fill="#ffd60a" fill-rule="evenodd"' + INK + ' stroke-width="3"/>';
-  g += splatter(38, 128, 5, "#0a0a0a", 67, 0.8) + splatter(164, 122, 4.4, "#0a0a0a", 69, 0.8);
+function eventMotif(pal, seed) {
+  var g = "";
+  g += flame(100, 150, 104, -Math.PI / 2, 58, "#e63900", "#ffb703", seed);
+  g += flame(58, 152, 74, -Math.PI / 2 - 0.42, 38, "#c62f00", "#ff8c42", seed + 7);
+  g += flame(142, 152, 78, -Math.PI / 2 + 0.42, 40, "#c62f00", "#ff8c42", seed + 13);
+  g += wash(100, 46, 62, 34, "#5a4636", seed + 19, 0.8);
+  g += wash(64, 60, 40, 26, "#7a5a44", seed + 23, 0.75);
+  g += wash(138, 58, 42, 27, "#7a5a44", seed + 29, 0.75);
+  g += brush([[46, 150], [78, 138], [122, 138], [156, 150]], 10, "#ffd60a", seed + 31, { dry: 0.2, blunt: true, stray: true });
+  g += claw(16, 30, 66, 0.66, "#ffd60a", seed + 37, 3);
+  g += claw(186, 26, 62, Math.PI - 0.66, "#ffd60a", seed + 41, 3);
+  g += splat(34, 128, 6, INK, seed + 43, 0.85);
+  g += splat(168, 122, 5.4, INK, seed + 47, 0.85);
   return g;
 }
 
-/* カード1枚分の絵柄 */
+/* カード1枚分の絵柄：象徴モチーフ＋手書きインク */
 function cardArtRaw(id) {
   var c = CARDS[id];
   var meta = cardMeta(id);
   var pal = elemPal(meta.element);
-  var uid = "ht-" + id.replace(/[^a-z0-9]/gi, "");
+  var uid = "ink-" + id.replace(/[^a-z0-9]/gi, "");
+  var idx = figureIdxOf(id);
+  var seed = idx * 13.7 + (c.type === "right" ? 101 : c.type === "left" ? 203 : 7);
   var inner = "";
+  /* 下地：にじんだ濃色の洗い（画布の外まで流す） */
+  inner += wash(100, 84, 150, 118, pal.deep, seed + 1, 0.95);
+  inner += wash(100, 80, 104, 80, pal.main, seed + 3, 0.42);
+  inner += wash(100, 84, 70, 56, pal.deep, seed + 5, 0.58);
+  /* 紙の掠れ */
+  for (var i = 0; i < 5; i++) {
+    var y = 18 + i * 34 + hash(seed + i * 3) * 12;
+    inner += brush([[-8, y], [70, y - 8 + hash(seed + i) * 14], [208, y - 16 + hash(seed + i * 7) * 18]],
+      5.5, "#ffffff", seed + i * 11, { dry: 0.62, opacity: 0.1 });
+  }
   if (c.type === "event") {
-    inner = eventArt();
+    inner += elementTexture("滅", pal, seed + 21);
+    inner += eventMotif(pal, seed + 31);
   } else if (c.type === "equip") {
     var ei = Number(id.replace("equip", "")) || 0;
-    inner = '<path d="' + burstPath(100, 84, 104, ei * 7 + 3, 13) + '" fill="' + pal.main + '" opacity="0.5"/>' +
-      speedLines(100, 84, 62, 116, 28, "#ffffff", 0.4, ei * 11 + 5, 2.2) +
-      '<g transform="translate(100 84) scale(0.9)">' + equipIcon(ei) + "</g>" +
-      splatter(26, 30, 4.4, "#0a0a0a", ei + 71, 0.75) + splatter(176, 140, 4, "#ffffff", ei + 73, 0.7);
+    inner += elementTexture("祝", pal, ei * 17 + 5);
+    inner += '<g transform="rotate(' + f1((hash(ei * 3.3) - 0.5) * 7) + ' 100 84)">' +
+      equipMotif(ei, pal, ei * 29 + 11) + "</g>";
   } else {
-    var idx = figureIdxOf(id);
-    var shiftX = c.type === "right" ? 88 : c.type === "left" ? 112 : 100;
-    inner = '<path d="' + burstPath(100, 80, 108, idx * 3 + 7, 13) + '" fill="' + pal.main + '" opacity="0.48"/>' +
-      speedLines(100, 80, 58, 122, 32, "#ffffff", 0.38, idx * 5 + 9, 2.1) +
-      '<text x="170" y="64" font-size="62" font-weight="900" fill="#ffffff" opacity="0.18" text-anchor="middle">' + esc(meta.element) + "</text>" +
-      '<g transform="translate(' + shiftX + ' 88) scale(0.74)">' + comicPortrait(idx, meta, uid) + "</g>";
+    inner += '<g opacity="0.55">' + elementTexture(meta.element, pal, seed + 21) + "</g>";
+    var tilt = (hash(idx * 3.1) - 0.5) * 9 + (c.type === "right" ? -5 : c.type === "left" ? 5 : 0);
+    var shiftX = c.type === "right" ? -9 : c.type === "left" ? 9 : 0;
+    var scale = c.type === "torso" ? 1.1 : 1.0;
+    inner += '<g transform="translate(' + shiftX + ' 0) rotate(' + f1(tilt) + ' 100 84) translate(100 84) scale(' +
+      scale + ') translate(-100 -84)">' + raceMotif(meta.race, pal, seed + 31, idx) + "</g>";
     if (c.type === "right" || c.type === "left") {
       var s = c.type === "right" ? 1 : -1;
-      var bx = s > 0 ? 148 : 52;
-      inner += taper(bx, 96, bx + s * 40, 52, 4.6, s * 8, "#ffffff", 0.92) +
-        taper(bx - s * 8, 116, bx + s * 34, 70, 3.8, s * 7, pal.accent, 0.95) +
-        taper(bx - s * 16, 134, bx + s * 26, 90, 3, s * 6, "#e60012", 0.95);
+      inner += claw(s > 0 ? 138 : 62, 30, 74, s > 0 ? 1.05 : Math.PI - 1.05, pal.glow, seed + 61, 3);
     }
+    inner += arcanaMotif(meta.arcana, pal, seed + 71);
   }
-  return '<svg viewBox="0 0 200 168" role="img" aria-label="' + esc(c.origin) + "（" + esc(meta.race) + "・" + esc(meta.element) + '属性）のコミック絵柄">' +
-    "<defs>" + halftoneDef(uid, "#ffffff", 0.16, 12, 2.1) + "</defs>" +
-    '<path d="M2,3 L197,1 L199,165 L1,167 Z" fill="' + pal.deep + '"/>' + inner +
-    '<path d="M2,3 L197,1 L199,165 L1,167 Z" fill="url(#' + uid + ')"/>' +
-    '<path d="M4,5 L195,3 L197,163 L3,165 Z" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.32"/></svg>';
+  inner += splat(24 + hash(seed + 81) * 30, 22 + hash(seed + 83) * 26, 4.6, INK, seed + 85, 0.8);
+  inner += splat(152 + hash(seed + 87) * 32, 118 + hash(seed + 89) * 30, 4.2, "#ffffff", seed + 91, 0.65);
+  return '<svg viewBox="0 0 200 168" role="img" aria-label="' + esc(c.origin) + "（" + esc(meta.race) + "・" +
+    esc(meta.element) + '属性）を象徴する手書きモチーフ">' +
+    "<defs>" + inkFilterDef(uid, 3.4, Math.round(seed)) + "</defs>" +
+    '<path d="M-6,-6 L206,-6 L206,174 L-6,174 Z" fill="' + pal.deep + '"/>' +
+    '<g filter="url(#' + uid + '-ink)">' + inner + "</g></svg>";
 }
-
 var cardArtCache = {};
 function cardArt(id) {
   if (!cardArtCache[id]) cardArtCache[id] = cardArtRaw(id);
   return cardArtCache[id];
 }
 
-/* ===== 目線カットイン（横長の帯・両目のクローズアップ） =====
-   胴体の悪魔の両目を大きく、左右のパーツは帯の両端のコマに
-   片目ずつ覗かせる。全身は描かない。 */
+/* ===== 目線カットイン（横長の帯・両目だけ） =====
+   顔の輪郭は描かず、にじんだ肌色の洗いの上に、筆で描いた両目だけを
+   大きく置く。虹彩は崩れた弧の重なりと放射する掠れ線、瞳孔はインクの
+   溜まり。左右パーツは帯の両端に片目ずつ、破れた洗いと斬撃の筆跡で区切る。 */
+function handEye(cx, cy, w, h, irisColor, side, fierce, seed) {
+  var s = side;
+  var g = "";
+  /* 眼窩の影の洗い */
+  g += wash(cx, cy - h * 0.08, w * 0.62, h * 0.72, INK, seed, 0.34);
+  /* 白目のにじみ（輪郭は引かない） */
+  g += wash(cx, cy, w * 0.5, h * 0.46, "#fdf6ea", seed + 3, 0.92);
+  /* 虹彩：崩れた弧の重なり＋放射する掠れ */
+  var ix = cx + s * w * 0.03, iy = cy - h * 0.05, ir = h * 0.44;
+  g += wash(ix, iy, ir * 0.92, ir, irisColor, seed + 7, 0.95);
+  g += arcBrush(ix, iy, ir * 0.94, ir * 1.02, -2.85, 0.4, h * 0.075, INK, seed + 11, { dry: 0.2 });
+  g += arcBrush(ix, iy, ir * 0.9, ir * 0.98, 0.75, 3.0, h * 0.06, INK, seed + 13, { dry: 0.28, opacity: 0.9 });
+  for (var i = 0; i < 17; i++) {
+    var a = (Math.PI * 2 * i) / 17 + (hash(seed + i * 3) - 0.5) * 0.3;
+    var r1 = ir * (0.34 + hash(seed + i) * 0.14), r2 = ir * (0.78 + hash(seed + i * 7) * 0.24);
+    g += brush([[ix + Math.cos(a) * r1, iy + Math.sin(a) * r1 * 1.06],
+      [ix + Math.cos(a + 0.1) * r2, iy + Math.sin(a + 0.1) * r2 * 1.06]],
+      Math.max(1.8, h * 0.022), i % 2 ? INK : "#ffffff", seed + i * 17,
+      { dry: 0.34, opacity: i % 2 ? 0.55 : 0.6 });
+  }
+  /* 瞳孔＝インクの溜まり、ハイライト＝白の掠れ */
+  g += blot(ix, iy + ir * 0.04, ir * 0.4, ir * 0.48, INK, seed + 41);
+  g += brush([[ix - ir * 0.52, iy - ir * 0.62], [ix - ir * 0.18, iy - ir * 0.34]],
+    h * 0.07, "#ffffff", seed + 43, { dry: 0.22, opacity: 0.95 });
+  g += blot(ix + ir * 0.42, iy + ir * 0.46, ir * 0.15, ir * 0.12, "#ffffff", seed + 47, 0.9);
+  /* 上まぶた：太くうねる筆跡、目尻は跳ね上げる */
+  var lidY = fierce ? -0.4 : -0.5;
+  g += brush([[cx - s * w * 0.52, cy + h * 0.1],
+    [cx - s * w * 0.28, cy + h * (lidY - 0.14)],
+    [cx + s * w * 0.1, cy + h * (lidY - 0.2)],
+    [cx + s * w * 0.46, cy - h * 0.22],
+    [cx + s * w * 0.66, cy - h * 0.52]],
+    h * 0.17, INK, seed + 53, { dry: 0.1, stray: true });
+  /* まつ毛の跳ね */
+  for (var j = 0; j < 5; j++) {
+    var t = j / 4;
+    var lx = cx + s * w * (0.08 + t * 0.4), ly = cy + h * (lidY - 0.12 + t * 0.3);
+    g += brush([[lx, ly], [lx + s * w * 0.1, ly - h * (0.34 - t * 0.12)],
+      [lx + s * w * 0.17, ly - h * (0.46 - t * 0.16)]],
+      h * 0.055, INK, seed + j * 19 + 59, { dry: 0.16 });
+  }
+  /* 二重の掠れ線 */
+  g += brush([[cx - s * w * 0.36, cy + h * (lidY - 0.42)],
+    [cx, cy + h * (lidY - 0.56)], [cx + s * w * 0.4, cy + h * (lidY - 0.34)]],
+    h * 0.04, INK, seed + 61, { dry: 0.42, opacity: 0.55 });
+  /* 下まぶた＋下まつ毛 */
+  g += brush([[cx - s * w * 0.42, cy + h * 0.28],
+    [cx - s * w * 0.05, cy + h * 0.52], [cx + s * w * 0.4, cy + h * 0.16]],
+    h * 0.045, INK, seed + 67, { dry: 0.3, opacity: 0.8 });
+  for (var k = 0; k < 4; k++) {
+    var ux = cx + s * w * (-0.2 + k * 0.16), uy = cy + h * (0.46 - Math.abs(k - 1.5) * 0.05);
+    g += brush([[ux, uy], [ux + s * w * 0.03, uy + h * 0.22]],
+      h * 0.04, INK, seed + k * 23 + 71, { dry: 0.24, opacity: 0.85 });
+  }
+  /* 目頭の赤み・目の下の影の掠れ */
+  g += blot(cx - s * w * 0.48, cy + h * 0.08, w * 0.05, h * 0.1, "#e5637e", seed + 73, 0.85);
+  for (var m = 0; m < 5; m++) {
+    g += brush([[cx - s * w * 0.3 + s * m * w * 0.13, cy + h * 0.66],
+      [cx - s * w * 0.2 + s * m * w * 0.13, cy + h * 0.82]],
+      h * 0.03, INK, seed + m * 29 + 79, { dry: 0.4, opacity: 0.3 });
+  }
+  return g;
+}
+function handBrow(cx, cy, w, side, fierce, color, seed) {
+  var s = side;
+  var g = brush([[cx - s * w * 0.52, cy + (fierce ? w * 0.1 : w * 0.02)],
+    [cx - s * w * 0.18, cy - w * 0.1], [cx + s * w * 0.26, cy - w * 0.11],
+    [cx + s * w * 0.56, cy + (fierce ? w * 0.05 : -w * 0.03)]],
+    w * 0.13, color, seed, { dry: 0.16, stray: true });
+  for (var i = 0; i < 8; i++) {
+    var bx = cx + s * w * (-0.44 + i * 0.13);
+    var by = cy - Math.sin(i / 7 * Math.PI) * w * 0.09 + (fierce && i < 2 ? w * 0.06 : 0);
+    g += brush([[bx, by + w * 0.04], [bx + s * w * 0.11, by - w * 0.05]],
+      Math.max(1.6, w * 0.02), "#ffffff", seed + i * 13, { dry: 0.44, opacity: 0.4 });
+  }
+  return g;
+}
 function eyeBandArtRaw(s) {
   var metas = s.parts.map(function (id) { return cardMeta(id); });
   var idxs = s.parts.map(function (id) { return figureIdxOf(id); });
   var torso = metas[1], pal = elemPal(torso.element);
-  var skin = skinOf(idxs[1], torso.race);
-  var hair = hairOf(idxs[1], torso.race);
   var fierce = torso.race === "魔王" || torso.race === "闘鬼" || torso.race === "龍王";
   var uid = "band-" + s.parts.join("-").replace(/[^a-z0-9-]/gi, "");
   var seed = idxs[1] * 17.3 + 5;
-  var g = "<defs>" + halftoneDef(uid + "-ht", "#ffffff", 0.15, 17, 2.9) + "</defs>";
-  /* 背景：ベタ＋赤い斜めの面＋集中線＋ハーフトーン */
-  g += '<path d="M0,0 L1200,0 L1200,400 L0,400 Z" fill="' + pal.deep + '"/>';
-  g += '<path d="M330,0 L900,0 L760,400 L190,400 Z" fill="#e60012" opacity="0.82"/>';
-  g += speedLines(600, 215, 300, 780, 52, "#ffffff", 0.34, seed, 3.4);
-  g += speedLines(600, 215, 340, 760, 30, "#0a0a0a", 0.3, seed + 40, 3);
-
-  /* 中央の顔（目線だけのクローズアップ） */
-  g += inkFill("M196,404 C214,196 322,52 600,40 C878,52 986,196 1004,404 Z", skin, 6);
-  g += '<path d="M812,84 C950,150 996,260 1004,404 L862,404 C884,286 868,172 812,84 Z" fill="#0a0a0a" opacity="0.15"/>';
-  g += hatch(872, 268, 7, 13, 9, 58, 0.72, "#0a0a0a", 0.2, 3.4);
-  g += hatch(252, 300, 6, 13, 8, 48, 0.72, "#0a0a0a", 0.1, 2.8);
+  var skinWash = { "夜魔": "#e6d4ff", "堕天使": "#cfd6e2", "魔王": "#e8a183", "闘鬼": "#e0aa76",
+    "天使": "#f6e2c8", "女神": "#f2cda2", "龍王": "#a9d8d2", "妖精": "#d8f0cd", "神": "#ffe9b0" }[torso.race] || "#f2d7ba";
+  var hairColor = ["#17171f", "#e8e8e8", "#c1121f", "#1d4ed8", "#7b2cbf", "#aeb9c6",
+    "#e8b93e", "#0e9594", "#ff70a6", "#2a9d8f", "#5a3a1a", "#4361ee"][(idxs[1] * 7 + 3) % 12];
+  var g = "";
+  /* 下地：濃色の洗い＋赤い斜めの洗い（縁はにじんで破れる） */
+  g += wash(600, 200, 820, 300, pal.deep, seed + 1, 0.98);
+  g += wash(600, 196, 430, 270, "#c40010", seed + 3, 0.72);
+  g += wash(600, 210, 340, 230, pal.main, seed + 5, 0.4);
+  for (var i = 0; i < 7; i++) {
+    var y = 26 + i * 58 + hash(seed + i * 3) * 22;
+    g += brush([[-30, y], [420, y - 26 + hash(seed + i) * 34], [1230, y - 52 + hash(seed + i * 7) * 40]],
+      13, "#ffffff", seed + i * 11, { dry: 0.66, opacity: 0.09 });
+  }
+  /* 胴体の象徴モチーフを背後に大きく、薄く */
+  g += '<g opacity="0.42" transform="translate(600 196) scale(2.35) translate(-100 -84)">' +
+    raceMotif(torso.race, pal, seed + 31, idxs[1]) + "</g>";
+  /* 肌色の洗い（顔の輪郭は描かない） */
+  g += wash(600, 224, 392, 196, skinWash, seed + 41, 0.88);
+  g += wash(848, 250, 150, 150, INK, seed + 43, 0.22);
+  /* 前髪：垂れる筆の束 */
+  for (var hi = 0; hi < 19; hi++) {
+    var hx = 252 + hi * 38 + (hash(seed + hi * 3) - 0.5) * 20;
+    var hlen = 84 + hash(seed + hi * 7) * 84;
+    var sway = (hx - 600) * 0.14 + (hash(seed + hi * 11) - 0.5) * 44;
+    g += brush([[hx, -26], [hx + sway * 0.4, hlen * 0.45], [hx + sway, hlen]],
+      31 + hash(seed + hi * 13) * 14, hi % 3 === 0 ? shade(hairColor, -22) : hairColor,
+      seed + hi * 17 + 47, { dry: 0.14 });
+    g += brush([[hx - 7, -10], [hx + sway * 0.5 - 5, hlen * 0.5], [hx + sway - 4, hlen * 0.88]],
+      5.5, "#ffffff", seed + hi * 19 + 53, { dry: 0.5, opacity: 0.42 });
+  }
+  /* 眉・両目・鼻筋の掠れ */
+  var browColor = shade(hairColor, hairColor === "#e8e8e8" ? -110 : -52);
+  g += handBrow(424, 162, 300, -1, fierce, browColor, seed + 61);
+  g += handBrow(776, 162, 300, 1, fierce, browColor, seed + 67);
+  g += handEye(424, 252, 316, 182, pal.eye, -1, fierce, seed + 71);
+  g += handEye(776, 252, 316, 182, pal.eye, 1, fierce, seed + 97);
+  g += brush([[614, 268], [600, 316], [596, 352], [618, 364]], 9, INK, seed + 103, { dry: 0.4, opacity: 0.5 });
   if (torso.race === "女神" || torso.race === "妖精" || idxs[1] % 4 === 1) {
-    g += hatch(268, 318, 6, 15, 5, 44, 0.32, "#ff7d9c", 0.5, 3.6);
-    g += hatch(836, 318, 6, 15, 5, 44, 0.32, "#ff7d9c", 0.42, 3.6);
+    for (var ci = 0; ci < 6; ci++) {
+      g += brush([[268 + ci * 26, 330], [306 + ci * 26, 344]], 7, "#ff7d9c", seed + ci * 13 + 107, { dry: 0.44, opacity: 0.5 });
+      g += brush([[806 + ci * 26, 330], [844 + ci * 26, 344]], 7, "#ff7d9c", seed + ci * 17 + 109, { dry: 0.44, opacity: 0.44 });
+    }
   }
-  /* 種族の気配（帯の上端・両端に覗く） */
-  if (torso.race === "魔王" || torso.race === "夜魔") {
-    g += '<g transform="translate(600 128) scale(2.55)">' +
-      curvedHorn(-1, torso.race === "魔王" ? "#2b2b3a" : "#3a1c5e", torso.race === "魔王") +
-      curvedHorn(1, torso.race === "魔王" ? "#2b2b3a" : "#3a1c5e", torso.race === "魔王") + "</g>";
-  } else if (torso.race === "闘鬼") {
-    g += '<g transform="translate(600 128) scale(2.55)">' + oniHorn(-1, "#f2e3c6") +
-      (idxs[1] % 2 === 0 ? oniHorn(1, "#f2e3c6") : "") + "</g>";
-  } else if (torso.race === "龍王") {
-    g += '<g transform="translate(600 128) scale(2.55)">' + antler(-1, "#e8f4e8") + antler(1, "#e8f4e8") + "</g>";
-    g += inkLine("M300,352 C226,366 182,348 152,312 M900,352 C974,366 1018,348 1048,312", 9, "#e8f4e8");
-  } else if (torso.race === "天使" || torso.race === "神" || torso.race === "堕天使") {
-    g += '<g transform="translate(600 96) scale(2.5)">' + haloRing(-34, 86, torso.race === "堕天使") + "</g>";
-    g += '<g transform="translate(600 210) scale(2.5)">' +
-      featherWing(-1, torso.race === "堕天使" ? "#23232f" : "#ffffff", "#b9c6d4", seed) +
-      featherWing(1, torso.race === "堕天使" ? "#23232f" : "#ffffff", "#b9c6d4", seed + 40) + "</g>";
-  } else if (torso.race === "女神") {
-    g += '<g transform="translate(600 150) scale(2.7)">' + laurel() + "</g>";
-  } else if (torso.race === "妖精") {
-    g += '<g transform="translate(600 210) scale(2.5)">' + butterflyWing(-1, pal, seed) + butterflyWing(1, pal, seed + 20) + "</g>";
-    g += inkLine("M520,66 C470,-16 400,-44 340,-30 M680,66 C730,-16 800,-44 860,-30", 10, "#0a0a0a");
-    g += blob(334, -30, 26, 23, seed, pal.accent, INK + ' stroke-width="6"');
-    g += blob(866, -30, 26, 23, seed + 2, pal.accent, INK + ' stroke-width="6"');
-  }
-  if (torso.race === "夜魔" || torso.race === "妖精" || torso.race === "龍王") {
-    g += '<g transform="translate(600 232) scale(2.6)">' +
-      pointedEar(-1, skin, torso.race === "龍王") + pointedEar(1, skin, torso.race === "龍王") + "</g>";
-  }
-
-  /* 前髪（帯の上部を覆う房の重なり） */
-  g += inkFill("M188,150 C214,26 392,-26 600,-26 C808,-26 986,26 1012,150 C950,74 916,158 868,84" +
-    " C828,160 786,76 736,140 C696,72 652,150 600,84 C548,150 504,72 464,140 C414,76 372,160 332,84" +
-    " C284,158 250,74 188,150 Z", hair, 6);
-  var strandX = [252, 322, 398, 474, 548, 652, 726, 802, 878, 948];
-  strandX.forEach(function (x, i) {
-    var len = 84 + hash(seed + i * 3.1) * 66;
-    g += hairStrand(x, 44, len, (x - 600) * 0.06, 25, i % 2 ? shade(hair, -12) : hair, 0.7);
-  });
-  g += hairHighlights(280, 6, 9, 78, 74, 16, seed + 21);
-  g += inkFill(smoothClosed([[600, 52], [622, 82], [600, 116], [578, 82]]), pal.main, 5);
-  g += blob(592, 74, 6, 9, seed + 7, "#ffffff");
-
-  /* 眉・両目・鼻筋 */
-  var browColor = shade(hair, hair === "#f2f2f2" || hair === "#ffffff" ? -110 : -58);
-  g += comicBrow(422, 168, 308, -1, fierce, browColor, seed);
-  g += comicBrow(778, 168, 308, 1, fierce, browColor, seed);
-  g += comicEye(422, 252, 318, 178, pal.eye, -1, fierce, seed + 21, uid);
-  g += comicEye(778, 252, 318, 178, pal.eye, 1, fierce, seed + 33, uid);
-  if (idxs[1] % 5 === 2) {
-    [-1, 1].forEach(function (s) {
-      var cx = 600 + s * 178;
-      var outer = blobPath(cx, 252, 196, 128, seed + s, 0.03);
-      var inner = blobPath(cx, 252, 182, 114, seed + s + 2, 0.03);
-      g += '<path d="' + outer + " " + inner + '" fill="#0a0a0a" fill-rule="evenodd" opacity="0.92"/>';
-      g += '<path d="' + outer + '" fill="#bfe3ff" opacity="0.13"/>';
-    });
-    g += inkLine("M566,214 Q600,196 634,214", 13, "#0a0a0a");
-  }
-  g += inkLine("M612,262 C600,300 592,330 600,354 Q612,364 628,356", 8, "#0a0a0a", 0.55);
-  g += hatch(560, 286, 4, 9, 16, 34, 1.15, "#0a0a0a", 0.2, 3.2);
-
-  /* 左右パーツの片目コマ（帯の両端） */
+  /* 左右パーツの片目（破れた洗い＋斬撃の筆跡で区切る） */
   [0, 2].forEach(function (pi) {
     var left = pi === 0;
     var m = metas[pi], p = elemPal(m.element);
-    var sk = skinOf(idxs[pi], m.race), hr = hairOf(idxs[pi], m.race);
     var fr = m.race === "魔王" || m.race === "闘鬼" || m.race === "龍王";
-    var panel = left ? "M0,0 L268,0 L176,400 L0,400 Z" : "M1200,0 L932,0 L1024,400 L1200,400 Z";
-    g += '<path d="' + panel + '" fill="#0d0d12" opacity="0.94"/>';
-    g += speedLines(left ? 110 : 1090, 225, 70, 300, 20, p.main, 0.5, seed + pi * 31, 2.8);
-    var face = left
-      ? "M-30,404 C-16,220 44,96 150,84 C226,96 252,220 240,404 Z"
-      : "M1230,404 C1216,220 1156,96 1050,84 C974,96 948,220 960,404 Z";
-    g += inkFill(face, sk, 5.4);
-    var hairTop = left
-      ? "M-24,150 C6,44 90,10 160,26 C224,40 248,96 244,152 C206,92 182,150 146,96 C112,148 84,92 48,140 C22,100 -2,132 -24,150 Z"
-      : "M1224,150 C1194,44 1110,10 1040,26 C976,40 952,96 956,152 C994,92 1018,150 1054,96 C1088,148 1116,92 1152,140 C1178,100 1202,132 1224,150 Z";
-    g += inkFill(hairTop, hr, 5.4);
-    var ex = left ? 108 : 1092;
-    g += hairStrand(left ? 62 : 1138, 44, 92, left ? -8 : 8, 17, shade(hr, -10), 4);
-    g += hairStrand(left ? 158 : 1042, 40, 78, left ? 8 : -8, 16, hr, 4);
-    g += comicBrow(ex, 196, 196, left ? -1 : 1, fr, shade(hr, hr === "#f2f2f2" ? -110 : -58), seed + pi);
-    g += comicEye(ex, 258, 208, 122, p.eye, left ? -1 : 1, fr, seed + pi * 47 + 11, uid + "-side" + pi);
-    /* コマの境界＝白いインクの斬撃 */
-    if (left) {
-      g += taper(268, -6, 176, 406, 7, -10, "#ffffff", 0.98);
-      g += taper(288, -6, 198, 406, 3.4, -8, "#e60012", 0.95);
-    } else {
-      g += taper(932, -6, 1024, 406, 7, 10, "#ffffff", 0.98);
-      g += taper(912, -6, 1002, 406, 3.4, 8, "#e60012", 0.95);
+    var cx = left ? 112 : 1088;
+    var sk = { "夜魔": "#e6d4ff", "堕天使": "#cfd6e2", "魔王": "#e8a183", "闘鬼": "#e0aa76",
+      "天使": "#f6e2c8", "女神": "#f2cda2", "龍王": "#a9d8d2", "妖精": "#d8f0cd", "神": "#ffe9b0" }[m.race] || "#f2d7ba";
+    var hr = ["#17171f", "#e8e8e8", "#c1121f", "#1d4ed8", "#7b2cbf", "#aeb9c6",
+      "#e8b93e", "#0e9594", "#ff70a6", "#2a9d8f", "#5a3a1a", "#4361ee"][(idxs[pi] * 7 + 3) % 12];
+    g += wash(cx, 212, 168, 216, "#0d0d12", seed + pi * 131, 0.82);
+    g += wash(cx, 228, 132, 176, sk, seed + pi * 137, 0.86);
+    g += '<g opacity="0.5" transform="translate(' + cx + ' 108) scale(0.92) translate(-100 -84)">' +
+      raceMotif(m.race, p, seed + pi * 139, idxs[pi]) + "</g>";
+    for (var hi2 = 0; hi2 < 5; hi2++) {
+      var hx2 = cx - 92 + hi2 * 46 + (hash(seed + pi * 7 + hi2 * 3) - 0.5) * 18;
+      var hl2 = 76 + hash(seed + pi * 11 + hi2 * 7) * 84;
+      g += brush([[hx2, -22], [hx2 + (left ? -12 : 12), hl2 * 0.5], [hx2 + (left ? -22 : 22), hl2]],
+        30, hi2 % 2 ? shade(hr, -20) : hr, seed + pi * 149 + hi2 * 17, { dry: 0.16 });
     }
+    g += handBrow(cx, 196, 196, left ? -1 : 1, fr, shade(hr, hr === "#e8e8e8" ? -110 : -52), seed + pi * 151);
+    g += handEye(cx, 262, 210, 126, p.eye, left ? -1 : 1, fr, seed + pi * 157 + 11);
+    /* 区切りの斬撃 */
+    var bx = left ? 252 : 948, dir = left ? -1 : 1;
+    g += brush([[bx, -18], [bx + dir * 44, 196], [bx + dir * 78, 418]], 15, "#ffffff", seed + pi * 163, { dry: 0.12, stray: true });
+    g += brush([[bx - dir * 30, -18], [bx + dir * 16, 196], [bx + dir * 50, 418]], 7, "#e60012", seed + pi * 167, { dry: 0.2, opacity: 0.95 });
   });
-
-  g += '<path d="M0,0 L1200,0 L1200,400 L0,400 Z" fill="url(#' + uid + '-ht)"/>';
-  g += splatter(330, 356, 9, "#0a0a0a", seed + 51, 0.8);
-  g += splatter(884, 44, 7.4, "#ffffff", seed + 53, 0.75);
-  g += taper(300, 372, 470, 330, 4.4, 8, "#ffffff", 0.85);
-  g += taper(900, 372, 730, 330, 4.4, -8, "#ffffff", 0.85);
-  g += '<path d="M7,8 L1193,5 L1196,393 L4,396 Z" fill="none" stroke="#ffffff" stroke-width="5" opacity="0.85"/>';
-  return '<svg viewBox="0 0 1200 400" role="img" aria-label="' + esc(summonName(s)) + 'の目線カットイン">' + g + "</svg>";
+  g += splat(336, 360, 11, INK, seed + 171, 0.8);
+  g += splat(884, 42, 9, "#ffffff", seed + 173, 0.7);
+  g += brush([[292, 378], [452, 338]], 8, "#ffffff", seed + 179, { dry: 0.34, opacity: 0.8 });
+  g += brush([[908, 378], [748, 338]], 8, "#ffffff", seed + 181, { dry: 0.34, opacity: 0.8 });
+  return '<svg viewBox="0 0 1200 400" role="img" aria-label="' + esc(summonName(s)) + 'の目線カットイン（手書きの両目）">' +
+    "<defs>" + inkFilterDef(uid, 7, Math.round(seed)) + "</defs>" +
+    '<path d="M-8,-8 L1208,-8 L1208,408 L-8,408 Z" fill="' + pal.deep + '"/>' +
+    '<g filter="url(#' + uid + '-ink)">' + g + "</g></svg>";
 }
 var eyeBandCache = {};
 function eyeBandArt(s) {
@@ -1224,7 +1353,6 @@ function eyeBandArt(s) {
 /* 召喚の姿＝目線の帯（全身ではなく目線で魅せる） */
 function chimeraArt(s) { return eyeBandArt(s); }
 var SAMPLE_SUMMON = { parts: ["fig4-right", "fig8-torso", "fig1-left"], equip: "equip0" };
-
 
 function summonName(s) {
   var eq = s.equip && CARDS[s.equip] ? CARDS[s.equip].frag : "";
@@ -2034,7 +2162,7 @@ function homeHtml() {
     '<div class="cards">' + cardHtml(SAMPLE_SUMMON.equip, { small: true }) +
     SAMPLE_SUMMON.parts.map(function (id) { return cardHtml(id, { small: true }); }).join("") + "</div>" +
     '<button class="btn-gold" data-action="demo-cutin">召喚カットインを見る</button>' +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。カットインは目線だけの横長の帯で、両端のコマに左右パーツの片目が覗くよ。カードの絵柄はコミック風で、種族と属性で変わる。BGMはテンション高めの駆動系ループで、画面下のボタンで再生／停止できるよ。</p></div>';
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。カットインは目線だけの横長の帯で、両端のコマに左右パーツの片目が覗くよ。カードの絵柄は光輪・角・翼・月・鍵・蛇・王冠など、悪魔を象徴するモチーフを手書きのインクで描いたもので、種族・アルカナ・属性で変わる。BGMはテンション高めの駆動系ループで、画面下のボタンで再生／停止できるよ。</p></div>';
   if (ui.error) h += '<div class="err">' + esc(ui.error) + "</div>";
   if (ui.status) h += '<div class="panel" style="text-align:center"><span class="pulse">' + esc(ui.status) + "</span></div>";
   h += '<div class="panel"><h3 class="menu-head">部屋を作る</h3>' +
