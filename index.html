@@ -493,6 +493,334 @@
     #chat-tray.open, .chat-pop, .chat-pop.out { animation: none; }
     .chat-pop.out { opacity: 0; }
   }
+
+  /* ===== 対戦画面：スクロールなしの1画面固定レイアウト =====
+     上から 操作バー／聖杯ルール／プレイヤー／バトル場／手札／アクション。
+     ホーム・ロビーは従来どおりスクロール可。対戦中だけ body.battle で固定する */
+  body.in-room #gh-bar { display: none; }
+  body.battle { height: 100dvh; overflow: hidden; padding-bottom: 0; }
+  body.battle #bgm-bar, body.battle #chat-fab { display: none; }
+  body.battle #app { max-width: 640px; height: 100dvh; padding: 0; margin: 0 auto; }
+  body.battle #chat-tray {
+    right: 8px; left: 8px; width: auto; max-height: min(76dvh, 620px);
+    bottom: calc(72px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  .battle-screen {
+    position: relative; height: 100dvh; width: 100%; display: grid; gap: 6px;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+    padding: 6px 8px calc(6px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  }
+  /* 上部操作バー */
+  .battle-top { display: flex; align-items: center; gap: 4px; min-height: 40px; min-width: 0; }
+  .battle-top .code-chip { font-family: "Archivo Black", sans-serif; letter-spacing: .1em;
+    background: #e60012; color: #fff; padding: 7px 8px; transform: skewX(-12deg);
+    font-size: 13px; white-space: nowrap; }
+  .battle-top .deck-note { font-size: 11.5px; font-weight: 900; white-space: nowrap; color: #eee; }
+  .battle-top .spacer { flex: 1; }
+  .chip-btn { min-height: 40px; padding: 6px 10px; font-size: 12px; border-width: 2px;
+    white-space: nowrap; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+  .chip-btn.off { opacity: .45; }
+  .chip-btn.danger { background: #e60012; color: #fff; }
+  /* 聖杯ルール帯 */
+  .grail-strip { display: flex; align-items: center; gap: 10px; background: #fff; color: #0a0a0a;
+    border: 3px solid #e60012; box-shadow: 5px 5px 0 rgba(230,0,18,.9); padding: 4px 10px; min-height: 44px; }
+  .grail-strip .g-mark { font-family: "Archivo Black", sans-serif; font-size: 12px;
+    letter-spacing: .14em; color: #e60012; white-space: nowrap; }
+  .grail-strip .g-main { flex: 1; min-width: 0; }
+  .grail-strip .g-rule { font-size: clamp(13px, 3.9vw, 17px); font-weight: 900; font-style: italic;
+    line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grail-strip .g-hint { font-size: 10.5px; font-weight: 700; color: #444; line-height: 1.25;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grail-strip .g-meta { font-size: 10.5px; font-weight: 900; text-align: right; line-height: 1.45;
+    white-space: nowrap; color: #333; }
+  /* プレイヤー帯（相手情報） */
+  .players-strip { display: grid; gap: 5px; }
+  .p-chip { position: relative; background: rgba(17,17,17,.95); border: 2px solid #555; padding: 4px 5px; min-width: 0; overflow: hidden;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%); }
+  .p-chip.turn { background: #e60012; border-color: #fff; }
+  .p-chip.me { border-color: #fff; }
+  .p-chip.offline { opacity: .5; }
+  .p-chip .p-name { font-weight: 900; font-style: italic; font-size: 11.5px; line-height: 1.3;
+    word-break: break-all; display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden; }
+  .p-chip .p-meta { font-size: 10.5px; font-weight: 900; color: #ddd; line-height: 1.35; white-space: nowrap; }
+  .p-chip.turn .p-meta { color: #ffe2e4; }
+  .p-chip .p-tag { position: absolute; top: 3px; right: 3px; z-index: 2;
+    font-size: 9.5px; font-weight: 900; font-style: normal; line-height: 1.5;
+    background: #ffd60a; color: #0a0a0a; padding: 0 5px; transform: skewX(-10deg); }
+  .p-chip.has-tag .p-name { padding-right: 15px; }
+  .p-chip.offline .p-name { padding-right: 34px; }
+  .p-chip .p-tag.atk { background: #ffd60a; }
+  .p-chip .p-tag.off { background: #0a0a0a; color: #ff5964; border: 1px solid #ff5964; }
+  /* バトル場 */
+  .battle-field { position: relative; border: 3px solid #fff; background: rgba(10,10,10,.93);
+    box-shadow: 6px 6px 0 rgba(230,0,18,.85); padding: 8px 10px; min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
+  .field-title { font-size: clamp(15px, 4.6vw, 19px); font-weight: 900; font-style: italic;
+    text-align: center; line-height: 1.3; }
+  .field-title::before { content: "★ "; color: #e60012; }
+  .field-sub { font-size: 12px; font-weight: 700; text-align: center; color: #ddd; line-height: 1.45; }
+  .field-main { flex: 1; min-height: 0; display: flex; gap: 12px; align-items: stretch; justify-content: center; }
+  .battle-screen .figure, .sheet .figure { width: auto; height: 100%; max-width: 48%; margin: 0;
+    border-width: 3px; box-shadow: 5px 5px 0 rgba(230,0,18,.9); transform: rotate(-.8deg); }
+  .battle-screen .figure.small { width: auto; }
+  .summon-info { flex: 1; min-width: 0; display: flex; flex-direction: column;
+    justify-content: center; gap: 5px; }
+  .summon-info .s-label { font-family: "Archivo Black", sans-serif; font-size: 11px;
+    letter-spacing: .34em; color: #ff8f98; }
+  .summon-info .s-name { font-size: clamp(21px, 6.4vw, 32px); font-weight: 900; font-style: italic;
+    line-height: 1.15; word-break: break-all; text-shadow: 3px 3px 0 rgba(230,0,18,.85); }
+  .summon-info .s-meta { font-size: 12px; font-weight: 900; color: #ddd; }
+  .totals-row { display: flex; gap: 7px; flex-wrap: wrap; }
+  .total-chip { font-size: 16px; font-weight: 900; padding: 3px 13px; background: #161616;
+    transform: skewX(-10deg); }
+  .total-chip.pw { color: #ff8f98; border: 2px solid #e60012; }
+  .total-chip.ws { color: #8fd0ff; border: 2px solid #2ea6ff; }
+  .total-chip b { font-family: "Archivo Black", sans-serif; font-size: 19px; color: #fff; }
+  .parts-row { display: flex; gap: 5px; }
+  .parts-row .mini-card { flex: none; width: 52px; height: 72px; }
+  .summon-strip { display: flex; gap: 10px; align-items: stretch;
+    height: clamp(112px, 16dvh, 136px); flex: none; min-height: 0; }
+  .summon-strip .summon-info { gap: 3px; justify-content: center; }
+  .summon-strip .summon-info .s-label { font-size: 10px; letter-spacing: .16em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .summon-strip .summon-info .s-name { font-size: clamp(17px, 5.2vw, 23px); }
+  .summon-strip .summon-info .s-meta { display: none; }
+  .summon-strip .total-chip { font-size: 13px; padding: 1px 10px; }
+  .summon-strip .total-chip b { font-size: 15px; }
+  .summon-strip .parts-row .mini-card { width: 46px; height: 58px; }
+  .summon-strip .parts-row .mini-card .m-frag { bottom: 23px; }
+  .preview-placeholder { height: 100%; aspect-ratio: 1 / 1.72; max-width: 48%; flex: none;
+    border: 3px dashed rgba(255,255,255,.45); background: rgba(255,255,255,.04);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; gap: 4px; padding: 8px; color: #ddd; font-weight: 900; font-style: italic;
+    font-size: 13px; line-height: 1.6; }
+  .preview-placeholder .pp-count { font-family: "Archivo Black", sans-serif; font-size: 26px; color: #fff; white-space: nowrap;
+    text-shadow: 3px 3px 0 #e60012; }
+  .sel-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .sel-chip { font-size: 11.5px; font-weight: 900; padding: 3px 9px; background: #1c1c1c;
+    border: 2px solid #555; transform: skewX(-8deg); }
+  .sel-chip.done { border-color: #ffd60a; color: #ffd60a; }
+  /* スロット（選択中のパーツ） */
+  .slots-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none;
+    height: clamp(92px, 13.5dvh, 118px); }
+  .slot-empty { border: 3px dashed rgba(255,255,255,.45); background: rgba(255,255,255,.04);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    color: #ddd; font-size: 14px; font-weight: 900; font-style: italic; text-align: center; padding: 4px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+  .slot-empty small { font-size: 10px; color: #aaa; font-style: normal; }
+  .preview-strip { flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px;
+    background: linear-gradient(100deg, transparent 0, #e60012 5%, #e60012 95%, transparent 100%);
+    padding: 5px 16px; }
+  .preview-strip .ps-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; font-style: italic;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 2px 2px 0 #0a0a0a; }
+  .preview-strip .total-chip { background: rgba(10,10,10,.85); font-size: 12px; padding: 2px 8px; }
+  .preview-strip .total-chip b { font-size: 16px; }
+  .preview-strip.waiting { background: rgba(255,255,255,.07); }
+  .preview-strip.waiting .ps-name { font-size: 13px; font-style: normal; font-weight: 700; color: #ddd;
+    text-shadow: none; white-space: normal; }
+  /* 相手選択・奪取 */
+  .opp-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; flex: none; margin-top: auto; }
+  .opp-grid button small { display: block; font-size: 11px; font-weight: 900; opacity: .85; }
+  .opp-grid button { min-height: 54px; font-size: 15px; padding: 8px 10px; }
+  .opp-grid button:only-child { grid-column: span 2; }
+  .take-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none;
+    height: clamp(112px, 16.5dvh, 142px); }
+  .take-row .mini-card .m-frag { font-size: 16px; }
+  .mini-card.event .m-frag { font-size: 12.5px; }
+  .mini-card.event .stat-chip { font-size: 10px; padding: 1px 4px; }
+  /* 待機中の記録ティッカー */
+  .field-log { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column;
+    justify-content: center; gap: 3px; font-size: 13px; line-height: 1.65; color: #e8e8e8;
+    text-align: center; padding: 0 6px; }
+  .field-log .fl-head { font-size: 11px; font-weight: 900; letter-spacing: .3em; color: #ff8f98; }
+  .field-log .fl-stand { font-size: 13px; font-weight: 900; color: #ddd; line-height: 1.7; }
+  .field-log .fl-stand.me { color: #ffd60a; }
+  /* 手札（画面幅に収まるグリッド・横スクロールなし） */
+  .hand-zone { display: flex; flex-direction: column; gap: 4px; min-height: 0; min-width: 0; }
+  .hand-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; }
+  .hand-head .hh-title { font-size: 13px; font-weight: 900; font-style: italic; white-space: nowrap; }
+  .hand-head .hh-title::before { content: "★ "; color: #e60012; }
+  .hand-head .hh-hint { font-size: 11px; font-weight: 700; color: #bbb; text-align: right;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .hand-grid { display: grid; gap: 6px; height: clamp(158px, 27.5dvh, 232px);
+    grid-auto-rows: minmax(0, 1fr); }
+  /* ミニカード（手札・スロット・パーツ共通） */
+  .mini-card { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0;
+    background: linear-gradient(165deg, #1c1c22 0%, #0d0d12 70%); color: #fff;
+    border: 2.5px solid #fff; overflow: hidden; user-select: none; cursor: pointer;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%); }
+  .mini-card .m-top { display: flex; justify-content: space-between; align-items: center; gap: 3px;
+    background: #e60012; color: #fff; font-size: 10px; font-weight: 900; padding: 2px 5px;
+    white-space: nowrap; line-height: 1.35; flex: none; }
+  .mini-card.torso .m-top { background: #0057b8; }
+  .mini-card.left .m-top { background: #6a1bb0; }
+  .mini-card.equip .m-top { background: #b8860b; }
+  .mini-card.event .m-top { background: #fff; color: #e60012; }
+  .mini-card .m-elem { background: #0a0a0a; padding: 0 5px; transform: skewX(-10deg); }
+  .mini-card .m-art { position: relative; flex: 1; min-height: 0; background: #d8001c; overflow: hidden; }
+  .mini-card .m-art svg { width: 100%; height: 100%; display: block; }
+  .mini-card .part-tag { display: none; }
+  .mini-card .m-art::after { content: ""; position: absolute; inset: auto 0 0 0; height: 34px;
+    background: linear-gradient(transparent, rgba(0,0,0,.9)); pointer-events: none; }
+  .mini-card .m-frag { position: absolute; left: 0; right: 0; bottom: 31px; z-index: 3;
+    font-size: 14.5px; font-weight: 900; font-style: italic; line-height: 1.2;
+    text-align: center; padding: 0 2px; white-space: nowrap; overflow: hidden;
+    text-shadow: 2px 2px 0 rgba(230,0,18,.9), 0 1px 3px #000; }
+  .mini-card .m-origin { font-size: 9px; font-weight: 700; color: #bbb; line-height: 1.3;
+    text-align: center; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex: none; display: none; }
+  .mini-card .m-stats { display: flex; gap: 4px; justify-content: center; padding: 3px 4px 5px; flex: none; }
+  .stat-chip { font-size: 12px; font-weight: 900; padding: 1px 7px; background: #1c1c1c; white-space: nowrap; }
+  .stat-chip.pw { color: #ff8f98; border: 1.5px solid #e60012; }
+  .stat-chip.ws { color: #8fd0ff; border: 1.5px solid #2ea6ff; }
+  .stat-chip b { color: #fff; font-family: "Archivo Black", sans-serif; font-size: 13px; }
+  .mini-card .m-detail { position: absolute; top: 21px; right: 3px; z-index: 5; min-height: 27px;
+    padding: 2px 7px; font-size: 10px; font-weight: 900; border-width: 2px; clip-path: none;
+    background: rgba(10,10,10,.82); color: #fff; }
+  .mini-card .m-check { position: absolute; top: 21px; left: 3px; z-index: 5; width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center; background: #ffd60a; color: #0a0a0a;
+    font-size: 15px; font-weight: 900; border: 2px solid #0a0a0a; transform: rotate(-7deg); }
+  .mini-card .m-god { position: absolute; top: 21px; left: 3px; z-index: 4; background: #ffd60a;
+    color: #0a0a0a; font-size: 11px; font-weight: 900; padding: 1px 8px; transform: rotate(-7deg);
+    box-shadow: 2px 2px 0 #e60012; }
+  .mini-card.selected { outline: 3.5px solid #ffd60a; outline-offset: -3.5px;
+    transform: translateY(-3px) rotate(-1deg); box-shadow: 4px 5px 0 rgba(230,0,18,.9); }
+  .parts-row .mini-card .m-origin { display: none; }
+  .parts-row .mini-card .m-frag { display: none; }
+  .parts-row .mini-card .m-stats { flex-direction: column; gap: 1px; padding: 2px 3px 3px; }
+  .parts-row .mini-card .stat-chip { text-align: center; }
+  .parts-row .mini-card .m-frag { font-size: 11.5px; bottom: 25px; }
+  .parts-row .mini-card .m-stats { padding: 2px 2px 3px; gap: 2px; }
+  .parts-row .mini-card .stat-chip { font-size: 9.5px; padding: 0 4px; }
+  .parts-row .mini-card .stat-chip b { font-size: 10.5px; }
+  .parts-row .mini-card .m-detail { display: none; }
+  /* アクションバー（チャット含む・常時表示） */
+  .action-bar { display: flex; gap: 6px; align-items: stretch; }
+  .action-bar button { min-height: 54px; font-size: 13px; padding: 8px 5px; white-space: nowrap; }
+  .action-bar .act-primary { flex: 1.7; font-size: 16px; }
+  .action-bar .act-sub { flex: 1; }
+  .action-bar .act-chat { flex: none; width: 66px; background: #fff; color: #e60012;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 0; font-size: 11.5px; padding: 4px 2px; }
+  .action-bar .act-chat svg { width: 21px; height: 21px; flex: none; }
+  .action-bar .act-chat.open { background: #e60012; color: #fff; }
+  .action-status { flex: 1; display: flex; align-items: center; justify-content: center;
+    text-align: center; font-size: 13.5px; font-weight: 900; color: #eee; padding: 4px 6px;
+    background: rgba(17,17,17,.92); border: 2.5px solid #555; min-height: 54px; }
+  /* エラートースト */
+  .battle-error { position: absolute; z-index: 6; left: 8px; right: 8px; top: 8px;
+    background: #e60012; color: #fff; font-weight: 900; font-size: 13.5px; line-height: 1.5;
+    padding: 10px 44px 10px 14px; box-shadow: 5px 5px 0 rgba(0,0,0,.7); }
+  .battle-error button { position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    min-height: 34px; padding: 4px 10px; font-size: 12px; }
+  /* オーバーレイシート（結果・殿堂入り・詳細・記録・優勝） */
+  .sheet-bg { position: fixed; inset: 0; z-index: 66; background: rgba(0,0,0,.84);
+    display: flex; align-items: center; justify-content: center; padding: 12px; }
+  .sheet-bg.detail-bg { z-index: 71; }
+  .sheet { background: #0d0d0d; color: #fff; border: 3px solid #fff;
+    box-shadow: 8px 8px 0 rgba(230,0,18,.9); width: min(560px, 100%); max-height: 94dvh;
+    display: flex; flex-direction: column; padding: 14px 14px 12px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); }
+  .sheet h2 { margin: 0 0 8px; font-size: clamp(19px, 5.6vw, 25px); font-weight: 900;
+    font-style: italic; text-align: center; line-height: 1.3; }
+  .sheet h2::before { content: "★ "; color: #e60012; }
+  .sheet-scroll { overflow-y: auto; min-height: 0; }
+  .sheet-foot { flex: none; display: flex; gap: 8px; margin-top: 12px; }
+  .sheet-foot button { flex: 1; min-height: 54px; font-size: 15.5px; padding: 8px 6px; white-space: nowrap; }
+  .sheet .figure.complete { height: min(52dvh, 430px); max-width: 72%; margin: 4px auto; }
+  .sheet .figure { max-width: 100%; }
+  .versus-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; align-items: start; }
+  .versus-side { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0;
+    text-align: center; }
+  .versus-side .figure { height: clamp(140px, 24dvh, 202px); max-width: 100%; }
+  .versus-side .v-who { font-size: 12px; font-weight: 900; color: #ffd9dc; }
+  .versus-side .v-name { font-size: clamp(16px, 5vw, 21px); font-weight: 900; font-style: italic;
+    line-height: 1.2; word-break: break-all; text-shadow: 2px 2px 0 rgba(230,0,18,.85); }
+  .versus-side .total-chip { font-size: 13px; padding: 2px 10px; }
+  .versus-side .total-chip b { font-size: 15px; }
+  .versus-side .parts-row { justify-content: center; }
+  .versus-side .parts-row .mini-card { width: 42px; height: 58px; }
+  .versus-vs { font-family: "Archivo Black", sans-serif; font-size: 21px; color: #e60012;
+    text-shadow: 2px 2px 0 #fff; transform: rotate(-4deg); padding-top: 64px; }
+  .ww3-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 10px; }
+  .ww3-grid .versus-side .figure { height: clamp(120px, 22dvh, 180px); }
+  .detail-wrap { display: flex; gap: 14px; align-items: flex-start; justify-content: center; }
+  .detail-card .card { width: min(196px, 54vw); min-height: 0; }
+  .detail-card .card .c-frag { font-size: 27px; }
+  .detail-info { flex: 1; min-width: 0; font-size: 13.5px; line-height: 1.8; color: #eee; }
+  .detail-info .d-name { font-size: 20px; font-weight: 900; font-style: italic; line-height: 1.3; }
+  .detail-info .d-row { border-bottom: 1px solid rgba(255,255,255,.16); padding: 3px 0; }
+  .detail-info .d-lab { color: #ff8f98; font-weight: 900; margin-right: 8px; }
+  .log-sheet .stand-row { display: flex; flex-direction: column; gap: 0;
+    font-size: 13.5px; font-weight: 700; line-height: 1.7; border-bottom: 1px solid rgba(255,255,255,.14);
+    padding: 4px 0; }
+  .log-sheet .stand-row .hall-names { color: #ffd60a; font-weight: 900; }
+  .log-sheet h3 { margin: 14px 0 5px; font-size: 15px; font-weight: 900; color: #ff5964; }
+  .log-sheet .log-list { font-size: 13px; line-height: 1.8; color: #e8e8e8; }
+  .log-sheet .log-list div { border-bottom: 1px solid rgba(255,255,255,.1); padding: 2px 0; }
+  .vol-row { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 900;
+    padding: 5px 0; }
+  .vol-row input[type=range] { flex: 1; accent-color: #e60012; height: 34px; }
+  .winner-figs { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .winner-figs .versus-side .figure.complete { height: clamp(200px, 36dvh, 300px); max-width: 100%; }
+  .modal-bg { z-index: 72; }
+  /* 低い画面（iPhone SE等）でも収まるよう詰める */
+  @media (max-height: 720px), (max-width: 375px) {
+    .battle-screen { gap: 5px; padding-top: 5px; }
+    .battle-top { min-height: 36px; }
+    .chip-btn { min-height: 36px; }
+    .grail-strip { min-height: 40px; padding: 3px 9px; }
+    .grail-strip .g-hint { display: none; }
+    .hand-grid { height: clamp(128px, 24dvh, 170px); }
+    .mini-card .m-origin { display: none; }
+    .mini-card .m-frag { font-size: 13.5px; }
+    .slots-row { height: clamp(78px, 12dvh, 92px); }
+    .summon-strip { height: clamp(90px, 14.5dvh, 104px); }
+    .summon-strip .summon-info .s-label { display: none; }
+    .summon-strip .summon-info .s-name { font-size: 17px; }
+    .summon-strip .total-chip { font-size: 12px; }
+    .summon-strip .parts-row .mini-card { width: 40px; height: 44px; }
+    .preview-strip { min-height: 30px; padding: 3px 14px; }
+    .preview-placeholder { font-size: 11px; padding: 4px; }
+    .preview-placeholder .pp-count { font-size: 19px; white-space: nowrap; }
+    .summon-info { gap: 3px; }
+    .summon-info .s-label { font-size: 9px; letter-spacing: .24em; }
+    .summon-info .s-name { font-size: clamp(18px, 5.4vw, 24px); }
+    .summon-info .s-meta { display: none; }
+    .sel-chip { font-size: 10px; padding: 2px 6px; }
+    .total-chip { font-size: 13px; padding: 2px 9px; }
+    .total-chip b { font-size: 15px; }
+    .parts-row .mini-card { width: 46px; height: 60px; }
+    .mini-card .m-detail { top: 1px; right: 1px; min-height: 19px; padding: 0 4px; font-size: 8.5px; }
+    .mini-card .m-check { top: 19px; width: 20px; height: 20px; font-size: 13px; }
+    .summon-strip .parts-row .mini-card .m-top { font-size: 8px; padding: 0 3px; }
+    .summon-strip .parts-row .mini-card .m-elem { display: none; }
+    .summon-strip .parts-row .mini-card .stat-chip { font-size: 8.5px; padding: 0 2px; }
+    .summon-strip .parts-row .mini-card .stat-chip b { font-size: 9.5px; }
+    .mini-card .m-frag { font-size: 13px; bottom: 29px; }
+    .mini-card.event .m-frag { font-size: 11px; }
+    .opp-grid button { min-height: 48px; }
+    .take-row { height: clamp(92px, 14dvh, 112px); }
+    .p-chip .p-name { font-size: 10.5px; line-height: 1.25; }
+    .action-bar button, .action-status { min-height: 50px; }
+    .field-title { font-size: 15px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mini-card.selected { transform: none; }
+  }
+
+  .battle-top .chip-btn { padding: 6px 7px; font-size: 11px; }
+  body.battle #chat-tray .stamp-btn { min-height: 62px; }
+  body.battle #chat-tray .stamp-btn svg { width: 36px; height: 36px; }
+  body.battle #chat-tray .phrase-btn { min-height: 44px; font-size: 14px; }
+  body.battle #chat-tray .chat-sec { margin: 8px 0 5px; }
+  .battle-screen .fig-chip, .sheet .fig-chip { display: none; }
+  .mini-card.selected .m-god { display: none; }
+  .exchange-card { width: min(150px, 40vw); height: 100%; }
+  .exchange-card .m-frag { font-size: 19px; }
 </style>
 </head>
 <body>
@@ -2097,7 +2425,8 @@ var ui = {
   demoComplete: false, dismissedHall: 0, seenHallSeq: null,
   fxBaseline: false, seenEventId: 0, seenTakeId: 0,
   prevStage: null, prevPhase: null, prevGrailKey: null, prevHandCount: 0,
-  seenChatSeq: null, chatCooling: false, chatHistory: []
+  seenChatSeq: null, chatCooling: false, chatHistory: [],
+  detail: null, showLog: false, finishedDismissed: false
 };
 
 function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -2426,7 +2755,7 @@ function homeHtml() {
     cardHtml(SAMPLE_SUMMON.equip, { small: true }) + "</div>" +
     '<div class="note" style="margin-top:10px">召喚カットイン（目線だけの帯）</div>' +
     '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。右下の「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。</p>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面幅に収まるグリッドで、カードの「詳細」をタップすると拡大表示される。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。</p>' +
     '<div class="note" style="margin-top:10px">悪魔たち（種族別・人間ではない異形の姿）</div>' +
     '<div class="cards">' +
     ["fig2-torso", "fig25-torso", "fig9-torso", "fig13-torso", "fig6-torso", "fig23-torso", "god-torso"]
@@ -2508,200 +2837,511 @@ function lobbyHtml(v) {
   return h;
 }
 
-function eventHtml(v) {
-  var ev = v.lastEvent;
-  if (!ev || ev.id <= ui.dismissedEvent) return "";
-  var h = '<div class="panel event-banner"><div class="stage-box">';
-  if (ev.kind === "battle") {
-    var aName = v.players[ev.attackerIdx] ? v.players[ev.attackerIdx].name : "?";
-    var dName = v.players[ev.defenderIdx] ? v.players[ev.defenderIdx].name : "?";
-    if (ev.result === "forfeit") {
-      h += '<div class="stage-title">' + esc(dName) + " は召喚できず不戦敗</div>" +
-        summonHtml(ev.aSummon, true) +
-        '<p class="note">' + esc(aName) + " は手札を1枚奪った</p>";
-    } else {
-      var title = ev.result === "attacker" ? "" + esc(aName) + " の勝利！" :
-        ev.result === "defender" ? "" + esc(dName) + " が守り切った！" : "引き分け！";
-      h += '<div class="stage-title">' + title + "</div>" +
-        "<div>" + summonHtml(ev.aSummon, true) + "</div>" +
-        '<div class="vs">VS</div>' +
-        "<div>" + summonHtml(ev.dSummon, true) + "</div>";
-    }
-  } else if (ev.kind === "ww3") {
-    h += '<div class="stage-title">第三次世界大戦の結果</div>';
-    ev.entries.forEach(function (e) {
-      var nm = v.players[e.idx] ? v.players[e.idx].name : "?";
-      if (e.summon) {
-        h += '<div style="margin:10px 0"><div class="note">' + esc(nm) + (ev.winnerIdx === e.idx ? " ★ 殿堂入り！ 脚がそろって完成形！" : "") + "</div>" +
-          summonHtml(e.summon, ev.winnerIdx === e.idx ? { complete: true } : true) + "</div>";
-      } else {
-        h += '<p class="note">' + esc(nm) + " は召喚できなかった</p>";
-      }
-    });
-    if (ev.winnerIdx === null) h += '<p class="note">決着つかず、全員の偉人が消えた…</p>';
-  }
-  h += '<div style="height:8px"></div><button class="btn-plain btn-small" data-action="dismiss-event">閉じる</button>';
-  return h + "</div></div>";
+/* ===== 対戦画面（スクロールなし1画面） =====
+   上から 操作バー／聖杯ルール／プレイヤー／バトル場／手札／アクション。
+   手札は画面幅に収まるグリッドで、詳細はタップ（「詳細」ボタン）で拡大表示。
+   バトル結果・殿堂入り・優勝・記録はオーバーレイシートで出す。 */
+function miniCardHtml(id, opts) {
+  opts = opts || {};
+  var c = CARDS[id];
+  if (!c) return "";
+  var meta = cardMeta(id);
+  var cls = "mini-card " + c.type + (opts.selected ? " selected" : "");
+  var stats = c.type === "event"
+    ? '<div class="m-stats"><span class="stat-chip pw">全員同時バトル</span></div>'
+    : '<div class="m-stats"><span class="stat-chip pw">武 <b>' + c.power + '</b></span>' +
+      '<span class="stat-chip ws">知 <b>' + c.wisdom + "</b></span></div>";
+  var originLine = c.type === "equip" ? esc(c.origin) : esc(c.origin) + "・" + esc(meta.race);
+  var label = TYPE_LABEL[c.type] + "「" + c.frag + "」" + (c.type === "event" ? "" :
+    " 武力" + c.power + " 知力" + c.wisdom);
+  return '<div class="' + cls + '" role="button" tabindex="0" aria-label="' + esc(label) + '"' +
+    (opts.action ? ' data-action="' + opts.action + '" data-id="' + id + '"' +
+      (opts.context ? ' data-context="' + opts.context + '"' : "") : "") + ">" +
+    '<div class="m-top"><span>' + TYPE_LABEL[c.type] + '</span><span class="m-elem">' +
+    esc(meta.element) + "</span></div>" +
+    '<div class="m-art">' + cardArt(id) + "</div>" +
+    (c.god ? '<span class="m-god">神</span>' : "") +
+    (opts.selected ? '<span class="m-check">✓</span>' : "") +
+    '<button type="button" class="m-detail" data-action="card-detail" data-id="' + id +
+    '" data-context="' + (opts.detailContext || "none") + '" aria-label="' +
+    esc(label) + 'の詳細を拡大表示">詳細</button>' +
+    '<div class="m-frag">' + esc(c.frag) + "</div>" +
+    '<div class="m-origin">' + originLine + "</div>" + stats + "</div>";
 }
-
-function hallHtml(v) {
-  var lh = v.lastHall;
-  if (!lh || lh.id <= ui.dismissedHall || v.phase === "finished") return "";
-  var nm = v.players[lh.idx] ? v.players[lh.idx].name : "?";
-  return '<div class="panel event-banner hall-panel"><div class="stage-box">' +
-    '<div class="stage-title">★ 殿堂入り！ 脚がそろって完成形！ ★</div>' +
-    '<p class="note">' + esc(nm) + " の「" + esc(lh.name) + "」は聖杯の脚を得て、頭から脚まで完成した</p>" +
-    summonHtml(lh.summon, { complete: true }) +
-    '<div style="height:8px"></div><button class="btn-plain btn-small" data-action="dismiss-hall">閉じる</button>' +
-    "</div></div>";
+function totalsRowHtml(s) {
+  var tot = summonTotals(s);
+  return '<div class="totals-row"><span class="total-chip pw">武力 <b>' + tot.power +
+    '</b></span><span class="total-chip ws">知力 <b>' + tot.wisdom + "</b></span></div>";
 }
-
-function selectionHtml(v, purpose) {
-  var me = v.players[v.me];
-  var hand = me.hand || [];
+function partsRowHtml(s) {
+  var ids = s.parts.concat(s.equip ? [s.equip] : []);
+  return '<div class="parts-row">' + ids.map(function (id) {
+    return miniCardHtml(id, { action: "card-detail", context: "none" });
+  }).join("") + "</div>";
+}
+function summonInfoHtml(s, label) {
+  var arcana = cardMeta(s.parts[1]).arcana;
+  return '<div class="summon-info"><div class="s-label">' + esc(label) + "</div>" +
+    '<div class="s-name">' + esc(summonName(s)) + (isGodSummon(s) ? " ★" : "") + "</div>" +
+    '<div class="s-meta">アルカナ「' + esc(arcana) + "」</div>" +
+    totalsRowHtml(s) + partsRowHtml(s) + "</div>";
+}
+function summonStripHtml(s, label) {
+  return '<div class="summon-strip">' + figureHtml(s, false, true) + summonInfoHtml(s, label) + "</div>";
+}
+function summonMainHtml(s, label) {
+  return '<div class="field-main">' + figureHtml(s, false, true) + summonInfoHtml(s, label) + "</div>";
+}
+function battleTopHtml(v) {
+  return '<div class="battle-top"><span class="code-chip">' + esc(v.code) + "</span>" +
+    '<span class="deck-note">山札 ' + v.deckCount + "枚</span>" +
+    '<span class="spacer"></span>' +
+    '<button type="button" class="btn-plain chip-btn' + (bgmEnabled ? "" : " off") +
+    '" data-action="toggle-bgm" aria-label="BGMのON/OFF">♪ ' + (bgmEnabled ? "ON" : "OFF") + "</button>" +
+    '<button type="button" class="btn-plain chip-btn' + (sfxEnabled ? "" : " off") +
+    '" data-action="toggle-sfx" aria-label="効果音のON/OFF">SE ' + (sfxEnabled ? "ON" : "OFF") + "</button>" +
+    '<button type="button" class="btn-plain chip-btn" data-action="show-log">記録</button>' +
+    '<button type="button" class="btn-plain chip-btn" data-action="rules" aria-label="遊び方">？</button>' +
+    '<button type="button" class="btn-plain chip-btn' + (ui.confirmLeave ? " danger" : "") +
+    '" data-action="leave">' + (ui.confirmLeave ? "確定？" : (v.isHost ? "閉じる" : "退出")) + "</button></div>";
+}
+function grailStripHtml(v) {
+  if (!v.grail || !GRAILS[v.grail]) return '<div class="grail-strip"><div class="g-main">' +
+    '<div class="g-rule">聖杯はもう無い</div></div></div>';
+  return '<div class="grail-strip"><span class="g-mark">★聖杯</span>' +
+    '<div class="g-main"><div class="g-rule">' + GRAILS[v.grail].label + "</div>" +
+    '<div class="g-hint">' + GRAILS[v.grail].hint + "</div></div>" +
+    '<div class="g-meta">聖杯 残り' + v.grailsLeft + "個<br>殿堂" + v.needed + "体で優勝</div></div>";
+}
+function playersStripHtml(v) {
+  var h = '<div class="players-strip" style="grid-template-columns:repeat(' + v.players.length + ',minmax(0,1fr))">';
+  v.players.forEach(function (p, i) {
+    var cls = "p-chip" + (v.phase === "playing" && v.turn === i ? " turn" : "") +
+      (i === v.me ? " me" : "") + (!p.connected && !p.isCpu ? " offline" : "");
+    var tag = "";
+    if (!p.connected && !p.isCpu) tag = '<span class="p-tag off">切断</span>';
+    else if (v.attacker && v.attacker.idx === i && v.stage !== "action") tag = '<span class="p-tag atk">攻</span>';
+    else if (v.attacker && v.attacker.opp === i && v.stage === "defend") tag = '<span class="p-tag atk">守</span>';
+    if (tag) cls += " has-tag";
+    var fought = v.attacker && v.attacker.idx !== i && v.attacker.fought.indexOf(i) >= 0;
+    var title = p.name + "（手札" + p.handCount + "枚・殿堂入り" + p.hall.length + "/" + v.needed + "体" +
+      (p.hall.length ? "：" + p.hall.map(function (x) { return x.name; }).join("、") : "") + "）";
+    h += '<div class="' + cls + '" title="' + esc(title) + '"><div class="p-name">' + esc(p.name) + tag + "</div>" +
+      '<div class="p-meta">' + p.handCount + "枚 ★" + p.hall.length + "/" + v.needed +
+      (fought ? " ✓撃破" : "") + "</div></div>";
+  });
+  return h + "</div>";
+}
+function slotsRowHtml() {
   var sel = ui.sel;
-  var slots = ["right", "torso", "left", "equip"].map(function (type) {
+  return '<div class="slots-row">' + ["right", "torso", "left", "equip"].map(function (type) {
     if (sel[type]) {
-      return '<div class="slot filled">' + cardHtml(sel[type], { clickable: true, action: "unselect", selected: true }) + "</div>";
+      return miniCardHtml(sel[type], { action: "unselect", selected: true, detailContext: "unselect" });
     }
-    return '<div class="slot">' + TYPE_LABEL[type] + (type === "equip" ? "（任意）" : "") + "</div>";
-  }).join("");
-  var ready = sel.right && sel.torso && sel.left;
-  var preview = "";
-  if (ready) {
-    preview = summonHtml({ parts: [sel.right, sel.torso, sel.left], equip: sel.equip }, true);
-  }
-  var btnLabel = purpose === "defend" ? "この悪魔で迎え撃つ！" :
-    purpose === "ww3" ? "裏向きで召喚" : "悪魔召喚！";
-  var h = '<div class="slots">' + slots + "</div>" + preview +
-    '<div style="height:10px"></div><button class="btn-gold" data-action="confirm-summon" data-purpose="' + purpose + '" ' +
-    (ready ? "" : "disabled") + ">" + btnLabel + "</button>" +
-    '<p class="note">悪魔パーツをタップして合体させてね。聖杯ルールは「' + GRAILS[v.grail].label + "」</p>";
-  return h;
+    return '<div class="slot-empty">' + TYPE_LABEL[type] +
+      (type === "equip" ? "<small>任意</small>" : "<small>手札から選ぶ</small>") + "</div>";
+  }).join("") + "</div>";
 }
-
-function handHtml(v, clickableAction) {
+function selectionReady() { return !!(ui.sel.right && ui.sel.torso && ui.sel.left); }
+function selectedSummon() {
+  return { parts: [ui.sel.right, ui.sel.torso, ui.sel.left], equip: ui.sel.equip };
+}
+function partialTotals() {
+  var power = 0, wisdom = 0;
+  ["right", "torso", "left", "equip"].forEach(function (type) {
+    var c = ui.sel[type] ? CARDS[ui.sel[type]] : null;
+    if (c) { power += c.power; wisdom += c.wisdom; }
+  });
+  return { power: power, wisdom: wisdom };
+}
+function previewMainHtml(v) {
+  var sel = ui.sel;
+  var chips = ["right", "torso", "left", "equip"].map(function (type) {
+    var done = !!sel[type];
+    return '<span class="sel-chip' + (done ? " done" : "") + '">' + TYPE_LABEL[type] +
+      (done ? " ✓" + esc(CARDS[sel[type]].frag) : type === "equip" ? " 任意" : " 未選択") + "</span>";
+  }).join("");
+  if (selectionReady()) {
+    var s = selectedSummon();
+    return '<div class="field-main">' + figureHtml(s, false, true) +
+      '<div class="summon-info"><div class="s-label">SUMMON PREVIEW</div>' +
+      '<div class="s-name">' + esc(summonName(s)) + (isGodSummon(s) ? " ★" : "") + "</div>" +
+      totalsRowHtml(s) +
+      '<div class="s-meta">聖杯「' + GRAILS[v.grail].label + "」</div></div></div>";
+  }
+  var count = ["right", "torso", "left"].filter(function (t) { return !!sel[t]; }).length;
+  var tot = partialTotals();
+  return '<div class="field-main">' +
+    '<div class="preview-placeholder"><span class="pp-count">' + count + " / 3</span>" +
+    "<span>右腕＋胴体＋左腕で<br>悪魔召喚</span></div>" +
+    '<div class="summon-info"><div class="s-label">PARTS SELECT</div>' +
+    '<div class="sel-chips">' + chips + "</div>" +
+    '<div class="totals-row"><span class="total-chip pw">武力 <b>' + tot.power +
+    '</b></span><span class="total-chip ws">知力 <b>' + tot.wisdom + "</b></span></div>" +
+    '<div class="s-meta">聖杯「' + GRAILS[v.grail].label + "」</div></div></div>";
+}
+function previewStripHtml(v) {
+  if (selectionReady()) {
+    var s = selectedSummon();
+    var tot = summonTotals(s);
+    return '<div class="preview-strip"><span class="ps-name">' + esc(summonName(s)) +
+      (isGodSummon(s) ? " ★" : "") + '</span>' +
+      '<span class="total-chip pw">武 <b>' + tot.power + '</b></span>' +
+      '<span class="total-chip ws">知 <b>' + tot.wisdom + "</b></span></div>";
+  }
+  var tot2 = partialTotals();
+  return '<div class="preview-strip waiting"><span class="ps-name">右腕・胴体・左腕を選んでね' +
+    "（現在 武力" + tot2.power + "／知力" + tot2.wisdom + "）</span></div>";
+}
+function waitingFieldHtml(v, title) {
+  var lines = (v.log || []).slice(-4).map(function (l) {
+    return "<div>" + esc(l.text) + "</div>";
+  }).join("");
+  var standings = v.players.map(function (p, i) {
+    return '<div class="fl-stand' + (i === v.me ? " me" : "") + '">' + esc(p.name) +
+      "　手札" + p.handCount + "枚　★" + p.hall.length + "/" + v.needed + "</div>";
+  }).join("");
+  return '<div class="field-title"><span class="pulse">' + esc(title) + "</span></div>" +
+    '<div class="field-log"><div class="fl-head">— 戦況 —</div>' + standings +
+    '<div class="fl-head" style="margin-top:10px">— 記録 —</div>' + lines + "</div>";
+}
+function fieldHtml(v) {
+  var me = v.me;
+  var atk = v.attacker;
+  var h = "";
+  if (v.phase === "finished") {
+    var w = v.players[v.winner];
+    return '<div class="field-title">' + esc(w ? w.name : "?") + " の優勝！</div>" +
+      '<div class="field-log"><div>殿堂入りの悪魔たちが脚までそろって完成した</div></div>';
+  }
+  if (v.stage === "ww3") {
+    var submitted = v.ww3Submitted || [];
+    var waiting = v.players.filter(function (_, i) { return !submitted[i]; })
+      .map(function (p) { return p.name; });
+    if (!submitted[me] && canSummon(v.players[me].hand || [])) {
+      h += '<div class="field-title">第三次世界大戦！ 裏向きで召喚せよ</div>' +
+        previewMainHtml(v) + slotsRowHtml();
+    } else if (!submitted[me]) {
+      h += '<div class="field-title">第三次世界大戦！</div>' +
+        '<div class="field-log"><div>あなたは召喚できる組み合わせがない…</div>' +
+        (waiting.length ? "<div>提出待ち：" + waiting.map(esc).join("、") + "</div>" : "") + "</div>";
+    } else {
+      h += waitingFieldHtml(v, "他の人の提出を待っているよ…") ;
+      if (waiting.length) h += '<div class="field-sub">提出待ち：' + waiting.map(esc).join("、") + "</div>";
+    }
+    return h;
+  }
+  if (v.stage === "action") {
+    if (v.turn === me) {
+      if (ui.exchangeMode) {
+        h += '<div class="field-title">悪魔交換</div>' +
+          '<div class="field-sub">残す1枚を手札からタップしてね。残りは全部捨てて7枚まで引き直すよ。</div>' +
+          '<div class="field-main">' +
+          (ui.keepSel
+            ? miniCardHtml(ui.keepSel, { action: "card-detail", context: "keep", selected: true, detailContext: "keep" })
+            : '<div class="preview-placeholder"><span>残す1枚を<br>選んでね</span></div>') +
+          "</div>";
+        /* 交換候補カードを大きく見せる */
+        h = h.replace('class="mini-card', 'class="mini-card exchange-card');
+      } else {
+        h += '<div class="field-title">あなたのターン！ 悪魔を合体召喚せよ</div>' +
+          previewMainHtml(v) + slotsRowHtml();
+      }
+    } else {
+      h += waitingFieldHtml(v, v.players[v.turn].name + " のターン…");
+    }
+    return h;
+  }
+  if (atk && v.stage === "choose") {
+    var atkSummon = { parts: atk.parts, equip: atk.equip };
+    if (atk.idx === me) {
+      h += '<div class="field-title">次に挑む相手を選べ！（撃破 ' + atk.fought.length + "/" +
+        (v.players.length - 1) + "）</div>" + summonStripHtml(atkSummon, "YOUR SUMMON") +
+        '<div class="opp-grid">';
+      v.players.forEach(function (p, i) {
+        if (i === me || atk.fought.indexOf(i) >= 0) return;
+        h += '<button type="button" class="btn-gold" data-action="choose-opp" data-id="' + i + '">' +
+          esc(p.name) + "<small>手札" + p.handCount + "枚・殿堂入り" + p.hall.length + "/" + v.needed + "体</small></button>";
+      });
+      h += "</div>";
+    } else {
+      h += '<div class="field-title"><span class="pulse">' + esc(v.players[atk.idx].name) +
+        " が次の相手を選んでいる…</span></div>" +
+        summonMainHtml(atkSummon, v.players[atk.idx].name + " の召喚悪魔");
+    }
+    return h;
+  }
+  if (atk && v.stage === "defend") {
+    var aSummon = { parts: atk.parts, equip: atk.equip };
+    if (atk.opp === me) {
+      h += '<div class="field-title">挑まれた！ 悪魔を召喚して迎え撃て</div>' +
+        summonStripHtml(aSummon, v.players[atk.idx].name + " の召喚悪魔") +
+        previewStripHtml(v) + slotsRowHtml();
+    } else {
+      h += '<div class="field-title"><span class="pulse">' + esc(v.players[atk.opp].name) +
+        " が悪魔を召喚している…</span></div>" +
+        summonMainHtml(aSummon, v.players[atk.idx].name + " の召喚悪魔");
+    }
+    return h;
+  }
+  if (atk && v.stage === "take" && v.pendingTake) {
+    var tSummon = { parts: atk.parts, equip: atk.equip };
+    if (atk.idx === me) {
+      h += '<div class="field-title">奪うパーツを1枚選べ！</div>' +
+        summonStripHtml(tSummon, "YOUR SUMMON") +
+        '<div class="take-row" style="grid-template-columns:repeat(' +
+        Math.max(1, v.pendingTake.parts.length) + ',minmax(0,1fr))">' +
+        v.pendingTake.parts.map(function (id) {
+          return miniCardHtml(id, { action: "card-detail", context: "take", detailContext: "take" });
+        }).join("") + "</div>" +
+        '<div class="field-sub">カードをタップすると拡大表示。「このパーツを奪う」で確定だよ</div>';
+    } else {
+      h += '<div class="field-title"><span class="pulse">' + esc(v.players[atk.idx].name) +
+        " がパーツを選んでいる…</span></div>" +
+        summonMainHtml(tSummon, v.players[atk.idx].name + " の召喚悪魔");
+    }
+    return h;
+  }
+  return waitingFieldHtml(v, "対戦中…");
+}
+function handZoneHtml(v, clickableAction) {
   var me = v.players[v.me];
   var hand = me.hand || [];
   var order = { right: 0, torso: 1, left: 2, equip: 3, event: 4 };
   var sorted = hand.slice().sort(function (a, b) { return order[CARDS[a].type] - order[CARDS[b].type]; });
   var selectedIds = [ui.sel.right, ui.sel.torso, ui.sel.left, ui.sel.equip, ui.keepSel];
-  var h = '<div class="panel"><div class="note" style="text-align:center">手札の悪魔たち（' + hand.length + "枚）</div>" + '<div class="hand">';
+  var n = sorted.length;
+  var cols = n <= 4 ? Math.max(1, n) : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n <= 14 ? 7 : 8;
+  var hint = clickableAction === "pick" ? "タップで選択・「詳細」で拡大" :
+    clickableAction === "keep" ? "残す1枚をタップ" : "タップで拡大表示";
+  var h = '<div class="hand-zone"><div class="hand-head">' +
+    '<span class="hh-title">手札の悪魔たち（' + n + "枚）</span>" +
+    '<span class="hh-hint">' + hint + "</span></div>" +
+    '<div class="hand-grid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">';
   sorted.forEach(function (id) {
-    h += cardHtml(id, {
-      clickable: !!clickableAction, action: clickableAction || null,
-      selected: selectedIds.indexOf(id) >= 0
+    var isEvent = CARDS[id].type === "event";
+    var action = clickableAction && !(isEvent && clickableAction === "pick")
+      ? clickableAction : "card-detail";
+    h += miniCardHtml(id, {
+      action: action, context: action === "card-detail" ? "none" : null,
+      selected: selectedIds.indexOf(id) >= 0,
+      detailContext: isEvent ? "none" : (clickableAction || "none")
     });
   });
   return h + "</div></div>";
 }
-
-function stageHtml(v) {
+var CHAT_BTN_SVG = '<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 30 Q60 12 102 30 L97 68 Q80 88 60 92 Q40 88 23 68 Z" fill="currentColor" opacity=".18"/><path d="M28 56 Q41 45 54 56 Q41 65 28 56 Z" fill="currentColor"/><path d="M66 56 Q79 45 92 56 Q79 65 66 56 Z" fill="currentColor"/><circle cx="41" cy="55" r="5" fill="#e60012"/><circle cx="79" cy="55" r="5" fill="#e60012"/></svg>';
+function chatBtnHtml() {
+  var tray = document.getElementById("chat-tray");
+  var open = tray && tray.classList.contains("open");
+  return '<button type="button" class="act-chat' + (open ? " open" : "") +
+    '" data-action="open-chat" aria-label="スタンプと定型文チャット">' + CHAT_BTN_SVG + "チャット</button>";
+}
+function actionBarHtml(v) {
   var me = v.me;
-  var h = '<div class="panel"><div class="stage-box">';
-  if (v.phase === "finished") {
-    var w = v.players[v.winner];
-    h += '<div class="winner"><div style="font-size:44px">★</div>' +
-      '<div class="w-name">' + esc(w ? w.name : "?") + " の優勝！</div>";
-    if (w) w.hall.forEach(function (x) {
-      h += "<div>" + summonHtml({ parts: x.parts, equip: x.equip }, { complete: true }) + "</div>";
-    });
-    if (v.isHost) h += '<div style="height:12px"></div><button class="btn-gold" data-action="rematch">ロビーに戻ってもう一度</button>';
-    else h += '<p class="note">ホストがロビーに戻すのを待ってね</p>';
-    return h + "</div></div></div>";
-  }
-
   var atk = v.attacker;
-  if (v.stage === "ww3") {
-    var submitted = v.ww3Submitted || [];
-    var waiting = v.players.filter(function (_, i) { return !submitted[i]; }).map(function (p) { return p.name; });
-    h += '<div class="stage-title">第三次世界大戦！ 全員同時バトル</div>';
-    if (!submitted[me] && canSummon(v.players[me].hand || [])) {
-      h += '<p class="note">悪魔を裏向きで召喚してね。一番強い悪魔がそのまま殿堂入り！</p>' + selectionHtml(v, "ww3");
-    } else if (!submitted[me]) {
-      h += '<p class="note">あなたは召喚できる組み合わせがない…</p>';
+  var ready = selectionReady();
+  var h = '<div class="action-bar">';
+  if (v.phase === "finished") {
+    h += '<div class="action-status">優勝決定！</div>';
+  } else if (v.stage === "action" && v.turn === me && ui.exchangeMode) {
+    h += '<button type="button" class="btn-plain act-sub" data-action="cancel-exchange">やめる</button>' +
+      '<button type="button" class="btn-gold act-primary" data-action="confirm-exchange" ' +
+      (ui.keepSel ? "" : "disabled") + ">この1枚を残して交換</button>";
+  } else if (v.stage === "action" && v.turn === me) {
+    h += '<button type="button" class="btn-plain act-sub" data-action="exchange-mode">悪魔交換</button>' +
+      '<button type="button" class="btn-plain act-sub" data-action="pass">様子を見る</button>' +
+      '<button type="button" class="btn-gold act-primary" data-action="confirm-summon" data-purpose="summon" ' +
+      (ready ? "" : "disabled") + ">悪魔召喚！</button>";
+  } else if (v.stage === "defend" && atk && atk.opp === me) {
+    h += '<button type="button" class="btn-gold act-primary" data-action="confirm-summon" data-purpose="defend" ' +
+      (ready ? "" : "disabled") + ">この悪魔で迎え撃つ！</button>";
+  } else if (v.stage === "ww3" && v.ww3Submitted && !v.ww3Submitted[me] &&
+      canSummon(v.players[me].hand || [])) {
+    h += '<button type="button" class="btn-gold act-primary" data-action="confirm-summon" data-purpose="ww3" ' +
+      (ready ? "" : "disabled") + ">裏向きで召喚</button>";
+  } else if (v.stage === "choose" && atk && atk.idx === me) {
+    h += '<div class="action-status">挑む相手を上のボタンで選んでね</div>';
+  } else if (v.stage === "take" && atk && atk.idx === me) {
+    h += '<div class="action-status">奪うパーツをタップしてね</div>';
+  } else {
+    var who = v.stage === "action" ? v.players[v.turn].name + " のターン" :
+      atk ? v.players[atk.idx].name + " の攻撃中" : "対戦中";
+    h += '<div class="action-status"><span class="pulse">' + esc(who) + "…</span></div>";
+  }
+  return h + chatBtnHtml() + "</div>";
+}
+function versusSideHtml(s, who, complete) {
+  var tot = summonTotals(s);
+  return '<div class="versus-side"><div class="v-who">' + esc(who) + "</div>" +
+    figureHtml(s, !!complete, true) +
+    '<div class="v-name">' + esc(summonName(s)) + (isGodSummon(s) ? " ★" : "") + "</div>" +
+    '<div class="totals-row"><span class="total-chip pw">武 <b>' + tot.power +
+    '</b></span><span class="total-chip ws">知 <b>' + tot.wisdom + "</b></span></div>" +
+    partsRowHtml(s) + "</div>";
+}
+function eventSheetHtml(v) {
+  var ev = v.lastEvent;
+  if (!ev || ev.id <= ui.dismissedEvent || v.phase === "finished") return "";
+  var h = '<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="バトル結果">';
+  if (ev.kind === "battle") {
+    var aName = v.players[ev.attackerIdx] ? v.players[ev.attackerIdx].name : "?";
+    var dName = v.players[ev.defenderIdx] ? v.players[ev.defenderIdx].name : "?";
+    if (ev.result === "forfeit") {
+      h += "<h2>" + esc(dName) + " は召喚できず不戦敗</h2>" +
+        '<div class="sheet-scroll">' + versusSideHtml(ev.aSummon, aName, false) +
+        '<p class="field-sub">' + esc(aName) + " は手札を1枚奪った</p></div>";
     } else {
-      h += '<p class="note"><span class="pulse">他の人の提出を待っているよ…</span></p>';
+      var title = ev.result === "attacker" ? esc(aName) + " の勝利！" :
+        ev.result === "defender" ? esc(dName) + " が守り切った！" : "引き分け！";
+      h += "<h2>" + title + '</h2><div class="sheet-scroll"><div class="versus-grid">' +
+        versusSideHtml(ev.aSummon, aName, false) +
+        '<div class="versus-vs">VS</div>' +
+        versusSideHtml(ev.dSummon, dName, false) + "</div></div>";
     }
-    if (waiting.length) h += '<p class="note">提出待ち：' + waiting.map(esc).join("、") + "</p>";
-    return h + "</div></div>";
-  }
-
-  if (atk && v.stage !== "action") {
-    h += '<div class="note">' + esc(v.players[atk.idx].name) + " の召喚悪魔（撃破 " + atk.fought.length + "/" + (v.players.length - 1) + "）</div>" +
-      summonHtml({ parts: atk.parts, equip: atk.equip }, true);
-  }
-
-  if (v.stage === "action") {
-    if (v.turn === me) {
-      if (ui.exchangeMode) {
-        h += '<div class="stage-title">悪魔交換</div>' +
-          '<p class="note">残す1枚をタップして選んでね。残りは全部捨てて、7枚まで引き直すよ。</p>' +
-          '<div class="row" style="justify-content:center">' +
-          '<button class="btn-gold" data-action="confirm-exchange" ' + (ui.keepSel ? "" : "disabled") + ">この1枚を残して交換</button>" +
-          '<button class="btn-plain" data-action="cancel-exchange">やめる</button></div>';
+  } else if (ev.kind === "ww3") {
+    h += '<h2>第三次世界大戦の結果</h2><div class="sheet-scroll"><div class="ww3-grid">';
+    ev.entries.forEach(function (e) {
+      var nm = v.players[e.idx] ? v.players[e.idx].name : "?";
+      if (e.summon) {
+        h += versusSideHtml(e.summon,
+          nm + (ev.winnerIdx === e.idx ? " ★殿堂入り！" : ""), ev.winnerIdx === e.idx);
       } else {
-        h += '<div class="stage-title">あなたのターン！ 悪魔を合体召喚せよ</div>' + selectionHtml(v, "summon") +
-          '<div class="row" style="justify-content:center;margin-top:6px">' +
-          '<button class="btn-plain" data-action="exchange-mode">悪魔交換</button>' +
-          '<button class="btn-plain" data-action="pass">様子を見る</button></div>';
+        h += '<div class="versus-side"><div class="v-who">' + esc(nm) +
+          '</div><p class="field-sub">召喚できなかった</p></div>';
       }
-    } else {
-      h += '<div class="stage-title"><span class="pulse">' + esc(v.players[v.turn].name) + " のターン…</span></div>";
-    }
-  } else if (v.stage === "choose" && atk) {
-    if (atk.idx === me) {
-      h += '<div class="stage-title">次に挑む相手を選べ！</div><div class="row" style="justify-content:center">';
-      v.players.forEach(function (p, i) {
-        if (i === me || atk.fought.indexOf(i) >= 0) return;
-        h += '<button class="btn-gold" data-action="choose-opp" data-id="' + i + '">' + esc(p.name) + "（手札" + p.handCount + "枚）</button>";
-      });
-      h += "</div>";
-    } else {
-      h += '<div class="stage-title"><span class="pulse">' + esc(v.players[atk.idx].name) + " が次の相手を選んでいる…</span></div>";
-    }
-  } else if (v.stage === "defend" && atk) {
-    if (atk.opp === me) {
-      h += '<div class="stage-title">挑まれた！ 悪魔を召喚して迎え撃て</div>' + selectionHtml(v, "defend");
-    } else {
-      h += '<div class="stage-title"><span class="pulse">' + esc(v.players[atk.opp].name) + " が悪魔を召喚している…</span></div>";
-    }
-  } else if (v.stage === "take" && atk && v.pendingTake) {
-    if (atk.idx === me) {
-      h += '<div class="stage-title">奪うパーツを1枚選べ！</div><div class="cards">';
-      v.pendingTake.parts.forEach(function (id) {
-        h += cardHtml(id, { clickable: true, action: "take" });
-      });
-      h += "</div>";
-    } else {
-      h += '<div class="stage-title"><span class="pulse">' + esc(v.players[atk.idx].name) + " がパーツを選んでいる…</span></div>";
-    }
+    });
+    h += "</div>";
+    if (ev.winnerIdx === null) h += '<p class="field-sub">決着つかず、全員の偉人が消えた…</p>';
+    h += "</div>";
   }
+  h += '<div class="sheet-foot"><button type="button" class="btn-gold" data-action="dismiss-event">閉じる</button></div>';
   return h + "</div></div>";
 }
-
-function roomHtml(v) {
-  var h = '<div class="topbar"><span class="code-chip">' + esc(v.code) + "</span>" +
-    '<span class="note grow">' + (v.phase === "lobby" ? "ロビー" : "山札 " + v.deckCount + "枚") + "</span>" +
-    '<button class="btn-plain btn-small" data-action="rules">遊び方</button>' +
-    '<button class="btn-plain btn-small" data-action="leave">' + (ui.confirmLeave ? "本当に閉じる？もう一度押して確定" : (v.isHost ? "部屋を閉じる" : "退出")) + "</button></div>";
-  if (ui.error) h += '<div class="err">' + esc(ui.error) + "</div>";
-  if (v.phase === "lobby") return h + lobbyHtml(v) + logHtml(v);
-  if (v.grail && GRAILS[v.grail]) {
-    h += '<div class="grail"><div class="g-label">★ 聖 杯 ★</div>' +
-      '<div class="g-rule">' + GRAILS[v.grail].label + "</div>" +
-      '<div class="g-hint">' + GRAILS[v.grail].hint + " ／ 残り聖杯 " + v.grailsLeft + " 個 ／ 殿堂入り " + v.needed + " 体で優勝</div></div>";
+function hallSheetHtml(v) {
+  var lh = v.lastHall;
+  if (!lh || lh.id <= ui.dismissedHall || v.phase === "finished") return "";
+  var ev = v.lastEvent;
+  if (ev && ev.id > ui.dismissedEvent) return ""; /* 結果シートを先に見せる */
+  var nm = v.players[lh.idx] ? v.players[lh.idx].name : "?";
+  return '<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="殿堂入り">' +
+    "<h2>殿堂入り！ 脚がそろって完成形！</h2>" +
+    '<div class="sheet-scroll"><p class="field-sub">' + esc(nm) + " の「" + esc(lh.name) +
+    "」は聖杯の脚を得て、頭から脚まで完成した</p>" +
+    figureHtml(lh.summon, true, false) +
+    '<div class="versus-side"><div class="v-name">' + esc(summonName(lh.summon)) + "</div>" +
+    totalsRowHtml(lh.summon) + partsRowHtml(lh.summon) + "</div></div>" +
+    '<div class="sheet-foot"><button type="button" class="btn-gold" data-action="dismiss-hall">閉じる</button></div>' +
+    "</div></div>";
+}
+function finishedSheetHtml(v) {
+  if (v.phase !== "finished" || ui.finishedDismissed) return "";
+  var w = v.players[v.winner];
+  var h = '<div class="sheet-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="優勝">' +
+    "<h2>" + esc(w ? w.name : "?") + " の優勝！</h2>" +
+    '<div class="sheet-scroll"><div class="winner-figs">';
+  if (w) w.hall.forEach(function (x) {
+    h += versusSideHtml({ parts: x.parts, equip: x.equip }, x.name, true);
+  });
+  h += "</div>" +
+    (v.isHost ? "" : '<p class="field-sub">ホストがロビーに戻すのを待ってね</p>') + "</div>" +
+    '<div class="sheet-foot">' +
+    (v.isHost ? '<button type="button" class="btn-gold" data-action="rematch">ロビーに戻ってもう一度</button>' : "") +
+    '<button type="button" class="btn-plain" data-action="dismiss-finished">閉じる</button></div>';
+  return h + "</div></div>";
+}
+function detailSheetHtml(v) {
+  if (!ui.detail || !CARDS[ui.detail.id]) return "";
+  var id = ui.detail.id;
+  var c = CARDS[id];
+  var meta = cardMeta(id);
+  var ctx = ui.detail.context || "none";
+  var name = c.type === "equip" ? c.frag + c.origin :
+    c.type === "event" ? c.frag : c.frag + "（" + c.origin + "）";
+  var rows = "";
+  rows += '<div class="d-row"><span class="d-lab">部位</span>' + TYPE_LABEL[c.type] +
+    (c.god ? "（神のパーツ）" : "") + "</div>";
+  if (c.type !== "equip" && c.type !== "event") {
+    rows += '<div class="d-row"><span class="d-lab">種族</span>' + esc(meta.race) + "</div>" +
+      '<div class="d-row"><span class="d-lab">アルカナ</span>' + esc(meta.arcana) + "</div>" +
+      '<div class="d-row"><span class="d-lab">属性</span>' + esc(meta.element) + "</div>";
   }
-  h += playersHtml(v);
-  h += eventHtml(v);
-  h += hallHtml(v);
-  h += stageHtml(v);
+  if (c.type === "event") {
+    rows += '<div class="d-row">引いたら即発動。全員が悪魔を裏向きで召喚し、一番強い悪魔が殿堂入りする。</div>';
+  } else {
+    rows += '<div class="d-row"><span class="d-lab">武力</span>' + c.power +
+      '　<span class="d-lab">知力</span>' + c.wisdom + "</div>";
+  }
+  if (c.god) rows += '<div class="d-row">右腕・胴体・左腕すべて神のパーツなら、聖杯のルールに関係なく勝つ。</div>';
+  var selected = [ui.sel.right, ui.sel.torso, ui.sel.left, ui.sel.equip].indexOf(id) >= 0;
+  var actLabel = ctx === "pick" ? (selected ? "選択を外す" : "このパーツを選ぶ") :
+    ctx === "keep" ? (ui.keepSel === id ? "残す1枚に選択中" : "残す1枚に選ぶ") :
+    ctx === "take" ? "このパーツを奪う" :
+    ctx === "unselect" ? "選択を外す" : null;
+  return '<div class="sheet-bg detail-bg" data-action="close-detail-bg"><div class="sheet" role="dialog" aria-modal="true" aria-label="カード詳細">' +
+    "<h2>カード詳細</h2>" +
+    '<div class="sheet-scroll"><div class="detail-wrap">' +
+    '<div class="detail-card">' + cardHtml(id, {}) + "</div>" +
+    '<div class="detail-info"><div class="d-name">' + esc(name) + "</div>" + rows + "</div>" +
+    "</div></div>" +
+    '<div class="sheet-foot">' +
+    (actLabel ? '<button type="button" class="btn-gold" data-action="detail-act">' + actLabel + "</button>" : "") +
+    '<button type="button" class="btn-plain" data-action="close-detail">閉じる</button></div>' +
+    "</div></div>";
+}
+function logSheetHtml(v) {
+  if (!ui.showLog) return "";
+  var bgmVolEl = document.getElementById("bgm-volume");
+  var sfxVolEl = document.getElementById("sfx-volume");
+  var h = '<div class="sheet-bg" data-action="close-log-bg"><div class="sheet log-sheet" role="dialog" aria-modal="true" aria-label="記録と設定">' +
+    "<h2>記録・設定</h2><div class=\"sheet-scroll\">";
+  if (v.grail && GRAILS[v.grail]) {
+    h += "<h3>聖杯ルール</h3><div>" + GRAILS[v.grail].label + "（" + GRAILS[v.grail].hint +
+      "）／ 残り聖杯 " + v.grailsLeft + "個 ／ 殿堂入り " + v.needed + "体で優勝</div>";
+  }
+  h += "<h3>戦況</h3>";
+  v.players.forEach(function (p, i) {
+    h += '<div class="stand-row"><span>' + esc(p.name) + (i === v.me ? "（あなた）" : "") +
+      "　手札" + p.handCount + "枚・殿堂入り" + p.hall.length + "/" + v.needed + "体</span>" +
+      (p.hall.length ? '<span class="hall-names">★ ' +
+        p.hall.map(function (x) { return esc(x.name); }).join("、") + "</span>" : "") + "</div>";
+  });
+  h += "<h3>音量</h3>" +
+    '<div class="vol-row"><span>BGM</span><input type="range" id="mirror-bgm-vol" min="0" max="100" value="' +
+    (bgmVolEl ? bgmVolEl.value : 55) + '" aria-label="BGM音量"></div>' +
+    '<div class="vol-row"><span>効果音</span><input type="range" id="mirror-sfx-vol" min="0" max="100" value="' +
+    (sfxVolEl ? sfxVolEl.value : 80) + '" aria-label="効果音音量"></div>';
+  h += "<h3>記録</h3><div class=\"log-list\">" +
+    (v.log || []).slice().reverse().map(function (l) {
+      return "<div>" + esc(l.text) + "</div>";
+    }).join("") + "</div>";
+  h += '</div><div class="sheet-foot"><button type="button" class="btn-gold" data-action="close-log">閉じる</button></div>';
+  return h + "</div></div>";
+}
+function battleHtml(v) {
   var needPick = (v.stage === "action" && v.turn === v.me) ||
     (v.stage === "defend" && v.attacker && v.attacker.opp === v.me) ||
     (v.stage === "ww3" && v.ww3Submitted && !v.ww3Submitted[v.me]);
-  h += handHtml(v, needPick ? (ui.exchangeMode ? "keep" : "pick") : null);
-  h += logHtml(v);
+  var h = '<div class="battle-screen">' +
+    battleTopHtml(v) + grailStripHtml(v) + playersStripHtml(v) +
+    '<div class="battle-field">' + fieldHtml(v) + "</div>" +
+    handZoneHtml(v, needPick ? (ui.exchangeMode ? "keep" : "pick") : null) +
+    actionBarHtml(v) +
+    (ui.error ? '<div class="battle-error">' + esc(ui.error) +
+      '<button type="button" class="btn-plain" data-action="clear-error">閉じる</button></div>' : "") +
+    "</div>";
+  h += finishedSheetHtml(v) + eventSheetHtml(v) + hallSheetHtml(v) +
+    logSheetHtml(v) + detailSheetHtml(v);
   return h;
+}
+function roomHtml(v) {
+  if (v.phase !== "lobby") return battleHtml(v);
+  var h = '<div class="topbar"><span class="code-chip">' + esc(v.code) + "</span>" +
+    '<span class="note grow">ロビー</span>' +
+    '<button class="btn-plain btn-small" data-action="rules">遊び方</button>' +
+    '<button class="btn-plain btn-small" data-action="leave">' + (ui.confirmLeave ? "本当に閉じる？もう一度押して確定" : (v.isHost ? "部屋を閉じる" : "退出")) + "</button></div>";
+  if (ui.error) h += '<div class="err">' + esc(ui.error) + "</div>";
+  return h + lobbyHtml(v) + logHtml(v);
 }
 function logHtml(v) {
   if (!v.log || !v.log.length) return "";
@@ -2731,7 +3371,8 @@ function rulesHtml() {
     "<li>部位カードの絵柄は、胴体＝頭・体幹部、右腕／左腕＝爪腕だけ。召喚すると3枚がつながって脚を除いた上半身の1枚絵になり、殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ</li>" +
     "<li>召喚・迎撃時は悪魔の目線だけの横長カットインが出るよ（タップでスキップ）。カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳の悪魔イラストで、種族ごとに姿が変わるよ</li>" +
     "<li>効果音（召喚・迎撃・衝突・勝ち／負け／引き分け・カードを奪う・殿堂入りファンファーレ・優勝・カードを引く／選ぶ／決定／キャンセル・第三次世界大戦の警報・聖杯決定）と、勝敗に合わせた画面の揺れ／フラッシュ／衝撃波の演出が付くよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。ホームの試聴ボタンでも聞けるよ</li>" +
-    "<li>右下の「チャット」ボタンから<b>スタンプ</b>（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と<b>定型文</b>（「ヒーホー！」「召喚！」「やられた…」など）を送れるよ。送信者の名前付きで全員の画面に大きく出て、少し経つと消える。ロビーでも対戦中でも使えて、連打防止で少し間隔が空くよ</li></ul>" +
+    "<li>対戦画面は<b>スクロールなしの1画面</b>で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面幅に収まるグリッドで、タップで選択、カード右上の「詳細」で拡大表示。記録と音量は上部の「記録」から見られるよ</li>" +
+    "<li>画面下の「チャット」ボタンから<b>スタンプ</b>（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と<b>定型文</b>（「ヒーホー！」「召喚！」「やられた…」など）を送れるよ。送信者の名前付きで全員の画面に大きく出て、少し経つと消える。ロビーでも対戦中でも使えて、連打防止で少し間隔が空くよ</li></ul>" +
     "<h3>オンラインの仕組み</h3><ul>" +
     "<li>ホストのブラウザが部屋を管理するP2P方式。対戦中はホストのタブを開いたままにしてね</li>" +
     "<li>接続が切れても、同じ端末・同じブラウザから再参加すれば席に戻れるよ</li>" +
@@ -2748,6 +3389,12 @@ function render() {
   if (nameEl) ui.name = nameEl.value;
   var codeEl = document.getElementById("code-input");
   if (codeEl) ui.joinCode = codeEl.value;
+  var inRoom = mode !== "home" && !!view;
+  var inBattle = inRoom && view.phase !== "lobby";
+  document.body.classList.toggle("in-room", inRoom);
+  document.body.classList.toggle("battle", inBattle);
+  if (!inBattle) { ui.detail = null; ui.showLog = false; }
+  if (view && view.phase !== "finished") ui.finishedDismissed = false;
   var html = (mode === "home" || !view) ? homeHtml() : roomHtml(view);
   if (ui.showRules) html += rulesHtml();
   app.innerHTML = html;
@@ -2821,7 +3468,10 @@ document.addEventListener("click", function (ev) {
     "start": "decide", "rematch": "decide", "add-cpu": "select", "remove-player": "cancel",
     "rules": "select", "close-rules": "cancel", "close-rules-bg": "cancel",
     "copy-code": "select", "copy-link": "select", "demo-toggle": "select",
-    "dismiss-event": "cancel", "dismiss-hall": "cancel", "leave": "cancel"
+    "dismiss-event": "cancel", "dismiss-hall": "cancel", "leave": "cancel",
+    "card-detail": "select", "detail-act": "decide", "close-detail": "cancel",
+    "close-detail-bg": "cancel", "show-log": "select", "close-log": "cancel",
+    "close-log-bg": "cancel", "clear-error": "cancel", "dismiss-finished": "cancel"
   };
   if (CLICK_SFX[action]) playSfx(CLICK_SFX[action]);
   if (action === "demo-sfx") { demoSfx(id); }
@@ -2895,13 +3545,68 @@ document.addEventListener("click", function (ev) {
   }
   else if (action === "choose-opp") { sendIntent({ type: "chooseOpp", target: Number(id) }); }
   else if (action === "take") { sendIntent({ type: "take", cardId: id }); }
+  else if (action === "card-detail") {
+    ui.detail = { id: id, context: el.getAttribute("data-context") || "none" };
+    render();
+  }
+  else if (action === "close-detail") { ui.detail = null; render(); }
+  else if (action === "close-detail-bg") { if (ev.target === el) { ui.detail = null; render(); } }
+  else if (action === "detail-act") {
+    var d = ui.detail;
+    ui.detail = null;
+    if (d && CARDS[d.id]) {
+      var dc = CARDS[d.id];
+      var myHand = view && view.players[view.me] ? (view.players[view.me].hand || []) : [];
+      if (d.context === "pick" && dc.type !== "event" && myHand.indexOf(d.id) >= 0) {
+        ui.sel[dc.type] = ui.sel[dc.type] === d.id ? null : d.id;
+      } else if (d.context === "keep" && myHand.indexOf(d.id) >= 0) {
+        ui.keepSel = d.id;
+      } else if (d.context === "unselect") {
+        ui.sel[dc.type] = null;
+      } else if (d.context === "take" && view && view.pendingTake &&
+          view.pendingTake.parts.indexOf(d.id) >= 0) {
+        sendIntent({ type: "take", cardId: d.id });
+        return;
+      }
+    }
+    render();
+  }
+  else if (action === "open-chat") { toggleChatTray(); }
+  else if (action === "toggle-bgm") {
+    var bb = document.getElementById("bgm-toggle");
+    if (bb) bb.click();
+    render();
+  }
+  else if (action === "toggle-sfx") {
+    var sb = document.getElementById("sfx-toggle");
+    if (sb) sb.click();
+    render();
+  }
+  else if (action === "show-log") { ui.showLog = true; render(); }
+  else if (action === "close-log") { ui.showLog = false; render(); }
+  else if (action === "close-log-bg") { if (ev.target === el) { ui.showLog = false; render(); } }
+  else if (action === "clear-error") { ui.error = ""; render(); }
+  else if (action === "dismiss-finished") { ui.finishedDismissed = true; render(); }
 });
 document.addEventListener("input", function (ev) {
   if (ev.target.id === "name-input") ui.name = ev.target.value;
   if (ev.target.id === "code-input") ui.joinCode = ev.target.value.toUpperCase();
+  if (ev.target.id === "mirror-bgm-vol" || ev.target.id === "mirror-sfx-vol") {
+    var real = document.getElementById(
+      ev.target.id === "mirror-bgm-vol" ? "bgm-volume" : "sfx-volume");
+    if (real) {
+      real.value = ev.target.value;
+      real.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  }
 });
 document.addEventListener("keydown", function (ev) {
   if (ev.key === "Enter" && ev.target.id === "code-input") joinRoom(ui.joinCode, null);
+  if ((ev.key === "Enter" || ev.key === " ") && ev.target.classList &&
+      ev.target.classList.contains("mini-card")) {
+    ev.preventDefault();
+    ev.target.click();
+  }
 });
 
 
@@ -3864,6 +4569,8 @@ function toggleChatTray(force) {
     fab.classList.toggle("open", open);
     fab.setAttribute("aria-label", open ? "スタンプと定型文チャットを閉じる" : "スタンプと定型文チャットを開く");
   }
+  var actChat = document.querySelector(".act-chat");
+  if (actChat) actChat.classList.toggle("open", open);
   if (open) playSfx("select");
 }
 function setChatCooling(on) {
@@ -3946,7 +4653,7 @@ function updateChatHistory() {
   });
   document.addEventListener("pointerdown", function (ev) {
     if (!tray || !tray.classList.contains("open")) return;
-    if (ev.target.closest && ev.target.closest("#chat-tray, #chat-fab")) return;
+    if (ev.target.closest && ev.target.closest('#chat-tray, #chat-fab, [data-action="open-chat"]')) return;
     toggleChatTray(false);
   });
   buildChatTray();
@@ -4032,7 +4739,10 @@ function updateChatHistory() {
       "  第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／",
       "  フラッシュ／衝撃波の演出もWebAudio生成のオリジナル音で付きます。",
       "  BGMと効果音は画面下で別々にON/OFF・音量調整できます。",
-      "- 右下の「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・",
+      "- 対戦画面はスクロールなしの1画面（相手情報・聖杯・バトル場・手札・",
+      "  アクションボタン・チャットが同時表示）。手札は画面幅に収まる",
+      "  グリッドで、「詳細」タップでカードを拡大表示できる",
+      "- 「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・",
       "  骸骨・爪・三日月のオリジナル絵柄）と定型文（「ヒーホー！」など）を",
       "  送れます。送信者の名前付きで全員の画面に大きく表示され、",
       "  連打防止のクールダウン付きです。ロビーでも対戦中でも使えます。",
