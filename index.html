@@ -425,6 +425,74 @@
   #gh-modal code { background:#222; border:1px solid #444; padding:1px 6px; font-size:13px; word-break:break-all; }
   #gh-modal a { color:#ff5964; }
   #gh-modal .gh-close { width:100%; margin-top:18px; }
+
+  /* スタンプ＆定型文チャット */
+  #chat-fab { position: fixed; z-index: 64; right: 14px;
+    bottom: calc(80px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background: #e60012; color: #fff; min-height: 52px; padding: 10px 20px; font-size: 16px;
+    box-shadow: 5px 5px 0 rgba(255,255,255,.9); display: flex; align-items: center; gap: 8px; }
+  #chat-fab svg { width: 26px; height: 26px; flex: none; }
+  #chat-fab.open { background: #fff; color: #e60012; }
+  @media (max-width: 560px) {
+    #chat-fab { bottom: calc(124px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      padding: 9px 16px; font-size: 15px; }
+  }
+  #chat-tray { position: fixed; z-index: 63; right: 12px;
+    bottom: calc(142px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    width: min(372px, calc(100vw - 24px)); max-height: min(62dvh, 560px); overflow-y: auto;
+    background: rgba(10,10,10,.97); border: 3px solid #fff; padding: 14px 14px 12px;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%);
+    box-shadow: 8px 8px 0 rgba(230,0,18,.85); display: none; }
+  #chat-tray.open { display: block; animation: trayIn .22s cubic-bezier(.16,1.3,.3,1) both; }
+  @keyframes trayIn { from { transform: translateY(16px) rotate(1deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (max-width: 560px) {
+    #chat-tray { bottom: calc(186px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  }
+  .chat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .chat-head .ch-title { font-size: 17px; font-weight: 900; font-style: italic; }
+  .chat-head .ch-title::before { content: "★ "; color: #e60012; }
+  .chat-head button { min-height: 38px; padding: 5px 14px; font-size: 13px; }
+  .chat-sec { font-size: 12px; font-weight: 900; letter-spacing: .18em; color: #ffd9dc; margin: 12px 0 7px; }
+  .stamp-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .stamp-btn { background: #161616; color: #fff; padding: 7px 2px 5px; min-height: 78px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+  .stamp-btn svg { width: 46px; height: 46px; display: block; }
+  .stamp-btn .st-lab2 { font-size: 11px; font-weight: 900; letter-spacing: .1em; }
+  .stamp-btn:hover:not(:disabled) { background: #e60012; }
+  .phrase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .phrase-btn { background: #0a0a0a; color: #fff; min-height: 50px; padding: 9px 6px; font-size: 15px; }
+  .phrase-btn:hover:not(:disabled) { background: #fff; color: #e60012; }
+  .chat-note { font-size: 12px; font-weight: 700; color: #cfcfcf; margin-top: 10px; line-height: 1.6; }
+  .chat-history { margin-top: 10px; border-top: 1px solid rgba(255,255,255,.18); padding-top: 8px;
+    font-size: 12.5px; line-height: 1.75; color: #e8e8e8; }
+  .chat-history .chat-sec { margin-top: 0; }
+  .chat-history .ch-name { font-weight: 900; color: #ff8f98; }
+  #chat-layer { position: fixed; inset: 0; z-index: 70; pointer-events: none;
+    display: flex; flex-direction: column; align-items: center; padding-top: 9dvh; gap: 12px; overflow: hidden; }
+  .chat-pop { position: relative; background: #fff; color: #0a0a0a; border: 4px solid #0a0a0a;
+    box-shadow: 8px 8px 0 rgba(230,0,18,.92); padding: 16px 26px 13px; text-align: center;
+    max-width: 92vw; transform: rotate(var(--cp-rot, -2deg)) translateX(var(--cp-dx, 0px));
+    animation: chatPopIn .34s cubic-bezier(.16,1.45,.3,1) both; }
+  .chat-pop.mine { box-shadow: 8px 8px 0 rgba(255,214,10,.95); }
+  .chat-pop.out { animation: chatPopOut .3s ease-in both; }
+  @keyframes chatPopIn { 0% { transform: rotate(var(--cp-rot,-2deg)) translateX(calc(var(--cp-dx,0px) - 70px)) skewX(-12deg) scale(.8); opacity: 0; }
+    62% { transform: rotate(var(--cp-rot,-2deg)) translateX(calc(var(--cp-dx,0px) + 7px)) skewX(-3deg) scale(1.04); opacity: 1; }
+    100% { transform: rotate(var(--cp-rot,-2deg)) translateX(var(--cp-dx,0px)); opacity: 1; } }
+  @keyframes chatPopOut { from { opacity: 1; } to { opacity: 0;
+    transform: rotate(var(--cp-rot,-2deg)) translateX(var(--cp-dx,0px)) translateY(-16px) scale(.94); } }
+  .chat-pop .cp-name { position: absolute; top: -15px; left: -10px; background: #e60012; color: #fff;
+    font-size: 13px; font-weight: 900; font-style: italic; padding: 3px 13px; transform: skewX(-12deg) rotate(-2deg);
+    border: 2px solid #0a0a0a; max-width: 60vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-pop.mine .cp-name { background: #0a0a0a; }
+  .chat-pop .cp-art svg { width: 118px; height: 118px; display: block; margin: 2px auto 0; }
+  .chat-pop .cp-label { font-size: 15px; font-weight: 900; font-style: italic; letter-spacing: .22em; margin-top: 2px; }
+  .chat-pop .cp-text { font-size: clamp(30px, 9vw, 50px); font-weight: 900; font-style: italic; line-height: 1.15;
+    text-shadow: 3px 3px 0 rgba(230,0,18,.55); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) {
+    #chat-tray.open, .chat-pop, .chat-pop.out { animation: none; }
+    .chat-pop.out { opacity: 0; }
+  }
 </style>
 </head>
 <body>
@@ -466,6 +534,9 @@
 </div>
 <div id="cutin" role="dialog" aria-label="召喚カットイン（目線）"></div>
 <div id="fx-layer" aria-hidden="true"></div>
+<div id="chat-layer" aria-live="polite" aria-label="スタンプと定型文の表示"></div>
+<div id="chat-tray" role="dialog" aria-label="スタンプと定型文チャット"></div>
+<button type="button" id="chat-fab" aria-label="スタンプと定型文チャットを開く"><svg viewBox="0 0 120 120" aria-hidden="true"><path d="M18 30 Q60 12 102 30 L97 68 Q80 88 60 92 Q40 88 23 68 Z" fill="#fff"/><path d="M28 56 Q41 45 54 56 Q41 65 28 56 Z" fill="#0a0a0a"/><path d="M66 56 Q79 45 92 56 Q79 65 66 56 Z" fill="#0a0a0a"/><circle cx="41" cy="55" r="5" fill="#e60012"/><circle cx="79" cy="55" r="5" fill="#e60012"/></svg>チャット</button>
 <div id="app"></div>
 <script>
 "use strict";
@@ -1552,6 +1623,7 @@ var S = null; // authoritative state (host only)
 var eventSeq = 0;
 var hallSeq = 0;
 var takeSeq = 0;
+var chatSeq = 0;
 
 function log(text) {
   S.log.push({ t: Date.now(), text: text });
@@ -1567,7 +1639,8 @@ function newRoomState(code, hostName, hostToken) {
     players: [{ name: hostName, token: hostToken, isCpu: false, connected: true, hand: [], hall: [] }],
     deck: [], discard: [], grails: [], turn: 0, stage: "action",
     attacker: null, pendingTake: null, ww3: null,
-    lastEvent: null, log: [], winner: null, summonSeq: 0, lastSummon: null, lastHall: null, lastTake: null
+    lastEvent: null, log: [], winner: null, summonSeq: 0, lastSummon: null, lastHall: null, lastTake: null,
+    lastChat: null
   };
 }
 
@@ -1757,6 +1830,18 @@ function applyIntent(idx, msg) {
   var p = S.players[idx];
   if (!p) return false;
 
+  if (msg.type === "chat") {
+    /* スタンプ＆定型文：ロビー・対戦中・終了後いつでも送れる。
+       ホスト側でも連打防止（クールダウン）を判定する */
+    var chatOk = (msg.kind === "stamp" && STAMP_MAP[msg.key]) ||
+      (msg.kind === "phrase" && PHRASE_MAP[msg.key]);
+    if (!chatOk) return false;
+    var chatNow = Date.now();
+    if (p.lastChatAt && chatNow - p.lastChatAt < CHAT_COOLDOWN_MS) return false;
+    p.lastChatAt = chatNow;
+    S.lastChat = { id: ++chatSeq, idx: idx, name: p.name, kind: msg.kind, key: msg.key };
+    return true;
+  }
   if (msg.type === "start") {
     if (idx !== 0 || S.phase !== "lobby" || S.players.length < 2) return false;
     startGame();
@@ -1989,7 +2074,7 @@ function makeView(me) {
     pendingTake: S.pendingTake,
     ww3Submitted: S.ww3 ? S.players.map(function (_, i) { return i in S.ww3.subs; }) : null,
     lastEvent: S.lastEvent, lastSummon: S.lastSummon || null, lastHall: S.lastHall || null,
-    lastTake: S.lastTake || null,
+    lastTake: S.lastTake || null, lastChat: S.lastChat || null,
     log: S.log.slice(-40),
     winner: S.winner
   };
@@ -2011,7 +2096,8 @@ var ui = {
   showRules: false, dismissedEvent: 0, copied: "", seenSummonSeq: null,
   demoComplete: false, dismissedHall: 0, seenHallSeq: null,
   fxBaseline: false, seenEventId: 0, seenTakeId: 0,
-  prevStage: null, prevPhase: null, prevGrailKey: null, prevHandCount: 0
+  prevStage: null, prevPhase: null, prevGrailKey: null, prevHandCount: 0,
+  seenChatSeq: null, chatCooling: false, chatHistory: []
 };
 
 function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -2094,6 +2180,7 @@ function createRoom(resumeState) {
       if (S.lastEvent) eventSeq = Math.max(eventSeq, S.lastEvent.id || 0);
       if (S.lastHall) hallSeq = Math.max(hallSeq, S.lastHall.id || 0);
       if (S.lastTake) takeSeq = Math.max(takeSeq, S.lastTake.id || 0);
+      if (S.lastChat) chatSeq = Math.max(chatSeq, S.lastChat.id || 0);
       S.players.forEach(function (p, i) { if (i > 0 && !p.isCpu) p.connected = false; });
       log("ホストが再接続した。部屋を再開するよ");
     } else {
@@ -2339,7 +2426,7 @@ function homeHtml() {
     cardHtml(SAMPLE_SUMMON.equip, { small: true }) + "</div>" +
     '<div class="note" style="margin-top:10px">召喚カットイン（目線だけの帯）</div>' +
     '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。</p>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。右下の「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。</p>' +
     '<div class="note" style="margin-top:10px">悪魔たち（種族別・人間ではない異形の姿）</div>' +
     '<div class="cards">' +
     ["fig2-torso", "fig25-torso", "fig9-torso", "fig13-torso", "fig6-torso", "fig23-torso", "god-torso"]
@@ -2643,7 +2730,8 @@ function rulesHtml() {
     "<li>カードの<b>アルカナ・種族・属性</b>（隠者／夜魔／念 など）と悪魔の絵柄は雰囲気の演出で、勝敗には影響しないよ</li>" +
     "<li>部位カードの絵柄は、胴体＝頭・体幹部、右腕／左腕＝爪腕だけ。召喚すると3枚がつながって脚を除いた上半身の1枚絵になり、殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ</li>" +
     "<li>召喚・迎撃時は悪魔の目線だけの横長カットインが出るよ（タップでスキップ）。カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳の悪魔イラストで、種族ごとに姿が変わるよ</li>" +
-    "<li>効果音（召喚・迎撃・衝突・勝ち／負け／引き分け・カードを奪う・殿堂入りファンファーレ・優勝・カードを引く／選ぶ／決定／キャンセル・第三次世界大戦の警報・聖杯決定）と、勝敗に合わせた画面の揺れ／フラッシュ／衝撃波の演出が付くよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。ホームの試聴ボタンでも聞けるよ</li></ul>" +
+    "<li>効果音（召喚・迎撃・衝突・勝ち／負け／引き分け・カードを奪う・殿堂入りファンファーレ・優勝・カードを引く／選ぶ／決定／キャンセル・第三次世界大戦の警報・聖杯決定）と、勝敗に合わせた画面の揺れ／フラッシュ／衝撃波の演出が付くよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。ホームの試聴ボタンでも聞けるよ</li>" +
+    "<li>右下の「チャット」ボタンから<b>スタンプ</b>（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と<b>定型文</b>（「ヒーホー！」「召喚！」「やられた…」など）を送れるよ。送信者の名前付きで全員の画面に大きく出て、少し経つと消える。ロビーでも対戦中でも使えて、連打防止で少し間隔が空くよ</li></ul>" +
     "<h3>オンラインの仕組み</h3><ul>" +
     "<li>ホストのブラウザが部屋を管理するP2P方式。対戦中はホストのタブを開いたままにしてね</li>" +
     "<li>接続が切れても、同じ端末・同じブラウザから再参加すれば席に戻れるよ</li>" +
@@ -2692,6 +2780,15 @@ function render() {
       hallQueued = true;
       var hwho = view.players[lh.idx] ? view.players[lh.idx].name : "";
       showCutin(lh.summon, "HALL OF FAME!", hwho, true);
+    }
+    var lc = view.lastChat;
+    if (ui.seenChatSeq === null) {
+      /* 最初のビューは基準だけ決める（過去のチャットを再生しない） */
+      ui.seenChatSeq = lc ? lc.id : 0;
+    } else if (lc && lc.id > ui.seenChatSeq) {
+      ui.seenChatSeq = lc.id;
+      showChatPop(lc.name || (view.players[lc.idx] ? view.players[lc.idx].name : "?"),
+        lc.kind, lc.key, lc.idx === view.me);
     }
     detectViewFx(view, hallQueued);
   }
@@ -3326,6 +3423,17 @@ function playSfx(name, arg) {
         sfxTone({ type: "triangle", f0: midiHz(m), at: 0.05, dur: 1.6, vel: 0.05, attack: 0.25, echo: 0.5 });
       });
       break;
+    case "stamp":
+      /* スタンプが飛び出すポップ音 */
+      sfxTone({ type: "sine", f0: 520, f1: 980, at: 0, dur: 0.14, vel: 0.2 });
+      sfxNoise({ at: 0, dur: 0.06, vel: 0.1, filterType: "highpass", f0: 3600, attack: 0.003 });
+      sfxTone({ type: "triangle", f0: 1320, at: 0.07, dur: 0.12, vel: 0.12, echo: 0.3 });
+      break;
+    case "phrase":
+      /* 定型文の二音ブラップ */
+      sfxTone({ type: "triangle", f0: 740, at: 0, dur: 0.09, vel: 0.15 });
+      sfxTone({ type: "triangle", f0: 1108, at: 0.08, dur: 0.16, vel: 0.16, echo: 0.3 });
+      break;
   }
 }
 
@@ -3370,7 +3478,8 @@ var SFX_DEMOS = [
   ["win", "勝ち"], ["lose", "負け"], ["draw-result", "引き分け"],
   ["steal", "カードを奪う"], ["hall", "殿堂入り"], ["champion", "優勝"],
   ["draw", "カードを引く"], ["select", "選ぶ"], ["decide", "決定"],
-  ["cancel", "キャンセル"], ["ww3", "第三次世界大戦"], ["grail", "聖杯決定"]
+  ["cancel", "キャンセル"], ["ww3", "第三次世界大戦"], ["grail", "聖杯決定"],
+  ["stamp", "スタンプ"], ["phrase", "定型文"]
 ];
 function fxFlash(color, opacity, dur) {
   var layer = document.getElementById("fx-layer");
@@ -3525,6 +3634,7 @@ function resetFxTrackers() {
   ui.fxBaseline = false;
   ui.seenEventId = 0;
   ui.seenTakeId = 0;
+  ui.seenChatSeq = null;
   ui.prevStage = null;
   ui.prevPhase = null;
   ui.prevGrailKey = null;
@@ -3688,6 +3798,160 @@ function closeCutin() {
   if (el) el.addEventListener("click", closeCutin);
 })();
 
+/* ================= スタンプ＆定型文チャット =================
+   送信は通常のintentとしてホストへ送り、ホストが lastChat を更新して
+   ビュー配信で全プレイヤーへ同期する（連打防止はホスト側でも判定）。
+   部屋に入っていないとき（ホーム）は自分の画面だけに表示して試せる。
+   スタンプ絵柄は悪魔・仮面・目線などをモチーフにしたオリジナルSVG。 */
+var CHAT_COOLDOWN_MS = 1300;
+var STAMPS = [
+  { key: "eyes", label: "目線", svg: '<svg viewBox="0 0 120 120" role="img" aria-label="目線"><rect x="4" y="32" width="112" height="56" fill="#0a0a0a" stroke="#fff" stroke-width="4" transform="rotate(-3 60 60)"/><g transform="rotate(-3 60 60)"><path d="M12 64 Q33 45 54 64 Q33 78 12 64 Z" fill="#fff"/><path d="M66 64 Q87 45 108 64 Q87 78 66 64 Z" fill="#fff"/><circle cx="34" cy="62" r="10" fill="#e60012"/><circle cx="86" cy="62" r="10" fill="#e60012"/><circle cx="34" cy="62" r="4.5" fill="#0a0a0a"/><circle cx="86" cy="62" r="4.5" fill="#0a0a0a"/><circle cx="37" cy="58" r="2.6" fill="#fff"/><circle cx="89" cy="58" r="2.6" fill="#fff"/><path d="M9 42 L55 55 L53 63 L11 52 Z" fill="#fff"/><path d="M111 42 L65 55 L67 63 L109 52 Z" fill="#fff"/></g></svg>' },
+  { key: "mask", label: "仮面", svg: '<svg viewBox="0 0 120 120" role="img" aria-label="仮面"><path d="M18 30 Q60 12 102 30 L97 68 Q80 88 60 92 Q40 88 23 68 Z" fill="#fff" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="round"/><path d="M18 30 Q60 12 102 30 L100 44 Q60 28 20 44 Z" fill="#e60012"/><path d="M28 56 Q41 45 54 56 Q41 65 28 56 Z" fill="#0a0a0a"/><path d="M66 56 Q79 45 92 56 Q79 65 66 56 Z" fill="#0a0a0a"/><circle cx="41" cy="55" r="4" fill="#e60012"/><circle cx="79" cy="55" r="4" fill="#e60012"/><path d="M52 78 Q60 83 68 78" fill="none" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/></svg>' },
+  { key: "demon", label: "悪魔", svg: '<svg viewBox="0 0 120 120" role="img" aria-label="悪魔"><path d="M34 38 Q22 12 8 8 Q20 30 24 46 Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="round"/><path d="M86 38 Q98 12 112 8 Q100 30 96 46 Z" fill="#e60012" stroke="#0a0a0a" stroke-width="4" stroke-linejoin="round"/><path d="M28 52 L10 44 L22 68 Z" fill="#0a0a0a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M92 52 L110 44 L98 68 Z" fill="#0a0a0a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><ellipse cx="60" cy="66" rx="34" ry="38" fill="#0a0a0a" stroke="#fff" stroke-width="4"/><path d="M36 60 L54 66 L38 70 Z" fill="#e60012"/><path d="M84 60 L66 66 L82 70 Z" fill="#e60012"/><path d="M38 84 Q60 98 82 84 L76 96 L68 87 L60 97 L52 87 L44 96 Z" fill="#fff"/></svg>' },
+  { key: "wings", label: "翼", svg: '<svg viewBox="0 0 120 120" role="img" aria-label="翼"><path d="M58 62 Q34 24 6 22 Q16 38 12 52 Q24 48 27 64 Q37 54 42 72 Q49 60 58 74 Z" fill="#0a0a0a" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M62 62 Q86 24 114 22 Q104 38 108 52 Q96 48 93 64 Q83 54 78 72 Q71 60 62 74 Z" fill="#0a0a0a" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M56 60 Q38 36 18 32" fill="none" stroke="#e60012" stroke-width="3.5" stroke-linecap="round"/><path d="M64 60 Q82 36 102 32" fill="none" stroke="#e60012" stroke-width="3.5" stroke-linecap="round"/><ellipse cx="60" cy="72" rx="9" ry="16" fill="#e60012" stroke="#0a0a0a" stroke-width="3.5"/><circle cx="56.5" cy="66" r="2.2" fill="#fff"/><circle cx="63.5" cy="66" r="2.2" fill="#fff"/></svg>' },
+  { key: "grail", label: "聖杯", svg: '<svg viewBox="0 0 120 120" role="img" aria-label="聖杯"><path d="M30 24 L90 24 Q88 58 60 63 Q32 58 30 24 Z" fill="#ffd60a" stroke="#0a0a0a" stroke-width="4.5" stroke-linejoin="round"/><rect x="25" y="16" width="70" height="11" fill="#fff" stroke="#0a0a0a" stroke-width="4"/><path d="M30 38 Q60 48 90 38" fill="none" stroke="#0a0a0a" stroke-width="3.5"/><circle cx="60" cy="45" r="7" fill="#e60012" stroke="#0a0a0a" stroke-width="3.5"/><rect x="54" y="63" width="12" height="17" fill="#ffd60a" stroke="#0a0a0a" stroke-width="4"/><path d="M38 98 L82 98 L74 80 L46 80 Z" fill="#ffd60a" stroke="#0a0a0a" stroke-width="4.5" stroke-linejoin="round"/><path d="M98 8 L101 17 L110 20 L101 23 L98 32 L95 23 L86 20 L95 17 Z" fill="#e60012"/><path d="M16 52 L18.5 59 L26 61.5 L18.5 64 L16 71 L13.5 64 L6 61.5 L13.5 59 Z" fill="#fff" stroke="#0a0a0a" stroke-width="2"/></svg>' },
+  { key: "skull", label: "骸骨", svg: '<svg viewBox="0 0 120 120" role="img" aria-label="骸骨"><path d="M60 12 Q94 12 94 50 Q94 70 82 78 L82 96 Q82 104 74 104 L46 104 Q38 104 38 96 L38 78 Q26 70 26 50 Q26 12 60 12 Z" fill="#fff" stroke="#0a0a0a" stroke-width="5" stroke-linejoin="round"/><ellipse cx="44" cy="54" rx="10" ry="12" fill="#0a0a0a"/><ellipse cx="76" cy="54" rx="10" ry="12" fill="#0a0a0a"/><circle cx="44" cy="56" r="3.6" fill="#e60012"/><circle cx="76" cy="56" r="3.6" fill="#e60012"/><path d="M60 64 L53 78 L67 78 Z" fill="#0a0a0a"/><path d="M46 88 L46 102 M60 88 L60 104 M74 88 L74 102" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/><path d="M78 18 L70 32 L78 38" fill="none" stroke="#0a0a0a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>' },
+  { key: "claw", label: "爪", svg: '<svg viewBox="0 0 120 120" role="img" aria-label="爪"><g transform="rotate(-16 60 60)"><path d="M34 8 Q44 52 36 112 Q26 56 26 14 Z" fill="#e60012" transform="translate(5 4)"/><path d="M60 4 Q70 52 62 116 Q52 56 52 10 Z" fill="#e60012" transform="translate(5 4)"/><path d="M86 8 Q96 52 88 112 Q78 56 78 14 Z" fill="#e60012" transform="translate(5 4)"/><path d="M34 8 Q44 52 36 112 Q26 56 26 14 Z" fill="#fff" stroke="#0a0a0a" stroke-width="3.5" stroke-linejoin="round"/><path d="M60 4 Q70 52 62 116 Q52 56 52 10 Z" fill="#fff" stroke="#0a0a0a" stroke-width="3.5" stroke-linejoin="round"/><path d="M86 8 Q96 52 88 112 Q78 56 78 14 Z" fill="#fff" stroke="#0a0a0a" stroke-width="3.5" stroke-linejoin="round"/></g></svg>' },
+  { key: "moon", label: "三日月", svg: '<svg viewBox="0 0 120 120" role="img" aria-label="三日月"><path d="M84 10 Q40 22 40 60 Q40 98 84 110 Q52 116 32 92 Q14 70 22 44 Q30 16 60 8 Q72 5 84 10 Z" fill="#ffd60a" stroke="#0a0a0a" stroke-width="4.5" stroke-linejoin="round"/><circle cx="48" cy="52" r="4" fill="#0a0a0a"/><path d="M38 72 Q48 79 58 72" fill="none" stroke="#0a0a0a" stroke-width="4" stroke-linecap="round"/><path d="M92 34 L95 44 L105 47 L95 50 L92 60 L89 50 L79 47 L89 44 Z" fill="#e60012" stroke="#0a0a0a" stroke-width="2.5" stroke-linejoin="round"/><path d="M84 78 Q90 70 98 72 Q94 77 95 82 Q90 79 87 84 Q85 80 84 78 Z" fill="#0a0a0a"/></svg>' }
+];
+var PHRASES = [
+  { key: "hiho", text: "ヒーホー！" },
+  { key: "summon", text: "召喚！" },
+  { key: "yarareta", text: "やられた…" },
+  { key: "iishobu", text: "いい勝負だ" },
+  { key: "hall", text: "殿堂入りだ！" },
+  { key: "mouikkai", text: "もう一回！" },
+  { key: "mukaeutsu", text: "迎え撃つ！" },
+  { key: "tsuyoi", text: "強い…！" },
+  { key: "yoroshiku", text: "よろしく！" },
+  { key: "arigatou", text: "ありがとう！" }
+];
+var STAMP_MAP = {}, PHRASE_MAP = {};
+STAMPS.forEach(function (s) { STAMP_MAP[s.key] = s; });
+PHRASES.forEach(function (p) { PHRASE_MAP[p.key] = p; });
+var chatPopSeq = 0;
+var CHAT_NOTE_DEFAULT = "押すと送信者の名前付きで全員の画面に大きく出るよ。連打防止で少し間隔が空くよ。";
+
+function buildChatTray() {
+  var tray = document.getElementById("chat-tray");
+  if (!tray) return;
+  tray.innerHTML =
+    '<div class="chat-head"><span class="ch-title">スタンプ＆定型文</span>' +
+    '<button type="button" class="btn-plain" id="chat-close">閉じる</button></div>' +
+    '<div class="chat-sec">スタンプ</div><div class="stamp-grid">' +
+    STAMPS.map(function (s) {
+      return '<button type="button" class="stamp-btn" data-chat-kind="stamp" data-chat-key="' + s.key +
+        '" aria-label="スタンプ「' + esc(s.label) + '」を送る">' + s.svg +
+        '<span class="st-lab2">' + esc(s.label) + "</span></button>";
+    }).join("") + "</div>" +
+    '<div class="chat-sec">定型文</div><div class="phrase-grid">' +
+    PHRASES.map(function (p) {
+      return '<button type="button" class="phrase-btn" data-chat-kind="phrase" data-chat-key="' + p.key +
+        '">' + esc(p.text) + "</button>";
+    }).join("") + "</div>" +
+    '<div class="chat-note" id="chat-note">' + CHAT_NOTE_DEFAULT + "</div>" +
+    '<div class="chat-history" id="chat-history" style="display:none">' +
+    '<div class="chat-sec">最近のチャット</div><div id="chat-history-list"></div></div>';
+  updateChatHistory();
+}
+function toggleChatTray(force) {
+  var tray = document.getElementById("chat-tray");
+  var fab = document.getElementById("chat-fab");
+  if (!tray) return;
+  var open = typeof force === "boolean" ? force : !tray.classList.contains("open");
+  tray.classList.toggle("open", open);
+  if (fab) {
+    fab.classList.toggle("open", open);
+    fab.setAttribute("aria-label", open ? "スタンプと定型文チャットを閉じる" : "スタンプと定型文チャットを開く");
+  }
+  if (open) playSfx("select");
+}
+function setChatCooling(on) {
+  var tray = document.getElementById("chat-tray");
+  if (!tray) return;
+  var btns = tray.querySelectorAll(".stamp-btn, .phrase-btn");
+  for (var i = 0; i < btns.length; i++) btns[i].disabled = !!on;
+  var note = document.getElementById("chat-note");
+  if (note) note.textContent = on ? "連打防止中…少し待ってね" : CHAT_NOTE_DEFAULT;
+}
+function sendChat(kind, key) {
+  /* 連打防止：ボタン無効化と同じタイマーで判定する */
+  if (ui.chatCooling) return;
+  ui.chatCooling = true;
+  setChatCooling(true);
+  setTimeout(function () { ui.chatCooling = false; setChatCooling(false); }, CHAT_COOLDOWN_MS);
+  var msg = { type: "chat", kind: kind, key: key };
+  if (mode === "host") {
+    /* カード選択を消さないよう sendIntent は使わず直接適用して配信する */
+    if (applyIntent(0, msg)) broadcast();
+  } else if (mode === "guest" && hostConn && hostConn.open) {
+    hostConn.send({ type: "intent", intent: msg });
+  } else {
+    /* ホーム（部屋の外）：自分の画面だけで試せる */
+    showChatPop((ui.name || "").trim() || "あなた", kind, key, true);
+  }
+}
+function showChatPop(name, kind, key, mine) {
+  var stamp = kind === "stamp" ? STAMP_MAP[key] : null;
+  var phrase = kind === "phrase" ? PHRASE_MAP[key] : null;
+  if (!stamp && !phrase) return;
+  if (typeof cutinShowing !== "undefined" && cutinShowing) {
+    /* カットイン中は後ろに回して、終わってから出す */
+    setTimeout(function () { showChatPop(name, kind, key, mine); }, 450);
+    return;
+  }
+  var layer = document.getElementById("chat-layer");
+  if (!layer) return;
+  while (layer.children.length >= 3) layer.removeChild(layer.firstChild);
+  chatPopSeq++;
+  var rots = [-2.4, -1.2, 1.6, 2.6], dxs = [-18, 14, -8, 20];
+  var pop = document.createElement("div");
+  pop.className = "chat-pop" + (mine ? " mine" : "");
+  pop.style.setProperty("--cp-rot", rots[chatPopSeq % 4] + "deg");
+  pop.style.setProperty("--cp-dx", dxs[chatPopSeq % 4] + "px");
+  pop.innerHTML = '<div class="cp-name">' + esc(name) + "</div>" +
+    (stamp
+      ? '<div class="cp-art">' + stamp.svg + '</div><div class="cp-label">' + esc(stamp.label) + "</div>"
+      : '<div class="cp-text">' + esc(phrase.text) + "</div>");
+  layer.appendChild(pop);
+  playSfx(stamp ? "stamp" : "phrase");
+  ui.chatHistory.push({ name: name, kind: kind, key: key });
+  if (ui.chatHistory.length > 8) ui.chatHistory = ui.chatHistory.slice(-8);
+  updateChatHistory();
+  setTimeout(function () { pop.classList.add("out"); }, 2300);
+  setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 2680);
+}
+function updateChatHistory() {
+  var box = document.getElementById("chat-history");
+  var list = document.getElementById("chat-history-list");
+  if (!box || !list) return;
+  if (!ui.chatHistory.length) { box.style.display = "none"; list.innerHTML = ""; return; }
+  box.style.display = "";
+  list.innerHTML = ui.chatHistory.slice(-5).reverse().map(function (c) {
+    var body = c.kind === "stamp"
+      ? "スタンプ「" + esc(STAMP_MAP[c.key] ? STAMP_MAP[c.key].label : c.key) + "」"
+      : esc(PHRASE_MAP[c.key] ? PHRASE_MAP[c.key].text : c.key);
+    return '<div><span class="ch-name">' + esc(c.name) + "</span>：" + body + "</div>";
+  }).join("");
+}
+(function bindChat() {
+  var fab = document.getElementById("chat-fab");
+  var tray = document.getElementById("chat-tray");
+  if (fab) fab.addEventListener("click", function () { toggleChatTray(); });
+  if (tray) tray.addEventListener("click", function (ev) {
+    if (ev.target.id === "chat-close") { toggleChatTray(false); return; }
+    var btn = ev.target.closest ? ev.target.closest("[data-chat-kind]") : null;
+    if (!btn || btn.disabled) return;
+    sendChat(btn.getAttribute("data-chat-kind"), btn.getAttribute("data-chat-key"));
+  });
+  document.addEventListener("pointerdown", function (ev) {
+    if (!tray || !tray.classList.contains("open")) return;
+    if (ev.target.closest && ev.target.closest("#chat-tray, #chat-fab")) return;
+    toggleChatTray(false);
+  });
+  buildChatTray();
+})();
+
 /* ================= 初期化 ================= */
 (function init() {
   ui.name = lsGet("soku-name") || "";
@@ -3768,6 +4032,10 @@ function closeCutin() {
       "  第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／",
       "  フラッシュ／衝撃波の演出もWebAudio生成のオリジナル音で付きます。",
       "  BGMと効果音は画面下で別々にON/OFF・音量調整できます。",
+      "- 右下の「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・",
+      "  骸骨・爪・三日月のオリジナル絵柄）と定型文（「ヒーホー！」など）を",
+      "  送れます。送信者の名前付きで全員の画面に大きく表示され、",
+      "  連打防止のクールダウン付きです。ロビーでも対戦中でも使えます。",
       "- 非公式ファンメイドです。カードの名前の組み合わせ・数値・見た目は",
       "  オリジナル設計で、公式製品の素材は使っていません。", ""
     ];
