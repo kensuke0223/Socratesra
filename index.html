@@ -219,6 +219,57 @@
   #bgm-bar .bgm-hint { font-size: 11px; font-weight: 700; color: #ffd9dc; white-space: nowrap; }
   @media (max-width: 480px) { #bgm-bar .bgm-hint { display: none; } #bgm-bar input[type=range] { width: 64px; } }
   body { padding-bottom: calc(84px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  /* 音声バー：BGMと効果音を別々に調整 */
+  #bgm-bar { flex-wrap: wrap; justify-content: center; row-gap: 4px; width: max-content; }
+  @media (max-width: 560px) {
+    #bgm-bar { gap: 6px; padding: 5px 8px; }
+    #bgm-bar input[type=range] { width: 50px; }
+    #bgm-bar button { padding: 6px 9px; font-size: 13px; }
+    #bgm-bar .vol-lab { display: none; }
+    body { padding-bottom: calc(112px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
+  }
+
+  /* 勝敗の手触り：フラッシュ・衝撃波・斬撃・画面の揺れ */
+  #fx-layer { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+  .fx-flash { position: absolute; inset: 0; opacity: 0; animation: fxFlash .45s ease-out both; }
+  @keyframes fxFlash { 0% { opacity: var(--fx-op, .4); } 100% { opacity: 0; } }
+  .fx-ring { position: absolute; left: 50%; top: 46%; width: 130px; height: 130px; margin: -65px 0 0 -65px;
+    border: 7px solid #fff; border-radius: 50%; opacity: 0;
+    animation: fxRing .72s cubic-bezier(.16,.8,.3,1) both; }
+  @keyframes fxRing { 0% { transform: scale(.22); opacity: .95; } 100% { transform: scale(4.4); opacity: 0; } }
+  .fx-slash { position: absolute; left: -12%; right: -12%; top: 44%; height: 11px; background: #fff;
+    opacity: 0; box-shadow: 0 0 26px rgba(255,255,255,.85); animation: fxSlash .38s ease-out both; }
+  @keyframes fxSlash { 0% { transform: translateX(-55%) rotate(var(--fx-rot, -14deg)); opacity: .95; }
+    100% { transform: translateX(55%) rotate(var(--fx-rot, -14deg)); opacity: 0; } }
+  #app.fx-shake-sm { animation: fxShakeSm .38s ease-out; }
+  @keyframes fxShakeSm { 0%,100% { transform: none; } 12% { transform: translate(-6px,3px); }
+    28% { transform: translate(5px,-4px); } 44% { transform: translate(-4px,-2px); }
+    60% { transform: translate(4px,3px); } 76% { transform: translate(-2px,1px); } 90% { transform: translate(1px,-1px); } }
+  #app.fx-shake-lg { animation: fxShakeLg .55s ease-out; }
+  @keyframes fxShakeLg { 0%,100% { transform: none; } 10% { transform: translate(-13px,7px) rotate(-.6deg); }
+    24% { transform: translate(11px,-9px) rotate(.5deg); } 38% { transform: translate(-9px,-5px); }
+    52% { transform: translate(8px,6px) rotate(.3deg); } 66% { transform: translate(-5px,2px); }
+    82% { transform: translate(3px,-2px); } }
+  #app.fx-shake-win { animation: fxShakeWin .52s cubic-bezier(.16,1.4,.3,1); }
+  @keyframes fxShakeWin { 0% { transform: none; } 32% { transform: translateY(-11px) scale(1.012); }
+    58% { transform: translateY(3px); } 80% { transform: translateY(-4px); } 100% { transform: none; } }
+  #app.fx-shake-lose { animation: fxShakeLose .72s ease-out; }
+  @keyframes fxShakeLose { 0% { transform: none; filter: none; }
+    30% { transform: translateY(9px); filter: grayscale(.75) brightness(.72); }
+    62% { transform: translateY(5px); filter: grayscale(.45) brightness(.85); }
+    100% { transform: none; filter: none; } }
+  .grail.fx-pop { animation: grailPop .62s cubic-bezier(.16,1.4,.3,1); }
+  @keyframes grailPop { 0% { transform: rotate(-2.4deg) scale(.9); } 45% { transform: rotate(.4deg) scale(1.07); }
+    100% { transform: rotate(-.6deg) scale(1); } }
+  .event-banner.fx-hit { animation: bannerHit .5s cubic-bezier(.16,1.3,.3,1); }
+  @keyframes bannerHit { 0% { transform: scale(.965) rotate(-.7deg); } 45% { transform: scale(1.02) rotate(.4deg); }
+    100% { transform: none; } }
+  .sfx-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 8px 0 2px; }
+  .sfx-grid button { min-height: 38px; padding: 6px 14px; font-size: 13px; }
+  @media (prefers-reduced-motion: reduce) {
+    .fx-flash, .fx-ring, .fx-slash, #app.fx-shake-sm, #app.fx-shake-lg,
+    #app.fx-shake-win, #app.fx-shake-lose, .grail.fx-pop, .event-banner.fx-hit { animation: none; }
+  }
 
   /* 目線カットイン（横長の帯・両目だけのクローズアップ） */
   #cutin { position: fixed; inset: 0; z-index: 80; display: none; overflow: hidden; cursor: pointer;
@@ -406,12 +457,15 @@
     <button type="button" class="btn-gold gh-close" id="gh-close-guide">閉じる</button>
   </div>
 </div>
-<div id="bgm-bar" aria-label="BGMコントロール">
+<div id="bgm-bar" aria-label="音声コントロール">
   <button type="button" class="btn-gold" id="bgm-toggle">♪ BGM ON</button>
-  <span class="bgm-vol">音量 <input type="range" id="bgm-volume" min="0" max="100" value="55" aria-label="BGM音量"></span>
-  <span class="bgm-hint" id="bgm-hint">画面タップで再生開始</span>
+  <span class="bgm-vol"><span class="vol-lab">BGM</span> <input type="range" id="bgm-volume" min="0" max="100" value="55" aria-label="BGM音量"></span>
+  <button type="button" class="btn-plain" id="sfx-toggle">効果音 ON</button>
+  <span class="bgm-vol"><span class="vol-lab">効果音</span> <input type="range" id="sfx-volume" min="0" max="100" value="80" aria-label="効果音音量"></span>
+  <span class="bgm-hint" id="bgm-hint">画面タップで音声開始</span>
 </div>
 <div id="cutin" role="dialog" aria-label="召喚カットイン（目線）"></div>
+<div id="fx-layer" aria-hidden="true"></div>
 <div id="app"></div>
 <script>
 "use strict";
@@ -1497,6 +1551,7 @@ function esc(s) {
 var S = null; // authoritative state (host only)
 var eventSeq = 0;
 var hallSeq = 0;
+var takeSeq = 0;
 
 function log(text) {
   S.log.push({ t: Date.now(), text: text });
@@ -1512,7 +1567,7 @@ function newRoomState(code, hostName, hostToken) {
     players: [{ name: hostName, token: hostToken, isCpu: false, connected: true, hand: [], hall: [] }],
     deck: [], discard: [], grails: [], turn: 0, stage: "action",
     attacker: null, pendingTake: null, ww3: null,
-    lastEvent: null, log: [], winner: null, summonSeq: 0, lastSummon: null, lastHall: null
+    lastEvent: null, log: [], winner: null, summonSeq: 0, lastSummon: null, lastHall: null, lastTake: null
   };
 }
 
@@ -1564,7 +1619,7 @@ function startGame() {
   S.deck = shuffle(DECK_IDS);
   S.discard = [];
   S.grails = shuffle(GRAIL_TYPES);
-  S.winner = null; S.attacker = null; S.pendingTake = null; S.ww3 = null; S.lastEvent = null; S.lastSummon = null; S.lastHall = null;
+  S.winner = null; S.attacker = null; S.pendingTake = null; S.ww3 = null; S.lastEvent = null; S.lastSummon = null; S.lastHall = null; S.lastTake = null;
   S.players.forEach(function (p) { p.hand = []; p.hall = []; });
   S.players.forEach(function (p) { drawCards(p, 7); });
   // 最初の手札に第三次世界大戦があれば引き直し
@@ -1822,6 +1877,7 @@ function applyIntent(idx, msg) {
     if (S.stage !== "take" || !S.attacker || idx !== S.attacker.idx || !S.pendingTake) return false;
     if (S.pendingTake.parts.indexOf(msg.cardId) < 0) return false;
     p.hand.push(msg.cardId);
+    S.lastTake = { id: ++takeSeq, idx: idx, cardId: msg.cardId };
     S.pendingTake.parts.forEach(function (id) { if (id !== msg.cardId) S.discard.push(id); });
     if (S.pendingTake.equip) S.discard.push(S.pendingTake.equip);
     log("" + p.name + " は「" + CARDS[msg.cardId].frag + "」(" + CARDS[msg.cardId].origin + ")を手に入れた");
@@ -1933,6 +1989,7 @@ function makeView(me) {
     pendingTake: S.pendingTake,
     ww3Submitted: S.ww3 ? S.players.map(function (_, i) { return i in S.ww3.subs; }) : null,
     lastEvent: S.lastEvent, lastSummon: S.lastSummon || null, lastHall: S.lastHall || null,
+    lastTake: S.lastTake || null,
     log: S.log.slice(-40),
     winner: S.winner
   };
@@ -1952,7 +2009,9 @@ var ui = {
   sel: { right: null, torso: null, left: null, equip: null },
   exchangeMode: false, keepSel: null,
   showRules: false, dismissedEvent: 0, copied: "", seenSummonSeq: null,
-  demoComplete: false, dismissedHall: 0, seenHallSeq: null
+  demoComplete: false, dismissedHall: 0, seenHallSeq: null,
+  fxBaseline: false, seenEventId: 0, seenTakeId: 0,
+  prevStage: null, prevPhase: null, prevGrailKey: null, prevHandCount: 0
 };
 
 function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -2032,6 +2091,9 @@ function createRoom(resumeState) {
     mode = "host";
     if (resumeState) {
       S = resumeState.state;
+      if (S.lastEvent) eventSeq = Math.max(eventSeq, S.lastEvent.id || 0);
+      if (S.lastHall) hallSeq = Math.max(hallSeq, S.lastHall.id || 0);
+      if (S.lastTake) takeSeq = Math.max(takeSeq, S.lastTake.id || 0);
       S.players.forEach(function (p, i) { if (i > 0 && !p.isCpu) p.connected = false; });
       log("ホストが再接続した。部屋を再開するよ");
     } else {
@@ -2266,13 +2328,18 @@ function homeHtml() {
     (ui.demoComplete ? "上半身に戻す" : "脚を付けて完成形を見る") + "</button>" +
     '<button class="btn-plain" data-action="demo-cutin">召喚カットインを見る</button>' +
     '<button class="btn-plain" data-action="demo-hall">殿堂入りカットインを見る</button></div>' +
+    '<div class="note" style="margin-top:14px">効果音と演出の試聴（画面下でBGMと別にON/OFF・音量調整できるよ）</div>' +
+    '<div class="sfx-grid">' +
+    SFX_DEMOS.map(function (d) {
+      return '<button class="btn-plain" data-action="demo-sfx" data-id="' + d[0] + '">' + d[1] + "</button>";
+    }).join("") + "</div>" +
     '<div class="note" style="margin-top:12px">部位カード（胴体＝頭・体幹部、右腕／左腕＝爪腕だけ）</div>' +
     '<div class="cards">' +
     SAMPLE_SUMMON.parts.map(function (id) { return cardHtml(id, { small: true }); }).join("") +
     cardHtml(SAMPLE_SUMMON.equip, { small: true }) + "</div>" +
     '<div class="note" style="margin-top:10px">召喚カットイン（目線だけの帯）</div>' +
     '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループで、画面下のボタンで再生／停止できるよ。</p>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。</p>' +
     '<div class="note" style="margin-top:10px">悪魔たち（種族別・人間ではない異形の姿）</div>' +
     '<div class="cards">' +
     ["fig2-torso", "fig25-torso", "fig9-torso", "fig13-torso", "fig6-torso", "fig23-torso", "god-torso"]
@@ -2575,7 +2642,8 @@ function rulesHtml() {
     "<li>山札が尽きたら捨て札を切り直す</li>" +
     "<li>カードの<b>アルカナ・種族・属性</b>（隠者／夜魔／念 など）と悪魔の絵柄は雰囲気の演出で、勝敗には影響しないよ</li>" +
     "<li>部位カードの絵柄は、胴体＝頭・体幹部、右腕／左腕＝爪腕だけ。召喚すると3枚がつながって脚を除いた上半身の1枚絵になり、殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ</li>" +
-    "<li>召喚・迎撃時は悪魔の目線だけの横長カットインが出るよ（タップでスキップ）。カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳の悪魔イラストで、種族ごとに姿が変わるよ。BGMは画面下のボタンで再生／停止・音量調整できるよ</li></ul>" +
+    "<li>召喚・迎撃時は悪魔の目線だけの横長カットインが出るよ（タップでスキップ）。カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳の悪魔イラストで、種族ごとに姿が変わるよ</li>" +
+    "<li>効果音（召喚・迎撃・衝突・勝ち／負け／引き分け・カードを奪う・殿堂入りファンファーレ・優勝・カードを引く／選ぶ／決定／キャンセル・第三次世界大戦の警報・聖杯決定）と、勝敗に合わせた画面の揺れ／フラッシュ／衝撃波の演出が付くよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。ホームの試聴ボタンでも聞けるよ</li></ul>" +
     "<h3>オンラインの仕組み</h3><ul>" +
     "<li>ホストのブラウザが部屋を管理するP2P方式。対戦中はホストのタブを開いたままにしてね</li>" +
     "<li>接続が切れても、同じ端末・同じブラウザから再参加すれば席に戻れるよ</li>" +
@@ -2586,6 +2654,7 @@ function rulesHtml() {
 }
 
 function render() {
+  if (!view) resetFxTrackers();
   var app = document.getElementById("app");
   var nameEl = document.getElementById("name-input");
   if (nameEl) ui.name = nameEl.value;
@@ -2614,14 +2683,17 @@ function render() {
       showCutin({ parts: ls.parts, equip: ls.equip }, label, who);
     }
     var lh = view.lastHall;
+    var hallQueued = false;
     if (ui.seenHallSeq === null) {
       ui.seenHallSeq = lh ? lh.id : 0;
       if (lh) ui.dismissedHall = lh.id;
     } else if (lh && lh.id > ui.seenHallSeq) {
       ui.seenHallSeq = lh.id;
+      hallQueued = true;
       var hwho = view.players[lh.idx] ? view.players[lh.idx].name : "";
       showCutin(lh.summon, "HALL OF FAME!", hwho, true);
     }
+    detectViewFx(view, hallQueued);
   }
 }
 
@@ -2643,7 +2715,20 @@ document.addEventListener("click", function (ev) {
   if (!el) return;
   var action = el.getAttribute("data-action");
   var id = el.getAttribute("data-id");
-  if (action === "demo-cutin") { startBgm(); showCutin(SAMPLE_SUMMON, "SUMMON!", "プレビュー"); }
+  /* 操作音（召喚・勝敗などの本編の音はビュー変化側で鳴る） */
+  var CLICK_SFX = {
+    "unselect": "deselect", "keep": "select", "exchange-mode": "select",
+    "cancel-exchange": "cancel", "confirm-exchange": "decide", "pass": "cancel",
+    "confirm-summon": "decide", "choose-opp": "decide", "take": "decide",
+    "create": "decide", "join": "decide", "resume-host": "decide", "rejoin": "decide",
+    "start": "decide", "rematch": "decide", "add-cpu": "select", "remove-player": "cancel",
+    "rules": "select", "close-rules": "cancel", "close-rules-bg": "cancel",
+    "copy-code": "select", "copy-link": "select", "demo-toggle": "select",
+    "dismiss-event": "cancel", "dismiss-hall": "cancel", "leave": "cancel"
+  };
+  if (CLICK_SFX[action]) playSfx(CLICK_SFX[action]);
+  if (action === "demo-sfx") { demoSfx(id); }
+  else if (action === "demo-cutin") { startBgm(); showCutin(SAMPLE_SUMMON, "SUMMON!", "プレビュー"); }
   else if (action === "demo-toggle") { ui.demoComplete = !ui.demoComplete; render(); }
   else if (action === "demo-hall") { startBgm(); showCutin(SAMPLE_SUMMON, "HALL OF FAME!", "プレビュー", true); }
   else if (action === "dismiss-hall") {
@@ -2687,8 +2772,9 @@ document.addEventListener("click", function (ev) {
   else if (action === "pick") {
     var c = CARDS[id];
     if (c && c.type !== "event") {
-      ui.sel[c.type] = ui.sel[c.type] === id ? null : id;
-      sfxSelect();
+      var turningOff = ui.sel[c.type] === id;
+      ui.sel[c.type] = turningOff ? null : id;
+      playSfx(turningOff ? "deselect" : "select");
       render();
     }
   }
@@ -2729,8 +2815,11 @@ document.addEventListener("keydown", function (ev) {
    コードは Dm → Dm → B♭ → A7（ループ頭へ引っ張る進行）。
    バトル中は16分ハット・追加キック・ブラス増し・リードのオクターブ
    重ねでさらに盛り上がる。既存曲は使っていない。 */
-var audioCtx = null, musicGain = null, sfxGain = null, noiseBuf = null, musicDelay = null;
+var audioCtx = null, musicGain = null, sfxGain = null, noiseBuf = null, musicDelay = null, sfxDelay = null;
 var bgmEnabled = true, bgmPlaying = false, bgmTimer = null;
+var sfxEnabled = true, userGestured = false;
+var sfxLog = [];
+try { window.__sokuSfxLog = sfxLog; } catch (e) {}
 var bgmStep = 0, bgmNextTime = 0, bgmLoopCount = 0, bgmBattle = false;
 var BGM_BPM = 152;
 /* bass: 16分ごとのルートからの半音オフセット（nullは休符）。各小節で駆け上がる */
@@ -2769,8 +2858,16 @@ function ensureAudio() {
   musicDelay.connect(damp); damp.connect(fb); fb.connect(musicDelay);
   damp.connect(wet); wet.connect(musicGain);
   sfxGain = audioCtx.createGain();
-  sfxGain.gain.value = 0.9;
+  sfxGain.gain.value = sfxVolumeValue();
   sfxGain.connect(comp);
+  /* 効果音用の軽い残響（ファンファーレや鐘に奥行きを付ける） */
+  sfxDelay = audioCtx.createDelay(1);
+  sfxDelay.delayTime.value = 0.27;
+  var sfb = audioCtx.createGain(); sfb.gain.value = 0.24;
+  var swet = audioCtx.createGain(); swet.gain.value = 0.14;
+  var sdamp = audioCtx.createBiquadFilter(); sdamp.type = "lowpass"; sdamp.frequency.value = 2600;
+  sfxDelay.connect(sdamp); sdamp.connect(sfb); sfb.connect(sfxDelay);
+  sdamp.connect(swet); swet.connect(sfxGain);
   noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
   var d = noiseBuf.getChannelData(0);
   for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -2967,7 +3064,7 @@ function updateBgmUi() {
   var btn = document.getElementById("bgm-toggle");
   var hint = document.getElementById("bgm-hint");
   if (btn) btn.textContent = bgmEnabled ? "♪ BGM ON" : "♪ BGM OFF";
-  if (hint) hint.textContent = !bgmEnabled ? "BGM停止中" : bgmPlaying ? "再生中" : "画面タップで再生開始";
+  if (hint) hint.textContent = !bgmEnabled ? "BGM停止中" : bgmPlaying ? "再生中" : "画面タップで音声開始";
 }
 function startBgm() {
   if (!bgmEnabled || bgmPlaying) { updateBgmUi(); return; }
@@ -2981,88 +3078,544 @@ function startBgm() {
   updateBgmUi();
 }
 function stopBgm() {
+  /* 効果音はBGMと独立なので、AudioContext自体は止めない */
   bgmPlaying = false;
   if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
-  if (audioCtx && audioCtx.state === "running") audioCtx.suspend();
   updateBgmUi();
 }
-/* 効果音 */
-function sfxSelect() {
-  if (!bgmPlaying || !audioCtx) return;
-  var t = audioCtx.currentTime;
-  var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-  o.type = "triangle";
-  o.frequency.setValueAtTime(880, t);
-  o.frequency.exponentialRampToValueAtTime(1320, t + 0.07);
-  g.gain.setValueAtTime(0.12, t);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-  o.connect(g); g.connect(sfxGain);
-  o.start(t); o.stop(t + 0.12);
+function unlockAudio() {
+  userGestured = true;
+  if (!ensureAudio()) return;
+  if (audioCtx.state !== "running") audioCtx.resume();
+  if (bgmEnabled && !bgmPlaying) startBgm();
 }
-function sfxSummon() {
-  if (!bgmPlaying || !audioCtx) return;
-  var t = audioCtx.currentTime;
-  /* 目線が開く瞬間の風切り＋ライザー */
+/* ================= 効果音（WebAudio生成・オリジナル） =================
+   既存ゲームの音源は使わず、発振器とノイズの合成だけで作る。
+   BGMと同じDmの世界観に寄せ、召喚＝上昇＋ブラスヒット、
+   迎撃＝金属の衝突、勝ち＝上昇ファンファーレ、負け＝下降、
+   殿堂入り／優勝＝ブラス＋鐘＋ティンパニのファンファーレ。 */
+function sfxVolumeValue() {
+  var el = document.getElementById("sfx-volume");
+  var v = el ? Number(el.value) : 80;
+  return Math.pow(v / 100, 1.6) * 1.15;
+}
+function sfxReady(name) {
+  if (!sfxEnabled) return false;
+  if (!ensureAudio()) return false;
+  if (audioCtx.state !== "running") {
+    /* 自動再生制限：ユーザー操作前は鳴らさず、操作後に開始する。
+       操作直後のresume待ちでは予約して、動き出したら鳴らす */
+    if (!userGestured) return false;
+    audioCtx.resume();
+  }
+  sfxLog.push(name);
+  if (sfxLog.length > 80) sfxLog.shift();
+  return true;
+}
+function sfxOut(echo) {
+  var g = audioCtx.createGain();
+  g.connect(sfxGain);
+  if (echo && sfxDelay) {
+    var send = audioCtx.createGain(); send.gain.value = echo;
+    g.connect(send); send.connect(sfxDelay);
+  }
+  return g;
+}
+function sfxTone(o) {
+  var t = audioCtx.currentTime + (o.at || 0);
+  var osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = o.type || "sine";
+  osc.frequency.setValueAtTime(Math.max(20, o.f0), t);
+  if (o.f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.f1), t + (o.fDur || o.dur));
+  if (o.detune) osc.detune.value = o.detune;
+  var attack = o.attack || 0.008;
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(o.vel, t + attack);
+  if (o.hold) g.gain.linearRampToValueAtTime(o.vel * 0.72, t + o.dur * 0.6);
+  g.gain.exponentialRampToValueAtTime(0.0008, t + o.dur);
+  var node = osc;
+  if (o.filter) {
+    var f = audioCtx.createBiquadFilter();
+    f.type = o.filterType || "lowpass"; f.Q.value = o.q || 0.8;
+    f.frequency.setValueAtTime(o.filter, t);
+    if (o.filter1) f.frequency.exponentialRampToValueAtTime(o.filter1, t + o.dur);
+    osc.connect(f); node = f;
+  }
+  node.connect(g); g.connect(sfxOut(o.echo));
+  osc.start(t); osc.stop(t + o.dur + 0.05);
+}
+function sfxNoise(o) {
+  var t = audioCtx.currentTime + (o.at || 0);
   var src = audioCtx.createBufferSource(), g = audioCtx.createGain(), f = audioCtx.createBiquadFilter();
   src.buffer = noiseBuf; src.loop = true;
-  f.type = "bandpass"; f.Q.value = 1.6;
-  f.frequency.setValueAtTime(320, t);
-  f.frequency.exponentialRampToValueAtTime(5200, t + 0.3);
+  f.type = o.filterType || "bandpass"; f.Q.value = o.q || 0.9;
+  f.frequency.setValueAtTime(o.f0 || 1000, t);
+  if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, t + o.dur);
   g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(0.5, t + 0.28);
-  g.gain.exponentialRampToValueAtTime(0.001, t + 0.52);
-  src.connect(f); f.connect(g); g.connect(sfxGain);
-  src.start(t); src.stop(t + 0.58);
-  /* 決めのブラスヒット＋キック＋クラッシュ */
-  var hit = t + 0.28;
-  [50, 62, 65, 69, 74].forEach(function (m, i) {
+  g.gain.exponentialRampToValueAtTime(o.vel, t + (o.attack || 0.01));
+  g.gain.exponentialRampToValueAtTime(0.0008, t + o.dur);
+  src.connect(f); f.connect(g); g.connect(sfxOut(o.echo));
+  src.start(t, Math.random() * 0.6); src.stop(t + o.dur + 0.05);
+}
+/* ブラスの束（デチューン鋸波＋フィルタの開閉） */
+function sfxBrass(notes, at, dur, vel) {
+  notes.forEach(function (m) {
     [-6, 6].forEach(function (det) {
-      var o = audioCtx.createOscillator(), og = audioCtx.createGain(), of = audioCtx.createBiquadFilter();
-      o.type = i === 0 ? "sine" : "sawtooth";
-      o.frequency.value = midiHz(m); o.detune.value = det;
-      of.type = "lowpass";
-      of.frequency.setValueAtTime(3200, hit);
-      of.frequency.exponentialRampToValueAtTime(800, hit + 0.9);
-      og.gain.setValueAtTime(0, hit);
-      og.gain.linearRampToValueAtTime(i === 0 ? 0.55 : 0.1, hit + 0.016);
-      og.gain.exponentialRampToValueAtTime(0.001, hit + 1.1);
-      o.connect(of); of.connect(og); og.connect(sfxGain);
-      o.start(hit); o.stop(hit + 1.16);
+      sfxTone({ type: "sawtooth", f0: midiHz(m), detune: det, at: at, dur: dur, vel: vel,
+        attack: 0.016, hold: true, filter: 2900, filter1: 850, q: 1.2, echo: 0.35 });
     });
   });
-  var ko = audioCtx.createOscillator(), kg = audioCtx.createGain();
-  ko.type = "sine";
-  ko.frequency.setValueAtTime(170, hit);
-  ko.frequency.exponentialRampToValueAtTime(42, hit + 0.14);
-  kg.gain.setValueAtTime(0.85, hit);
-  kg.gain.exponentialRampToValueAtTime(0.001, hit + 0.24);
-  ko.connect(kg); kg.connect(sfxGain);
-  ko.start(hit); ko.stop(hit + 0.28);
-  var cs = audioCtx.createBufferSource(), cg = audioCtx.createGain(), cf = audioCtx.createBiquadFilter();
-  cs.buffer = noiseBuf; cs.loop = true;
-  cf.type = "highpass"; cf.frequency.value = 5800;
-  cg.gain.setValueAtTime(0.24, hit);
-  cg.gain.exponentialRampToValueAtTime(0.0008, hit + 0.8);
-  cs.connect(cf); cf.connect(cg); cg.connect(sfxGain);
-  cs.start(hit, 0.2); cs.stop(hit + 0.85);
+}
+function sfxBell(midi, at, vel) {
+  [[1, 1], [2.02, 0.55], [2.94, 0.3], [4.2, 0.15]].forEach(function (p) {
+    sfxTone({ type: "sine", f0: midiHz(midi) * p[0], at: at, dur: 1.5, vel: vel * p[1], attack: 0.004, echo: 0.5 });
+  });
+}
+function sfxClang(at, vel, base) {
+  [[1, 0.5, 0.55], [2.76, 0.34, 0.4], [5.4, 0.22, 0.26], [8.9, 0.13, 0.16]].forEach(function (p) {
+    sfxTone({ type: "triangle", f0: base * p[0], at: at, dur: p[2], vel: vel * p[1], attack: 0.003, echo: 0.3 });
+  });
+  sfxNoise({ at: at, dur: 0.18, vel: vel * 0.35, filterType: "highpass", f0: 6200, attack: 0.003 });
+}
+function sfxBoom(at, vel) {
+  sfxTone({ type: "sine", f0: 162, f1: 40, fDur: 0.16, at: at, dur: 0.42, vel: vel, attack: 0.004 });
+  sfxNoise({ at: at, dur: 0.3, vel: vel * 0.4, filterType: "lowpass", f0: 900, f1: 160, attack: 0.004 });
+}
+function sfxCrash(at, vel) {
+  sfxNoise({ at: at, dur: 0.85, vel: vel, filterType: "highpass", f0: 5600, attack: 0.004, echo: 0.3 });
+  sfxNoise({ at: at, dur: 0.45, vel: vel * 0.55, filterType: "bandpass", f0: 9200, q: 1.4, attack: 0.004 });
+}
+function sfxTimpani(at, vel, midi) {
+  var m = midi || 38;
+  sfxTone({ type: "sine", f0: midiHz(m) * 1.5, f1: midiHz(m), fDur: 0.09,
+    at: at, dur: 0.55, vel: vel, attack: 0.005 });
+  sfxNoise({ at: at, dur: 0.12, vel: vel * 0.22, filterType: "lowpass", f0: 1400, attack: 0.004 });
+}
+function sfxTimpaniRoll(at, dur, vel) {
+  var n = Math.max(4, Math.round(dur / 0.055));
+  for (var i = 0; i < n; i++) {
+    sfxTimpani(at + i * 0.055, vel * (0.45 + 0.55 * i / n), 38 + (i % 2) * 7);
+  }
+}
+function playSfx(name, arg) {
+  if (!sfxReady(name)) return;
+  switch (name) {
+    case "select":
+      sfxTone({ type: "triangle", f0: 880, f1: 1320, at: 0, dur: 0.1, vel: 0.13 });
+      break;
+    case "deselect":
+      sfxTone({ type: "triangle", f0: 760, f1: 500, at: 0, dur: 0.11, vel: 0.11 });
+      break;
+    case "decide":
+      sfxTone({ type: "triangle", f0: 660, at: 0, dur: 0.08, vel: 0.16 });
+      sfxTone({ type: "triangle", f0: 990, at: 0.06, dur: 0.16, vel: 0.18, echo: 0.25 });
+      sfxNoise({ at: 0, dur: 0.04, vel: 0.07, filterType: "highpass", f0: 4200, attack: 0.003 });
+      break;
+    case "cancel":
+      sfxTone({ type: "triangle", f0: 520, f1: 320, at: 0, dur: 0.16, vel: 0.13 });
+      break;
+    case "draw": {
+      var n = Math.max(1, Math.min(3, arg || 1));
+      for (var i = 0; i < n; i++) {
+        sfxNoise({ at: i * 0.09, dur: 0.13, vel: 0.16, f0: 750, f1: 2700, q: 1.3, attack: 0.02 });
+        sfxTone({ type: "sine", f0: 1180, f1: 1560, at: i * 0.09 + 0.05, dur: 0.07, vel: 0.045 });
+      }
+      break;
+    }
+    case "summon":
+      /* 目線が開く瞬間（0.28秒）へ向けた上昇＋衝撃 */
+      sfxNoise({ at: 0, dur: 0.52, vel: 0.42, f0: 320, f1: 5400, q: 1.6, attack: 0.27 });
+      sfxTone({ type: "sawtooth", f0: midiHz(50), f1: midiHz(74), fDur: 0.28, at: 0, dur: 0.34,
+        vel: 0.07, attack: 0.2, filter: 1800, filter1: 3600 });
+      sfxBoom(0.28, 0.8);
+      sfxBrass([50, 62, 65, 69, 74], 0.28, 1.05, 0.085);
+      sfxCrash(0.28, 0.2);
+      sfxBell(86, 0.34, 0.07);
+      break;
+    case "counter":
+      /* 迎撃：金属の衝突で割り込み、短いブラスで押し返す */
+      sfxClang(0, 0.62, 545);
+      sfxNoise({ at: 0, dur: 0.3, vel: 0.3, f0: 4200, f1: 700, q: 1.5, attack: 0.015 });
+      sfxBoom(0.16, 0.62);
+      sfxBrass([57, 62, 65, 69, 77], 0.16, 0.62, 0.08);
+      sfxCrash(0.16, 0.15);
+      break;
+    case "clash":
+      sfxNoise({ at: 0, dur: 0.22, vel: 0.34, f0: 5200, f1: 900, q: 1.4, attack: 0.012 });
+      sfxClang(0.03, 0.85, 418);
+      sfxBoom(0.03, 0.95);
+      sfxNoise({ at: 0.03, dur: 0.4, vel: 0.42, filterType: "lowpass", f0: 3200, f1: 220, attack: 0.005 });
+      sfxBrass([50, 56, 62], 0.03, 0.34, 0.055);
+      break;
+    case "win":
+      [74, 77, 81, 86].forEach(function (m, i) { sfxBrass([m], i * 0.11, 0.34, 0.11); });
+      sfxTimpani(0, 0.4, 38); sfxTimpani(0.44, 0.55, 45);
+      sfxBrass([62, 69, 74, 77, 86], 0.44, 0.85, 0.08);
+      sfxCrash(0.44, 0.17);
+      sfxBell(89, 0.5, 0.08);
+      break;
+    case "lose":
+      [69, 65, 62].forEach(function (m, i) {
+        sfxTone({ type: "sawtooth", f0: midiHz(m), f1: midiHz(m) * 0.97, at: i * 0.27, dur: 0.5,
+          vel: 0.13, attack: 0.03, hold: true, filter: 950, filter1: 520, echo: 0.3 });
+      });
+      sfxBrass([50, 57, 62], 0.82, 1.0, 0.055);
+      sfxBoom(0.82, 0.4);
+      break;
+    case "draw-result":
+      [0, 0.24].forEach(function (at) {
+        sfxTone({ type: "square", f0: midiHz(65), at: at, dur: 0.2, vel: 0.09,
+          attack: 0.01, filter: 1400, filter1: 800, echo: 0.25 });
+      });
+      sfxNoise({ at: 0.48, dur: 0.3, vel: 0.12, filterType: "lowpass", f0: 1100, f1: 300, attack: 0.03 });
+      break;
+    case "neutral":
+      sfxBrass([62, 65, 69, 74], 0, 0.55, 0.075);
+      sfxTimpani(0, 0.42, 38);
+      break;
+    case "steal":
+      sfxNoise({ at: 0, dur: 0.2, vel: 0.3, f0: 900, f1: 4600, q: 1.8, attack: 0.05 });
+      [86, 89, 93, 98].forEach(function (m, i) {
+        sfxTone({ type: "sine", f0: midiHz(m), at: 0.08 + i * 0.055, dur: 0.34, vel: 0.1, echo: 0.45 });
+      });
+      sfxTone({ type: "sine", f0: 520, f1: 920, at: 0.16, dur: 0.14, vel: 0.14 });
+      break;
+    case "hall":
+      /* 殿堂入りファンファーレ */
+      sfxTimpaniRoll(0, 0.44, 0.34);
+      [74, 77, 81, 86].forEach(function (m, i) { sfxBrass([m], 0.06 + i * 0.15, 0.42, 0.115); });
+      sfxBrass([62, 69, 74, 81, 86], 0.66, 1.15, 0.085);
+      sfxCrash(0.66, 0.2); sfxBoom(0.66, 0.55);
+      [81, 86, 89].forEach(function (m, i) { sfxBrass([m], 1.32 + i * 0.13, 0.4, 0.1); });
+      sfxBrass([62, 69, 74, 77, 86, 89], 1.72, 1.5, 0.085);
+      sfxCrash(1.72, 0.18); sfxTimpani(1.72, 0.6, 45);
+      [86, 89, 93].forEach(function (m, i) { sfxBell(m, 0.72 + i * 0.16, 0.085); });
+      sfxBell(98, 1.8, 0.09);
+      break;
+    case "champion":
+      /* 優勝ファンファーレ（殿堂入りより大きく長く） */
+      sfxTimpaniRoll(0, 0.6, 0.42);
+      sfxCrash(0.6, 0.22); sfxBoom(0.6, 0.7);
+      sfxBrass([62, 65, 69, 74], 0.6, 0.5, 0.09);
+      sfxBrass([58, 62, 65, 70], 1.06, 0.5, 0.09);
+      sfxBrass([57, 61, 64, 69], 1.52, 0.5, 0.09);
+      [74, 77, 81, 86, 89, 93].forEach(function (m, i) { sfxBrass([m], 0.66 + i * 0.22, 0.44, 0.105); });
+      sfxBrass([62, 69, 74, 77, 86], 2.04, 0.95, 0.09);
+      sfxCrash(2.04, 0.2); sfxTimpani(2.04, 0.62, 45);
+      sfxTimpaniRoll(2.62, 0.4, 0.36);
+      sfxBrass([62, 69, 74, 77, 86, 93], 3.04, 1.7, 0.09);
+      sfxCrash(3.04, 0.22); sfxBoom(3.04, 0.65);
+      [86, 89, 93, 98].forEach(function (m, i) { sfxBell(m, 2.1 + i * 0.15, 0.085); });
+      sfxBell(101, 3.12, 0.09);
+      break;
+    case "ww3":
+      /* 警報風：二音サイレン＋低いうなり */
+      for (var k = 0; k < 6; k++) {
+        sfxTone({ type: "square", f0: k % 2 ? 554 : 740, at: k * 0.19, dur: 0.2, vel: 0.085,
+          attack: 0.015, filter: 1900, filter1: 1500, echo: 0.35 });
+      }
+      sfxNoise({ at: 0, dur: 1.25, vel: 0.22, filterType: "lowpass", f0: 170, f1: 90, attack: 0.08 });
+      sfxBoom(1.16, 0.5);
+      break;
+    case "grail":
+      [86, 81, 74].forEach(function (m, i) { sfxBell(m, i * 0.17, 0.11); });
+      [74, 81, 86, 89, 93].forEach(function (m, i) {
+        sfxTone({ type: "sine", f0: midiHz(m), at: 0.1 + i * 0.09, dur: 0.7, vel: 0.07, echo: 0.55 });
+      });
+      [62, 65, 69].forEach(function (m) {
+        sfxTone({ type: "triangle", f0: midiHz(m), at: 0.05, dur: 1.6, vel: 0.05, attack: 0.25, echo: 0.5 });
+      });
+      break;
+  }
 }
 
-(function bindBgm() {
+function updateSfxUi() {
+  var btn = document.getElementById("sfx-toggle");
+  if (btn) btn.textContent = sfxEnabled ? "効果音 ON" : "効果音 OFF";
+}
+(function bindAudio() {
   var btn = document.getElementById("bgm-toggle");
   var vol = document.getElementById("bgm-volume");
+  var sfxBtn = document.getElementById("sfx-toggle");
+  var sfxVol = document.getElementById("sfx-volume");
   if (btn) btn.addEventListener("click", function () {
     if (bgmEnabled && bgmPlaying) { bgmEnabled = false; stopBgm(); }
-    else { bgmEnabled = true; startBgm(); }
+    else { bgmEnabled = true; unlockAudio(); }
     updateBgmUi();
   });
   if (vol) vol.addEventListener("input", function () {
     if (musicGain && audioCtx) musicGain.gain.setTargetAtTime(bgmVolumeValue(), audioCtx.currentTime, 0.03);
   });
-  document.addEventListener("pointerdown", function () {
-    if (bgmEnabled && !bgmPlaying) startBgm();
+  if (sfxBtn) sfxBtn.addEventListener("click", function () {
+    sfxEnabled = !sfxEnabled;
+    updateSfxUi();
+    if (sfxEnabled) { unlockAudio(); playSfx("decide"); }
   });
+  if (sfxVol) sfxVol.addEventListener("input", function () {
+    if (sfxGain && audioCtx) sfxGain.gain.setTargetAtTime(sfxVolumeValue(), audioCtx.currentTime, 0.03);
+  });
+  /* 自動再生制限対策：最初のユーザー操作で音声を開始する */
+  document.addEventListener("pointerdown", unlockAudio);
+  document.addEventListener("keydown", unlockAudio);
   updateBgmUi();
+  updateSfxUi();
 })();
+
+/* ================= 勝敗の手触り（視覚演出＋検知） =================
+   ビューの変化（バトル結果・奪取・世界大戦・聖杯・優勝・手札の増加）を
+   検知して、効果音と画面の揺れ／フラッシュ／衝撃波を合わせる。
+   カットイン表示中は後ろに回し、終わってから順に流す。 */
+var SFX_DEMOS = [
+  ["summon", "召喚"], ["counter", "迎撃"], ["clash", "バトル衝突"],
+  ["win", "勝ち"], ["lose", "負け"], ["draw-result", "引き分け"],
+  ["steal", "カードを奪う"], ["hall", "殿堂入り"], ["champion", "優勝"],
+  ["draw", "カードを引く"], ["select", "選ぶ"], ["decide", "決定"],
+  ["cancel", "キャンセル"], ["ww3", "第三次世界大戦"], ["grail", "聖杯決定"]
+];
+function fxFlash(color, opacity, dur) {
+  var layer = document.getElementById("fx-layer");
+  if (!layer) return;
+  var d = document.createElement("div");
+  d.className = "fx-flash";
+  d.style.background = color;
+  d.style.setProperty("--fx-op", opacity);
+  d.style.animationDuration = dur + "ms";
+  layer.appendChild(d);
+  setTimeout(function () { d.remove(); }, dur + 80);
+}
+function fxRing(color, delay) {
+  var layer = document.getElementById("fx-layer");
+  if (!layer) return;
+  var d = document.createElement("div");
+  d.className = "fx-ring";
+  d.style.borderColor = color;
+  d.style.animationDelay = (delay || 0) + "ms";
+  layer.appendChild(d);
+  setTimeout(function () { d.remove(); }, (delay || 0) + 820);
+}
+function fxSlash(rot, top, delay) {
+  var layer = document.getElementById("fx-layer");
+  if (!layer) return;
+  var d = document.createElement("div");
+  d.className = "fx-slash";
+  d.style.setProperty("--fx-rot", rot + "deg");
+  d.style.top = top + "%";
+  d.style.animationDelay = (delay || 0) + "ms";
+  layer.appendChild(d);
+  setTimeout(function () { d.remove(); }, (delay || 0) + 480);
+}
+function fxShake(kind) {
+  var app = document.getElementById("app");
+  if (!app) return;
+  ["fx-shake-sm", "fx-shake-lg", "fx-shake-win", "fx-shake-lose"].forEach(function (c) {
+    app.classList.remove(c);
+  });
+  void app.offsetWidth;
+  app.classList.add("fx-shake-" + kind);
+  setTimeout(function () { app.classList.remove("fx-shake-" + kind); }, 780);
+}
+function fxClashFx() {
+  fxFlash("#ffffff", 0.5, 320);
+  setTimeout(function () { fxFlash("rgba(230,0,18,.55)", 0.55, 420); }, 70);
+  fxRing("#ffffff", 0);
+  fxRing("#e60012", 90);
+  fxSlash(-14, 42, 0);
+  fxSlash(11, 56, 70);
+  fxShake("lg");
+}
+function fxWinFx() {
+  fxFlash("rgba(255,214,10,.4)", 0.4, 520);
+  fxRing("#ffd60a", 0);
+  fxShake("win");
+}
+function fxLoseFx() {
+  fxFlash("rgba(18,28,84,.5)", 0.5, 680);
+  fxShake("lose");
+}
+function fxGoldFx() {
+  fxFlash("rgba(255,214,10,.32)", 0.32, 460);
+  fxRing("#ffd60a", 0);
+  fxShake("sm");
+}
+function fxAlarmFx() {
+  [0, 380, 760].forEach(function (at) {
+    setTimeout(function () { fxFlash("rgba(230,0,18,.42)", 0.42, 340); }, at);
+  });
+  fxShake("sm");
+}
+function fxGrailFx() {
+  fxFlash("rgba(255,240,200,.3)", 0.3, 720);
+  fxRing("#ffd60a", 60);
+  var g = document.querySelector(".grail");
+  if (g) {
+    g.classList.remove("fx-pop");
+    void g.offsetWidth;
+    g.classList.add("fx-pop");
+    setTimeout(function () { g.classList.remove("fx-pop"); }, 700);
+  }
+}
+function fxChampionFx() {
+  [0, 600, 1300, 2050, 3050].forEach(function (at, i) {
+    setTimeout(function () {
+      fxFlash("rgba(255,214,10,.42)", 0.42, 560);
+      fxRing(i % 2 ? "#ffffff" : "#ffd60a", 0);
+      fxRing("#e60012", 110);
+    }, at);
+  });
+  fxShake("win");
+  setTimeout(function () { fxShake("sm"); }, 2050);
+  setTimeout(function () { fxShake("win"); }, 3050);
+}
+/* 演出キュー：カットインの後ろに回して順番に流す */
+var fxQueue = [], fxRunning = false;
+function queueFx(fn, dur) {
+  fxQueue.push({ fn: fn, dur: dur || 700 });
+  runFxQueue();
+}
+function runFxQueue() {
+  if (fxRunning) return;
+  if (typeof cutinShowing !== "undefined" && (cutinShowing || cutinQueue.length)) return;
+  var item = fxQueue.shift();
+  if (!item) return;
+  fxRunning = true;
+  try { item.fn(); } catch (e) {}
+  setTimeout(function () { fxRunning = false; runFxQueue(); }, item.dur);
+}
+function battleOutcome(ev, me) {
+  if (ev.kind === "ww3") {
+    var mine = null;
+    (ev.entries || []).forEach(function (e) { if (e.idx === me) mine = e; });
+    if (ev.winnerIdx === me) return "win";
+    if (mine && mine.summon) return ev.winnerIdx === null ? "draw" : "lose";
+    return "neutral";
+  }
+  if (ev.result === "draw") {
+    return (me === ev.attackerIdx || me === ev.defenderIdx) ? "draw" : "neutral";
+  }
+  var winnerIdx = (ev.result === "attacker" || ev.result === "forfeit") ? ev.attackerIdx : ev.defenderIdx;
+  if (me === winnerIdx) return "win";
+  if (me === ev.attackerIdx || me === ev.defenderIdx) return "lose";
+  return "neutral";
+}
+function queueBattleFx(ev, me) {
+  var outcome = battleOutcome(ev, me);
+  var forfeit = ev.kind === "battle" && ev.result === "forfeit";
+  queueFx(function () {
+    var banner = document.querySelector(".event-banner");
+    if (banner) {
+      banner.classList.remove("fx-hit");
+      void banner.offsetWidth;
+      banner.classList.add("fx-hit");
+      setTimeout(function () { banner.classList.remove("fx-hit"); }, 560);
+    }
+    if (forfeit) { playSfx("steal"); fxGoldFx(); }
+    else { playSfx("clash"); fxClashFx(); }
+    setTimeout(function () {
+      if (outcome === "win") { playSfx("win"); fxWinFx(); }
+      else if (outcome === "lose") { playSfx("lose"); fxLoseFx(); }
+      else if (outcome === "draw") {
+        playSfx("draw-result");
+        fxFlash("rgba(180,190,210,.42)", 0.42, 540);
+        fxShake("sm");
+      } else { playSfx("neutral"); }
+    }, forfeit ? 430 : 520);
+  }, 1320);
+}
+function resetFxTrackers() {
+  ui.fxBaseline = false;
+  ui.seenEventId = 0;
+  ui.seenTakeId = 0;
+  ui.prevStage = null;
+  ui.prevPhase = null;
+  ui.prevGrailKey = null;
+  ui.prevHandCount = 0;
+}
+function detectViewFx(v, hallQueued) {
+  var me = v.me;
+  var myHand = (v.players[me] && v.players[me].hand) ? v.players[me].hand.length : 0;
+  var grailKey = v.grail ? v.grail + ":" + v.grailsLeft : "none";
+  if (!ui.fxBaseline) {
+    /* 最初のビューは基準だけ決める（途中参加で過去の音を再生しない） */
+    ui.fxBaseline = true;
+    ui.seenEventId = v.lastEvent ? v.lastEvent.id : 0;
+    ui.seenTakeId = v.lastTake ? v.lastTake.id : 0;
+    ui.prevStage = v.stage;
+    ui.prevPhase = v.phase;
+    ui.prevGrailKey = grailKey;
+    ui.prevHandCount = myHand;
+    return;
+  }
+  var ev = v.lastEvent;
+  var newEvent = !!(ev && ev.id > ui.seenEventId);
+  if (newEvent) ui.seenEventId = ev.id;
+  var tk = v.lastTake;
+  var newTake = !!(tk && tk.id > ui.seenTakeId);
+  if (newTake) ui.seenTakeId = tk.id;
+  var grailChanged = grailKey !== ui.prevGrailKey;
+  var stageChanged = v.stage !== ui.prevStage;
+  var finishedNow = v.phase === "finished" && ui.prevPhase === "playing";
+  var grewBy = myHand - ui.prevHandCount;
+
+  if (newEvent && !finishedNow) {
+    if (hallQueued) {
+      /* 殿堂入りファンファーレが主役。負けた本人にだけ下降音を添える */
+      if (battleOutcome(ev, me) === "lose") {
+        queueFx(function () { playSfx("lose"); fxLoseFx(); }, 1420);
+      }
+    } else {
+      queueBattleFx(ev, me);
+    }
+  }
+  if (newTake && !hallQueued) {
+    queueFx(function () { playSfx("steal"); fxGoldFx(); }, 680);
+  }
+  if (stageChanged && v.stage === "ww3" && v.phase === "playing") {
+    queueFx(function () { playSfx("ww3"); fxAlarmFx(); }, 1380);
+  }
+  if (grailChanged && v.phase === "playing") {
+    queueFx(function () { playSfx("grail"); fxGrailFx(); }, 950);
+  }
+  if (finishedNow) {
+    if (v.winner === me) queueFx(function () { playSfx("champion"); fxChampionFx(); }, 3500);
+    else queueFx(function () { playSfx("lose"); fxLoseFx(); }, 1420);
+  }
+  if (grewBy > 0 && v.phase === "playing" && ui.prevPhase === "playing" &&
+      !newEvent && !newTake && !hallQueued) {
+    playSfx("draw", Math.min(3, grewBy));
+  }
+  ui.prevStage = v.stage;
+  ui.prevPhase = v.phase;
+  ui.prevGrailKey = grailKey;
+  ui.prevHandCount = myHand;
+}
+/* ホームの試聴：音と一緒に演出も見せる */
+function demoSfx(name) {
+  playSfx(name, name === "draw" ? 2 : null);
+  switch (name) {
+    case "summon":
+      setTimeout(function () { fxFlash("#ffffff", 0.45, 340); fxRing("#ffffff", 0); fxShake("sm"); }, 280);
+      break;
+    case "counter":
+      fxFlash("rgba(230,0,18,.4)", 0.4, 380);
+      setTimeout(function () { fxShake("sm"); }, 160);
+      break;
+    case "clash": fxClashFx(); break;
+    case "win": setTimeout(fxWinFx, 440); break;
+    case "lose": fxLoseFx(); break;
+    case "draw-result":
+      fxFlash("rgba(180,190,210,.42)", 0.42, 540);
+      fxShake("sm");
+      break;
+    case "steal": fxGoldFx(); break;
+    case "hall":
+      setTimeout(function () { fxFlash("rgba(255,214,10,.42)", 0.42, 560); fxRing("#ffd60a", 0); fxShake("win"); }, 660);
+      setTimeout(function () { fxRing("#ffffff", 0); }, 1720);
+      break;
+    case "champion": fxChampionFx(); break;
+    case "ww3": fxAlarmFx(); break;
+    case "grail": fxGrailFx(); break;
+  }
+}
 
 /* ================= 召喚カットイン（全画面） ================= */
 var cutinQueue = [], cutinShowing = false, cutinTimer = null;
@@ -3097,7 +3650,28 @@ function playNextCutin() {
     "</div>" +
     '<div class="ci-skip">タップでスキップ ▶</div>';
   el.classList.add("open");
-  sfxSummon();
+  /* カットインの種類ごとに音と衝撃を同期させる */
+  var ciLabel = item.label || "";
+  if (item.complete) {
+    playSfx("hall");
+    setTimeout(function () {
+      fxFlash("rgba(255,214,10,.42)", 0.42, 560);
+      fxRing("#ffd60a", 0);
+      fxShake("win");
+    }, 660);
+    setTimeout(function () { fxRing("#ffffff", 0); }, 1720);
+  } else if (ciLabel.indexOf("COUNTER") >= 0) {
+    playSfx("counter");
+    fxFlash("rgba(230,0,18,.38)", 0.38, 380);
+    setTimeout(function () { fxShake("sm"); }, 160);
+  } else {
+    playSfx("summon");
+    setTimeout(function () {
+      fxFlash("#ffffff", 0.45, 340);
+      fxRing("#ffffff", 0);
+      fxShake("sm");
+    }, 280);
+  }
   var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   cutinTimer = setTimeout(closeCutin, reduced ? 1800 : (item.complete ? 3600 : 2600));
 }
@@ -3107,6 +3681,7 @@ function closeCutin() {
   if (el) { el.classList.remove("open"); el.innerHTML = ""; }
   cutinShowing = false;
   playNextCutin();
+  if (!cutinShowing) runFxQueue();
 }
 (function bindCutin() {
   var el = document.getElementById("cutin");
@@ -3188,8 +3763,11 @@ function closeCutin() {
       "  確立できない場合があります。その場合は別の回線でお試しください。",
       "- 悪魔カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳で描いたオリジナルの悪魔",
       "  イラスト（assets/demon-*.jpg、種族ごとに異形の姿が変わる）です。",
-      "  召喚カットインは目線だけの帯、BGMはテンション高めの",
-      "  駆動系ループ。画面下のボタンで再生／停止・音量調整）。",
+      "  召喚カットインは目線だけの帯。BGMはテンション高めの駆動系ループで、",
+      "  召喚・迎撃・衝突・勝敗・奪取・殿堂入り／優勝ファンファーレ・",
+      "  第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／",
+      "  フラッシュ／衝撃波の演出もWebAudio生成のオリジナル音で付きます。",
+      "  BGMと効果音は画面下で別々にON/OFF・音量調整できます。",
       "- 非公式ファンメイドです。カードの名前の組み合わせ・数値・見た目は",
       "  オリジナル設計で、公式製品の素材は使っていません。", ""
     ];
