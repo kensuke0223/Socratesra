@@ -638,20 +638,73 @@
   .field-log .fl-head { font-size: 11px; font-weight: 900; letter-spacing: .3em; color: #ff8f98; }
   .field-log .fl-stand { font-size: 13px; font-weight: 900; color: #ddd; line-height: 1.7; }
   .field-log .fl-stand.me { color: #ffd60a; }
-  /* 手札（画面幅に収まるグリッド・横スクロールなし） */
-  .hand-zone { display: flex; flex-direction: column; gap: 4px; min-height: 0; min-width: 0; }
+  /* 手札（画面下部に重ねて並ぶ扇形ファン・横スクロールなし）
+     カードは少しずつ重なって弧を描き、ホバー／タップで浮き上がって拡大、
+     選択中はさらに浮いて部位色に光る。浮上分は上部の余白（--headroom）で
+     吸収するので、1画面固定レイアウトからはみ出さない。 */
+  .hand-zone { position: relative; z-index: 6; display: flex; flex-direction: column;
+    gap: 2px; min-height: 0; min-width: 0; }
   .hand-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; }
   .hand-head .hh-title { font-size: 13px; font-weight: 900; font-style: italic; white-space: nowrap; }
   .hand-head .hh-title::before { content: "★ "; color: #e60012; }
   .hand-head .hh-hint { font-size: 11px; font-weight: 700; color: #bbb; text-align: right;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .hand-grid { display: grid; gap: 6px; height: clamp(158px, 27.5dvh, 232px);
-    grid-auto-rows: minmax(0, 1fr); }
+  .hand-fan { position: relative; margin: 0 12px; height: clamp(196px, 29dvh, 252px);
+    --headroom: 46px; --lift-h: -20px; --lift-s: -30px; --sc-h: 1.1; --sc-s: 1.14; }
+  .hand-fan .mini-card { position: absolute; bottom: 0; width: var(--hcw, 96px);
+    height: calc(100% - var(--headroom)); transform-origin: 50% 90%;
+    transform: translateX(var(--tx, 0%)) translateY(var(--arc, 0px)) rotate(var(--rot, 0deg));
+    filter: drop-shadow(-4px 6px 6px rgba(0,0,0,.55));
+    transition: transform .18s ease, filter .18s ease; touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent; }
+  .hand-fan .mini-card .m-top { font-size: 11px; padding: 3px 6px; }
+  .hand-fan .mini-card .m-frag { font-size: 17px; bottom: 34px; }
+  .hand-fan .mini-card .stat-chip { font-size: 13px; }
+  .hand-fan .mini-card .m-detail { top: 24px; }
+  .hand-fan .mini-card .m-check, .hand-fan .mini-card .m-god { top: 24px; }
+  /* 重なって見える左端に部位と武力・知力を出す縦帯 */
+  .mini-card .m-side { display: none; }
+  .hand-fan .mini-card .m-side { display: block; position: absolute; left: 0; top: 52px; z-index: 4;
+    writing-mode: vertical-rl; background: rgba(5,5,5,.88); color: #fff;
+    border-right: 2.5px solid var(--part, #fff); font-size: 11px; font-weight: 900;
+    letter-spacing: .14em; padding: 5px 2.5px; line-height: 1; pointer-events: none; }
+  .hand-fan .mini-card .m-side b { color: var(--part, #fff); font-family: "Archivo Black", sans-serif; }
+  /* 浮上（ホバー／フォーカス／タップ直後） */
+  .hand-fan .mini-card.raised, .hand-fan .mini-card:focus-visible {
+    z-index: 40 !important;
+    transform: translateX(calc(var(--tx, 0%) + var(--shift, 0px))) translateY(var(--lift-h))
+      rotate(0deg) scale(var(--sc-h));
+    filter: drop-shadow(0 16px 16px rgba(0,0,0,.7)) drop-shadow(0 0 7px var(--part, #fff)); }
+  @media (hover: hover) {
+    .hand-fan .mini-card:hover { z-index: 40 !important;
+      transform: translateX(calc(var(--tx, 0%) + var(--shift, 0px))) translateY(var(--lift-h))
+        rotate(0deg) scale(var(--sc-h));
+      filter: drop-shadow(0 16px 16px rgba(0,0,0,.7)) drop-shadow(0 0 7px var(--part, #fff)); }
+    .hand-fan:has(> .mini-card:hover) > .mini-card:not(:hover):not(.selected) {
+      filter: brightness(.72) drop-shadow(-4px 6px 6px rgba(0,0,0,.55)); }
+  }
+  .hand-fan:has(> .mini-card.raised) > .mini-card:not(.raised):not(.selected) {
+    filter: brightness(.72) drop-shadow(-4px 6px 6px rgba(0,0,0,.55)); }
+  /* 選択中：さらに浮いて部位色に光る */
+  .hand-fan .mini-card.selected { z-index: 50 !important;
+    transform: translateX(calc(var(--tx, 0%) + var(--shift, 0px) * 1.4)) translateY(var(--lift-s))
+      rotate(-1deg) scale(var(--sc-s));
+    filter: drop-shadow(0 18px 18px rgba(0,0,0,.72)) drop-shadow(0 0 12px var(--part, #ffd60a)); }
+  .hand-fan .mini-card.selected.pop { animation: handPop .24s ease-out; }
+  @keyframes handPop {
+    from { transform: translateX(calc(var(--tx, 0%) + var(--shift, 0px))) translateY(-10px)
+      rotate(0deg) scale(1.04); }
+    to { transform: translateX(calc(var(--tx, 0%) + var(--shift, 0px) * 1.4))
+      translateY(var(--lift-s)) rotate(-1deg) scale(var(--sc-s)); } }
   /* ミニカード（手札・スロット・パーツ共通） */
   .mini-card { position: relative; display: flex; flex-direction: column; min-height: 0; min-width: 0;
     background: linear-gradient(165deg, #1c1c22 0%, #0d0d12 70%); color: #fff;
-    border: 2.5px solid #fff; overflow: hidden; user-select: none; cursor: pointer;
+    border: 3px solid var(--part, #fff); overflow: hidden; user-select: none; cursor: pointer;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 11px), calc(100% - 11px) 100%, 0 100%); }
+  /* 部位ごとの色枠：右腕=赤／胴体=青／左腕=紫／装備=金／イベント=白 */
+  .mini-card.right { --part: #ff2a3c; } .mini-card.torso { --part: #2ea6ff; }
+  .mini-card.left { --part: #b26bff; } .mini-card.equip { --part: #ffd60a; }
+  .mini-card.event { --part: #ffffff; }
   .mini-card .m-top { display: flex; justify-content: space-between; align-items: center; gap: 3px;
     background: #e60012; color: #fff; font-size: 10px; font-weight: 900; padding: 2px 5px;
     white-space: nowrap; line-height: 1.35; flex: none; }
@@ -774,7 +827,10 @@
     .chip-btn { min-height: 36px; }
     .grail-strip { min-height: 40px; padding: 3px 9px; }
     .grail-strip .g-hint { display: none; }
-    .hand-grid { height: clamp(128px, 24dvh, 170px); }
+    .hand-fan { height: clamp(158px, 25dvh, 192px); margin: 0 10px;
+      --headroom: 38px; --lift-h: -16px; --lift-s: -24px; --sc-h: 1.08; --sc-s: 1.12; }
+    .hand-fan .mini-card .m-frag { font-size: 15px; }
+    .hand-fan .mini-card .m-side { top: 44px; font-size: 10px; }
     .mini-card .m-origin { display: none; }
     .mini-card .m-frag { font-size: 13.5px; }
     .slots-row { height: clamp(78px, 12dvh, 92px); }
@@ -810,6 +866,8 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .mini-card.selected { transform: none; }
+    .hand-fan .mini-card { transition: none; }
+    .hand-fan .mini-card.selected.pop { animation: none; }
   }
 
   .battle-top .chip-btn { padding: 6px 7px; font-size: 11px; }
@@ -2755,7 +2813,7 @@ function homeHtml() {
     cardHtml(SAMPLE_SUMMON.equip, { small: true }) + "</div>" +
     '<div class="note" style="margin-top:10px">召喚カットイン（目線だけの帯）</div>' +
     '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面幅に収まるグリッドで、カードの「詳細」をタップすると拡大表示される。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。</p>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に少し重なって扇形に並び、タップ／ホバーしたカードが浮き上がって拡大、選択中のカードはさらに浮いて部位の色に光るよ（右腕=赤・胴体=青・左腕=紫・装備=金）。カードの「詳細」で拡大表示もできる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。</p>' +
     '<div class="note" style="margin-top:10px">悪魔たち（種族別・人間ではない異形の姿）</div>' +
     '<div class="cards">' +
     ["fig2-torso", "fig25-torso", "fig9-torso", "fig13-torso", "fig6-torso", "fig23-torso", "god-torso"]
@@ -2839,14 +2897,15 @@ function lobbyHtml(v) {
 
 /* ===== 対戦画面（スクロールなし1画面） =====
    上から 操作バー／聖杯ルール／プレイヤー／バトル場／手札／アクション。
-   手札は画面幅に収まるグリッドで、詳細はタップ（「詳細」ボタン）で拡大表示。
+   手札は画面下部に重なる扇形ファンで、タップ／ホバーで浮上・拡大、選択中はさらに浮いて光る。
    バトル結果・殿堂入り・優勝・記録はオーバーレイシートで出す。 */
 function miniCardHtml(id, opts) {
   opts = opts || {};
   var c = CARDS[id];
   if (!c) return "";
   var meta = cardMeta(id);
-  var cls = "mini-card " + c.type + (opts.selected ? " selected" : "");
+  var cls = "mini-card " + c.type + (opts.selected ? " selected" : "") +
+    (opts.extraClass ? " " + opts.extraClass : "");
   var stats = c.type === "event"
     ? '<div class="m-stats"><span class="stat-chip pw">全員同時バトル</span></div>'
     : '<div class="m-stats"><span class="stat-chip pw">武 <b>' + c.power + '</b></span>' +
@@ -2854,12 +2913,16 @@ function miniCardHtml(id, opts) {
   var originLine = c.type === "equip" ? esc(c.origin) : esc(c.origin) + "・" + esc(meta.race);
   var label = TYPE_LABEL[c.type] + "「" + c.frag + "」" + (c.type === "event" ? "" :
     " 武力" + c.power + " 知力" + c.wisdom);
+  var side = c.type === "event" ? "全員バトル" :
+    "武<b>" + c.power + "</b>・知<b>" + c.wisdom + "</b>";
   return '<div class="' + cls + '" role="button" tabindex="0" aria-label="' + esc(label) + '"' +
+    (opts.style ? ' style="' + opts.style + '"' : "") +
     (opts.action ? ' data-action="' + opts.action + '" data-id="' + id + '"' +
       (opts.context ? ' data-context="' + opts.context + '"' : "") : "") + ">" +
     '<div class="m-top"><span>' + TYPE_LABEL[c.type] + '</span><span class="m-elem">' +
     esc(meta.element) + "</span></div>" +
     '<div class="m-art">' + cardArt(id) + "</div>" +
+    '<span class="m-side" aria-hidden="true">' + side + "</span>" +
     (c.god ? '<span class="m-god">神</span>' : "") +
     (opts.selected ? '<span class="m-check">✓</span>' : "") +
     '<button type="button" class="m-detail" data-action="card-detail" data-id="' + id +
@@ -3111,20 +3174,33 @@ function handZoneHtml(v, clickableAction) {
   var sorted = hand.slice().sort(function (a, b) { return order[CARDS[a].type] - order[CARDS[b].type]; });
   var selectedIds = [ui.sel.right, ui.sel.torso, ui.sel.left, ui.sel.equip, ui.keepSel];
   var n = sorted.length;
-  var cols = n <= 4 ? Math.max(1, n) : n <= 8 ? 4 : n <= 10 ? 5 : n <= 12 ? 6 : n <= 14 ? 7 : 8;
-  var hint = clickableAction === "pick" ? "タップで選択・「詳細」で拡大" :
+  /* 扇形ファン：枚数が増えるほど1枚を細くして重なりを深くし、画面幅に収める */
+  var vwPart = n <= 4 ? 30 : n <= 5 ? 27 : n <= 6 ? 25.5 : n <= 7 ? 24.5 :
+    n <= 8 ? 23 : n <= 9 ? 21.5 : n <= 10 ? 20.5 : 19;
+  var capPx = n <= 5 ? 150 : n <= 6 ? 140 : n <= 7 ? 132 : n <= 8 ? 124 :
+    n <= 9 ? 116 : n <= 10 ? 110 : 104;
+  var hint = clickableAction === "pick" ? "タップで浮上・選択／「詳細」で拡大" :
     clickableAction === "keep" ? "残す1枚をタップ" : "タップで拡大表示";
   var h = '<div class="hand-zone"><div class="hand-head">' +
     '<span class="hh-title">手札の悪魔たち（' + n + "枚）</span>" +
     '<span class="hh-hint">' + hint + "</span></div>" +
-    '<div class="hand-grid" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr))">';
-  sorted.forEach(function (id) {
+    '<div class="hand-fan" style="--hcw:min(' + vwPart + "vw," + capPx + 'px)">';
+  sorted.forEach(function (id, i) {
     var isEvent = CARDS[id].type === "event";
     var action = clickableAction && !(isEvent && clickableAction === "pick")
       ? clickableAction : "card-detail";
+    var p = n <= 1 ? 50 : (i / (n - 1)) * 100;        /* 左端0%〜右端100% */
+    var t = n <= 1 ? 0 : (i / (n - 1)) * 2 - 1;       /* 中心0、両端±1 */
+    var style = "left:" + p.toFixed(2) + "%;z-index:" + (i + 1) +
+      ";--tx:" + (-p).toFixed(2) + "%" +
+      ";--rot:" + (t * 3.5).toFixed(2) + "deg" +
+      ";--arc:" + (t * t * 9).toFixed(1) + "px" +
+      ";--shift:" + (-t * 9).toFixed(1) + "px";
     h += miniCardHtml(id, {
       action: action, context: action === "card-detail" ? "none" : null,
       selected: selectedIds.indexOf(id) >= 0,
+      extraClass: id === ui.popId ? "pop" : "",
+      style: style,
       detailContext: isEvent ? "none" : (clickableAction || "none")
     });
   });
@@ -3371,7 +3447,7 @@ function rulesHtml() {
     "<li>部位カードの絵柄は、胴体＝頭・体幹部、右腕／左腕＝爪腕だけ。召喚すると3枚がつながって脚を除いた上半身の1枚絵になり、殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ</li>" +
     "<li>召喚・迎撃時は悪魔の目線だけの横長カットインが出るよ（タップでスキップ）。カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳の悪魔イラストで、種族ごとに姿が変わるよ</li>" +
     "<li>効果音（召喚・迎撃・衝突・勝ち／負け／引き分け・カードを奪う・殿堂入りファンファーレ・優勝・カードを引く／選ぶ／決定／キャンセル・第三次世界大戦の警報・聖杯決定）と、勝敗に合わせた画面の揺れ／フラッシュ／衝撃波の演出が付くよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。ホームの試聴ボタンでも聞けるよ</li>" +
-    "<li>対戦画面は<b>スクロールなしの1画面</b>で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面幅に収まるグリッドで、タップで選択、カード右上の「詳細」で拡大表示。記録と音量は上部の「記録」から見られるよ</li>" +
+    "<li>対戦画面は<b>スクロールなしの1画面</b>で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に重なって並び、タップ／ホバーで浮き上がって拡大、選択中はさらに浮いて部位の色（右腕=赤・胴体=青・左腕=紫・装備=金）に光るよ。カード右上の「詳細」で拡大表示。記録と音量は上部の「記録」から見られるよ</li>" +
     "<li>画面下の「チャット」ボタンから<b>スタンプ</b>（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と<b>定型文</b>（「ヒーホー！」「召喚！」「やられた…」など）を送れるよ。送信者の名前付きで全員の画面に大きく出て、少し経つと消える。ロビーでも対戦中でも使えて、連打防止で少し間隔が空くよ</li></ul>" +
     "<h3>オンラインの仕組み</h3><ul>" +
     "<li>ホストのブラウザが部屋を管理するP2P方式。対戦中はホストのタブを開いたままにしてね</li>" +
@@ -3521,15 +3597,20 @@ document.addEventListener("click", function (ev) {
     if (c && c.type !== "event") {
       var turningOff = ui.sel[c.type] === id;
       ui.sel[c.type] = turningOff ? null : id;
+      ui.popId = turningOff ? null : id;
       playSfx(turningOff ? "deselect" : "select");
       render();
+      setTimeout(function () { ui.popId = null; }, 300);
     }
   }
   else if (action === "unselect") {
     var c2 = CARDS[id];
     if (c2) { ui.sel[c2.type] = null; render(); }
   }
-  else if (action === "keep") { ui.keepSel = id; render(); }
+  else if (action === "keep") {
+    ui.keepSel = id; ui.popId = id; render();
+    setTimeout(function () { ui.popId = null; }, 300);
+  }
   else if (action === "exchange-mode") { ui.exchangeMode = true; ui.keepSel = null; render(); }
   else if (action === "cancel-exchange") { ui.exchangeMode = false; ui.keepSel = null; render(); }
   else if (action === "confirm-exchange") {
@@ -3587,6 +3668,13 @@ document.addEventListener("click", function (ev) {
   else if (action === "close-log-bg") { if (ev.target === el) { ui.showLog = false; render(); } }
   else if (action === "clear-error") { ui.error = ""; render(); }
   else if (action === "dismiss-finished") { ui.finishedDismissed = true; render(); }
+});
+/* 手札カードは押した瞬間に浮き上がる（タップ選択の手触り） */
+document.addEventListener("pointerdown", function (ev) {
+  var raised = document.querySelectorAll(".hand-fan .mini-card.raised");
+  for (var i = 0; i < raised.length; i++) raised[i].classList.remove("raised");
+  var card = ev.target.closest ? ev.target.closest(".hand-fan .mini-card") : null;
+  if (card && !ev.target.closest(".m-detail")) card.classList.add("raised");
 });
 document.addEventListener("input", function (ev) {
   if (ev.target.id === "name-input") ui.name = ev.target.value;
@@ -4740,8 +4828,10 @@ function updateChatHistory() {
       "  フラッシュ／衝撃波の演出もWebAudio生成のオリジナル音で付きます。",
       "  BGMと効果音は画面下で別々にON/OFF・音量調整できます。",
       "- 対戦画面はスクロールなしの1画面（相手情報・聖杯・バトル場・手札・",
-      "  アクションボタン・チャットが同時表示）。手札は画面幅に収まる",
-      "  グリッドで、「詳細」タップでカードを拡大表示できる",
+      "  アクションボタン・チャットが同時表示）。手札は画面下部に重なって",
+      "  扇形に並び、タップ／ホバーで浮き上がって拡大、選択中はさらに浮いて",
+      "  部位の色（右腕=赤・胴体=青・左腕=紫・装備=金）に光ります。",
+      "  「詳細」タップでカードを拡大表示できる",
       "- 「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・",
       "  骸骨・爪・三日月のオリジナル絵柄）と定型文（「ヒーホー！」など）を",
       "  送れます。送信者の名前付きで全員の画面に大きく表示され、",
