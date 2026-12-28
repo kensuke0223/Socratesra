@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ソクラテスラ オンライン GitHub版（非公式ファンメイド）</title>
-<meta name="description" content="キメラ偉人バトルをブラウザで2〜6人で遊べるP2Pオンラインゲーム。GitHub Pagesに置くだけで公開できます。">
+<meta name="description" content="キメラ偉人バトルをブラウザで2〜6人で遊べるP2Pオンラインゲーム。ポイントで6枚パックを開け、自分のコレクションから組んだ個人デッキで戦えます。">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
@@ -512,13 +512,13 @@
     padding: 6px 8px calc(6px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
   }
   /* 上部操作バー */
-  .battle-top { display: flex; align-items: center; gap: 4px; min-height: 40px; min-width: 0; }
+  .battle-top { display: flex; align-items: center; gap: 3px; min-height: 38px; min-width: 0; }
   .battle-top .code-chip { font-family: "Archivo Black", sans-serif; letter-spacing: .1em;
-    background: #e60012; color: #fff; padding: 7px 8px; transform: skewX(-12deg);
-    font-size: 13px; white-space: nowrap; }
-  .battle-top .deck-note { font-size: 11.5px; font-weight: 900; white-space: nowrap; color: #eee; }
+    background: #e60012; color: #fff; padding: 6px 7px; transform: skewX(-12deg);
+    font-size: 12px; white-space: nowrap; flex: none; }
+  .battle-top .deck-note { font-size: 10.5px; font-weight: 900; white-space: nowrap; color: #eee; flex: none; }
   .battle-top .spacer { flex: 1; }
-  .chip-btn { min-height: 40px; padding: 6px 10px; font-size: 12px; border-width: 2px;
+  .chip-btn { min-height: 36px; padding: 5px 7px; font-size: 11px; border-width: 2px; flex: none;
     white-space: nowrap; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
   .chip-btn.off { opacity: .45; }
   .chip-btn.danger { background: #e60012; color: #fff; }
@@ -555,19 +555,19 @@
   .p-chip .p-tag.off { background: #0a0a0a; color: #ff5964; border: 1px solid #ff5964; }
   /* バトル場 */
   .battle-field { position: relative; border: 3px solid #fff; background: rgba(10,10,10,.93);
-    box-shadow: 6px 6px 0 rgba(230,0,18,.85); padding: 8px 10px; min-height: 0; overflow: hidden;
-    display: flex; flex-direction: column; gap: 6px; min-width: 0;
+    box-shadow: 6px 6px 0 rgba(230,0,18,.85); padding: 7px 8px; min-height: 0; overflow: hidden;
+    display: flex; flex-direction: column; gap: 5px; min-width: 0;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%); }
-  .field-title { font-size: clamp(15px, 4.6vw, 19px); font-weight: 900; font-style: italic;
-    text-align: center; line-height: 1.3; }
+  .field-title { font-size: clamp(14px, 4.3vw, 18px); font-weight: 900; font-style: italic;
+    text-align: center; line-height: 1.3; flex: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .field-title::before { content: "★ "; color: #e60012; }
   .field-sub { font-size: 12px; font-weight: 700; text-align: center; color: #ddd; line-height: 1.45; }
-  .field-main { flex: 1; min-height: 0; display: flex; gap: 12px; align-items: stretch; justify-content: center; }
+  .field-main { flex: 1; min-height: 0; display: flex; gap: 10px; align-items: stretch; justify-content: center; overflow: hidden; }
   .battle-screen .figure, .sheet .figure { width: auto; height: 100%; max-width: 48%; margin: 0;
     border-width: 3px; box-shadow: 5px 5px 0 rgba(230,0,18,.9); transform: rotate(-.8deg); }
   .battle-screen .figure.small { width: auto; }
-  .summon-info { flex: 1; min-width: 0; display: flex; flex-direction: column;
-    justify-content: center; gap: 5px; }
+  .summon-info { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column;
+    justify-content: center; gap: 4px; padding: 2px 0; }
   .summon-info .s-label { font-family: "Archivo Black", sans-serif; font-size: 11px;
     letter-spacing: .34em; color: #ff8f98; }
   .summon-info .s-name { font-size: clamp(21px, 6.4vw, 32px); font-weight: 900; font-style: italic;
@@ -582,7 +582,7 @@
   .parts-row { display: flex; gap: 5px; }
   .parts-row .mini-card { flex: none; width: 52px; height: 72px; }
   .summon-strip { display: flex; gap: 10px; align-items: stretch;
-    height: clamp(112px, 16dvh, 136px); flex: none; min-height: 0; }
+    height: clamp(96px, 14.5dvh, 120px); flex: none; min-height: 0; overflow: hidden; }
   .summon-strip .summon-info { gap: 3px; justify-content: center; }
   .summon-strip .summon-info .s-label { font-size: 10px; letter-spacing: .16em;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -592,26 +592,26 @@
   .summon-strip .total-chip b { font-size: 15px; }
   .summon-strip .parts-row .mini-card { width: 46px; height: 58px; }
   .summon-strip .parts-row .mini-card .m-frag { bottom: 23px; }
-  .preview-placeholder { height: 100%; aspect-ratio: 1 / 1.72; max-width: 48%; flex: none;
+  .preview-placeholder { width: 88px; flex: none; min-height: 0; overflow: hidden;
     border: 3px dashed rgba(255,255,255,.45); background: rgba(255,255,255,.04);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; gap: 4px; padding: 8px; color: #ddd; font-weight: 900; font-style: italic;
-    font-size: 13px; line-height: 1.6; }
-  .preview-placeholder .pp-count { font-family: "Archivo Black", sans-serif; font-size: 26px; color: #fff; white-space: nowrap;
+    text-align: center; gap: 3px; padding: 6px 4px; color: #ddd; font-weight: 900; font-style: italic;
+    font-size: 11px; line-height: 1.5; }
+  .preview-placeholder .pp-count { font-family: "Archivo Black", sans-serif; font-size: 21px; color: #fff; white-space: nowrap;
     text-shadow: 3px 3px 0 #e60012; }
   .sel-chips { display: flex; flex-wrap: wrap; gap: 5px; }
-  .sel-chip { font-size: 11.5px; font-weight: 900; padding: 3px 9px; background: #1c1c1c;
+  .sel-chip { font-size: 11px; font-weight: 900; line-height: 1.35; padding: 2px 7px; background: #1c1c1c; white-space: nowrap;
     border: 2px solid #555; transform: skewX(-8deg); }
   .sel-chip.done { border-color: #ffd60a; color: #ffd60a; }
   /* スロット（選択中のパーツ） */
   .slots-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; flex: none;
-    height: clamp(92px, 13.5dvh, 118px); }
+    height: clamp(86px, 12.5dvh, 106px); }
   .slot-empty { border: 3px dashed rgba(255,255,255,.45); background: rgba(255,255,255,.04);
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
     color: #ddd; font-size: 14px; font-weight: 900; font-style: italic; text-align: center; padding: 4px;
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
   .slot-empty small { font-size: 10px; color: #aaa; font-style: normal; }
-  .preview-strip { flex: none; display: flex; align-items: center; gap: 10px; min-height: 40px;
+  .preview-strip { flex: none; display: flex; align-items: center; gap: 8px; min-height: 34px; overflow: hidden;
     background: linear-gradient(100deg, transparent 0, #e60012 5%, #e60012 95%, transparent 100%);
     padding: 5px 16px; }
   .preview-strip .ps-name { flex: 1; min-width: 0; font-size: 15px; font-weight: 900; font-style: italic;
@@ -645,9 +645,9 @@
   .hand-zone { position: relative; z-index: 6; display: flex; flex-direction: column;
     gap: 2px; min-height: 0; min-width: 0; }
   .hand-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; padding: 0 2px; }
-  .hand-head .hh-title { font-size: 13px; font-weight: 900; font-style: italic; white-space: nowrap; }
+  .hand-head .hh-title { font-size: 12.5px; font-weight: 900; font-style: italic; white-space: nowrap; flex: none; }
   .hand-head .hh-title::before { content: "★ "; color: #e60012; }
-  .hand-head .hh-hint { font-size: 11px; font-weight: 700; color: #bbb; text-align: right;
+  .hand-head .hh-hint { font-size: 10.5px; font-weight: 700; color: #bbb; text-align: right;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .hand-fan { position: relative; margin: 0 12px; height: clamp(196px, 29dvh, 252px);
     --headroom: 46px; --lift-h: -20px; --lift-s: -30px; --sc-h: 1.1; --sc-s: 1.14; }
@@ -725,17 +725,18 @@
   .mini-card .m-origin { font-size: 9px; font-weight: 700; color: #bbb; line-height: 1.3;
     text-align: center; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     flex: none; display: none; }
-  .mini-card .m-stats { display: flex; gap: 4px; justify-content: center; padding: 3px 4px 5px; flex: none; }
-  .stat-chip { font-size: 12px; font-weight: 900; padding: 1px 7px; background: #1c1c1c; white-space: nowrap; }
+  .mini-card .m-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px 4px 5px; flex: none; }
+  .mini-card.event .m-stats { grid-template-columns: 1fr; }
+  .stat-chip { font-size: 11.5px; font-weight: 900; padding: 1px 0; background: #1c1c1c; white-space: nowrap; text-align: center; min-width: 0; }
   .stat-chip.pw { color: #ff8f98; border: 1.5px solid #e60012; }
   .stat-chip.ws { color: #8fd0ff; border: 1.5px solid #2ea6ff; }
   .stat-chip b { color: #fff; font-family: "Archivo Black", sans-serif; font-size: 13px; }
-  .mini-card .m-detail { position: absolute; top: 21px; right: 3px; z-index: 5; min-height: 27px;
-    padding: 2px 7px; font-size: 10px; font-weight: 900; border-width: 2px; clip-path: none;
+  .mini-card .m-detail { position: absolute; top: 23px; right: 3px; z-index: 5; min-height: 22px;
+    padding: 1px 6px; font-size: 9.5px; font-weight: 900; border-width: 2px; clip-path: none;
     background: rgba(10,10,10,.82); color: #fff; }
-  .mini-card .m-check { position: absolute; top: 21px; left: 3px; z-index: 5; width: 24px; height: 24px;
+  .mini-card .m-check { position: absolute; top: 23px; left: 3px; z-index: 6; width: 22px; height: 22px;
     display: flex; align-items: center; justify-content: center; background: #ffd60a; color: #0a0a0a;
-    font-size: 15px; font-weight: 900; border: 2px solid #0a0a0a; transform: rotate(-7deg); }
+    font-size: 14px; font-weight: 900; border: 2px solid #0a0a0a; transform: rotate(-7deg); }
   .mini-card .m-god { position: absolute; top: 21px; left: 3px; z-index: 4; background: #ffd60a;
     color: #0a0a0a; font-size: 11px; font-weight: 900; padding: 1px 8px; transform: rotate(-7deg);
     box-shadow: 2px 2px 0 #e60012; }
@@ -749,7 +750,8 @@
   .parts-row .mini-card .m-stats { padding: 2px 2px 3px; gap: 2px; }
   .parts-row .mini-card .stat-chip { font-size: 9.5px; padding: 0 4px; }
   .parts-row .mini-card .stat-chip b { font-size: 10.5px; }
-  .parts-row .mini-card .m-detail { display: none; }
+  .parts-row .mini-card .m-detail, .parts-row .mini-card .m-rarity,
+  .parts-row .mini-card .m-check, .parts-row .mini-card .m-god { display: none; }
   /* アクションバー（チャット含む・常時表示） */
   .action-bar { display: flex; gap: 6px; align-items: stretch; }
   .action-bar button { min-height: 54px; font-size: 13px; padding: 8px 5px; white-space: nowrap; }
@@ -827,21 +829,20 @@
     .chip-btn { min-height: 36px; }
     .grail-strip { min-height: 40px; padding: 3px 9px; }
     .grail-strip .g-hint { display: none; }
-    .hand-fan { height: clamp(158px, 25dvh, 192px); margin: 0 10px;
-      --headroom: 38px; --lift-h: -16px; --lift-s: -24px; --sc-h: 1.08; --sc-s: 1.12; }
+    .hand-fan { height: clamp(160px, 25dvh, 192px); margin: 0; }
     .hand-fan .mini-card .m-frag { font-size: 15px; }
     .hand-fan .mini-card .m-side { top: 44px; font-size: 10px; }
     .mini-card .m-origin { display: none; }
     .mini-card .m-frag { font-size: 13.5px; }
-    .slots-row { height: clamp(78px, 12dvh, 92px); }
-    .summon-strip { height: clamp(90px, 14.5dvh, 104px); }
+    .slots-row { height: clamp(78px, 12dvh, 90px); }
+    .summon-strip { height: clamp(86px, 13dvh, 98px); }
     .summon-strip .summon-info .s-label { display: none; }
     .summon-strip .summon-info .s-name { font-size: 17px; }
     .summon-strip .total-chip { font-size: 12px; }
     .summon-strip .parts-row .mini-card { width: 40px; height: 44px; }
     .preview-strip { min-height: 30px; padding: 3px 14px; }
-    .preview-placeholder { font-size: 11px; padding: 4px; }
-    .preview-placeholder .pp-count { font-size: 19px; white-space: nowrap; }
+    .preview-placeholder { font-size: 10.5px; padding: 4px; width: 80px; }
+    .preview-placeholder .pp-count { font-size: 18px; white-space: nowrap; }
     .summon-info { gap: 3px; }
     .summon-info .s-label { font-size: 9px; letter-spacing: .24em; }
     .summon-info .s-name { font-size: clamp(18px, 5.4vw, 24px); }
@@ -870,7 +871,7 @@
     .hand-fan .mini-card.selected.pop { animation: none; }
   }
 
-  .battle-top .chip-btn { padding: 6px 7px; font-size: 11px; }
+  .battle-top .chip-btn { padding: 5px 6px; font-size: 10.5px; }
   body.battle #chat-tray .stamp-btn { min-height: 62px; }
   body.battle #chat-tray .stamp-btn svg { width: 36px; height: 36px; }
   body.battle #chat-tray .phrase-btn { min-height: 44px; font-size: 14px; }
@@ -879,6 +880,184 @@
   .mini-card.selected .m-god { display: none; }
   .exchange-card { width: min(150px, 40vw); height: 100%; }
   .exchange-card .m-frag { font-size: 19px; }
+
+  /* ===== トレーディングカード：ポイント／パック／コレクション／デッキ構築 ===== */
+  .tcg-panel { border-color: #ffd60a; }
+  .tcg-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .tcg-points { font-size: 15px; font-weight: 900; line-height: 1.35; }
+  .tcg-points b { font-family: "Archivo Black", sans-serif; font-size: 38px; color: #ffd60a;
+    text-shadow: 3px 3px 0 #e60012; margin-right: 4px; }
+  .tcg-stats { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
+  .tcg-chip { font-size: 12px; font-weight: 900; padding: 4px 10px; background: #161616;
+    border: 2px solid #555; transform: skewX(-8deg); }
+  .tcg-chip b { color: #ffd60a; }
+  .tcg-chip.ok { border-color: #ffd60a; }
+  .pack-progress { height: 12px; background: #222; border: 2px solid #fff; transform: skewX(-12deg);
+    overflow: hidden; margin: 8px 0 12px; }
+  .pack-progress i { display: block; height: 100%; background: linear-gradient(90deg, #e60012, #ffd60a); }
+  .tcg-actions { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 8px; }
+  .tcg-actions button { padding: 11px 6px; font-size: 14px; }
+  .rarity-chip { display: inline-block; font-family: "Archivo Black", sans-serif; font-size: 10px;
+    letter-spacing: .06em; padding: 1px 6px; color: #0a0a0a; background: #ddd; transform: skewX(-10deg);
+    white-space: nowrap; }
+  .rarity-chip.rar-R { background: #2ea6ff; color: #fff; }
+  .rarity-chip.rar-SR { background: #b26bff; color: #fff; }
+  .rarity-chip.rar-UR { background: #ffd60a; color: #0a0a0a; box-shadow: 2px 2px 0 #e60012; }
+  .card.rar-UR, .mini-card.rar-UR { border-color: #ffd60a; }
+  .card.rar-SR, .mini-card.rar-SR { box-shadow: inset 0 0 0 2px rgba(178,107,255,.85); }
+  .mini-card .m-rarity { position: absolute; top: 21px; left: 3px; z-index: 4; }
+  .mini-card .m-god { left: 30px; right: auto; top: 24px; font-size: 10px; padding: 1px 5px; }
+  .hand-fan .mini-card .m-rarity { top: 24px; }
+  .tcg-overlay { position: fixed; inset: 0; z-index: 73; background: rgba(0,0,0,.88);
+    display: flex; align-items: stretch; justify-content: center; padding: 10px; }
+  .tcg-sheet { width: min(860px, 100%); max-height: calc(100dvh - 20px); overflow-y: auto;
+    background: #0d0d0d; border: 3px solid #fff; box-shadow: 8px 8px 0 rgba(230,0,18,.9);
+    padding: 16px 14px calc(16px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%); }
+  .tcg-sheet h2 { margin: 2px 0 10px; font-size: clamp(22px,6vw,30px); font-weight: 900; font-style: italic; }
+  .tcg-sheet h2::before { content: "★ "; color: #e60012; }
+  .tcg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .tcg-tabs button.active { background: #e60012; color: #fff; }
+  .builder-summary { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 6px; margin: 10px 0; }
+  .builder-summary .bs { background: #161616; border: 2px solid #555; padding: 7px 4px; text-align: center;
+    font-size: 11px; font-weight: 900; line-height: 1.45; }
+  .builder-summary .bs b { display: block; font-family: "Archivo Black", sans-serif; font-size: 17px; color: #fff; }
+  .builder-summary .bs.ok { border-color: #ffd60a; }
+  .builder-summary .bs.bad { border-color: #e60012; color: #ff8f98; }
+  .builder-tools { display: flex; flex-wrap: wrap; gap: 7px; margin: 10px 0; }
+  .builder-tools button { min-height: 40px; padding: 7px 13px; font-size: 13px; }
+  .filter-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+  .filter-row .f-label { font-size: 11px; font-weight: 900; letter-spacing: .14em; color: #ffd9dc; }
+  .filter-btn { min-height: 36px; padding: 5px 11px; font-size: 12px; border-width: 2px; }
+  .filter-btn.active { background: #fff; color: #e60012; }
+  .builder-msg { background: #fff; color: #0a0a0a; border: 3px solid #e60012; font-weight: 900;
+    font-size: 13px; line-height: 1.6; padding: 9px 12px; margin: 10px 0; }
+  .builder-msg.err-msg { background: #e60012; color: #fff; border-color: #fff; }
+  .collection-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; margin: 12px 0; }
+  @media (min-width: 640px) { .collection-grid { grid-template-columns: repeat(5, minmax(0,1fr)); } }
+  .collect-card { position: relative; background: linear-gradient(165deg,#1c1c22,#0d0d12 72%);
+    border: 3px solid #666; overflow: hidden; cursor: pointer; user-select: none; min-width: 0;
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%); }
+  .collect-card.in-deck { border-color: #ffd60a; box-shadow: inset 0 0 0 2px rgba(255,214,10,.8); }
+  .collect-card.rar-UR { border-color: #ffd60a; }
+  .collect-card.rar-SR { box-shadow: inset 0 0 0 2px rgba(178,107,255,.9); }
+  .collect-card .cc-top { display: flex; justify-content: space-between; align-items: center; gap: 3px;
+    background: #e60012; color: #fff; font-size: 10px; font-weight: 900; padding: 3px 5px; white-space: nowrap; }
+  .collect-card.torso .cc-top { background: #0057b8; }
+  .collect-card.left .cc-top { background: #6a1bb0; }
+  .collect-card.equip .cc-top { background: #b8860b; }
+  .collect-card.event .cc-top { background: #fff; color: #e60012; }
+  .collect-card .cc-art { position: relative; aspect-ratio: 5 / 4.6; background: #d8001c; overflow: hidden; }
+  .collect-card .cc-art svg { width: 100%; height: 100%; display: block; }
+  .collect-card .cc-art::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30px;
+    background: linear-gradient(transparent, rgba(0,0,0,.9)); pointer-events: none; }
+  .collect-card .cc-frag { position: absolute; left: 2px; right: 2px; bottom: 4px; z-index: 2;
+    font-size: clamp(15px,4.4vw,20px); font-weight: 900; font-style: italic; text-align: center;
+    white-space: nowrap; overflow: hidden; text-shadow: 2px 2px 0 rgba(230,0,18,.9), 0 1px 3px #000; }
+  .collect-card .cc-origin { font-size: 10px; font-weight: 700; color: #ccc; text-align: center;
+    padding: 4px 3px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .collect-card .cc-stats { display: flex; gap: 4px; justify-content: center; padding: 4px 3px 7px; }
+  .collect-card .cc-state { position: absolute; top: 27px; right: 4px; z-index: 5; font-size: 10px;
+    font-weight: 900; padding: 2px 7px; background: #0a0a0a; color: #ddd; border: 2px solid #888;
+    transform: rotate(-5deg); }
+  .collect-card.in-deck .cc-state { background: #ffd60a; color: #0a0a0a; border-color: #0a0a0a; }
+  .collect-card .cc-detail { position: absolute; top: 27px; left: 4px; z-index: 5; min-height: 27px;
+    padding: 2px 7px; font-size: 10px; border-width: 2px; clip-path: none;
+    background: rgba(10,10,10,.85); color: #fff; }
+  .pack-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; margin: 14px 0; }
+  .pack-grid .collect-card { cursor: default; animation: packReveal .5s cubic-bezier(.16,1.35,.3,1) both;
+    animation-delay: calc(var(--i) * 90ms); }
+  @keyframes packReveal { 0% { transform: translateY(26px) rotate(-4deg) scale(.82); opacity: 0; }
+    100% { transform: none; opacity: 1; } }
+  .pack-new { position: absolute; top: 27px; right: 4px; z-index: 5; background: #e60012; color: #fff;
+    font-family: "Archivo Black", sans-serif; font-size: 10px; padding: 2px 7px; transform: rotate(-6deg);
+    border: 2px solid #fff; }
+  .tcg-foot { position: sticky; bottom: -16px; display: flex; gap: 8px; flex-wrap: wrap;
+    background: rgba(13,13,13,.96); padding: 12px 0 4px; margin-top: 12px; }
+  .tcg-foot button { flex: 1; min-width: 110px; padding: 11px 6px; font-size: 14px; white-space: nowrap; }
+  .tcg-tabs button { padding: 11px 6px; font-size: 15px; white-space: nowrap; }
+  body.tcg-open #chat-fab, body.tcg-open #bgm-bar, body.tcg-open #chat-tray { display: none !important; }
+  .sheet-bg.detail-bg { z-index: 80; }
+  @media (max-width: 480px) {
+    .tcg-actions { grid-template-columns: 1fr 1fr; }
+    .tcg-actions button:first-child { grid-column: span 2; }
+    .builder-summary { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 4px; }
+    .builder-summary .bs { font-size: 10px; padding: 6px 2px; }
+    .collection-grid, .pack-grid { gap: 7px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .pack-grid .collect-card { animation: none; } }
+
+  /* ===== 手札：重ならないグリッド表示（文字の被り対策） =====
+     以前は扇形に重ねていたため、部位・名前・知力が隣のカードに隠れていた。
+     4枚までは1段、5枚以上は2段に並べ、全カードの部位／レア度／名前／
+     武力・知力が選択しなくても読める。選択中は少しだけ浮いて拡大し、
+     隣のカードはそのまま見えてタップできる（暗くもしない）。 */
+  .hand-fan { display: grid; gap: 8px 6px; margin: 5px 0 0; height: clamp(192px, 27dvh, 228px); }
+  .hand-fan .mini-card { position: relative; bottom: auto; width: auto; height: auto;
+    min-width: 0; min-height: 0; transform-origin: 50% 60%;
+    transform: rotate(var(--rot, 0deg));
+    filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
+  .hand-fan .mini-card .m-side { display: none; }
+  .hand-fan .mini-card .m-top { font-size: 11px; padding: 3px 6px; }
+  .hand-fan .mini-card .m-frag { font-size: 15px; bottom: 32px; }
+  .hand-fan .mini-card.frag-long .m-frag { font-size: 12px; }
+  .hand-fan .mini-card .stat-chip { font-size: 11.5px; }
+  .hand-fan .mini-card .m-detail { top: 23px; }
+  .hand-fan .mini-card .m-rarity { top: 23px; }
+  .mini-card.selected .m-check { width: 19px; height: 19px; font-size: 12px; top: 24px; }
+  .mini-card.selected .m-rarity { top: 24px; left: 25px; font-size: 9px; padding: 1px 4px; }
+  .hand-fan[data-count="9"] .mini-card.selected .m-detail,
+  .hand-fan[data-count="10"] .mini-card.selected .m-detail,
+  .hand-fan[data-count="11"] .mini-card.selected .m-detail,
+  .hand-fan[data-count="12"] .mini-card.selected .m-detail { display: none; }
+  .hand-fan .mini-card.raised, .hand-fan .mini-card:focus-visible {
+    z-index: 40 !important; transform: translateY(-5px) rotate(0deg) scale(1.03);
+    filter: drop-shadow(0 10px 10px rgba(0,0,0,.65)) drop-shadow(0 0 6px var(--part, #fff)); }
+  @media (hover: hover) {
+    .hand-fan .mini-card:hover { z-index: 40 !important;
+      transform: translateY(-5px) rotate(0deg) scale(1.03);
+      filter: drop-shadow(0 10px 10px rgba(0,0,0,.65)) drop-shadow(0 0 6px var(--part, #fff)); }
+    .hand-fan:has(> .mini-card:hover) > .mini-card:not(:hover):not(.selected) {
+      filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
+  }
+  .hand-fan:has(> .mini-card.raised) > .mini-card:not(.raised):not(.selected) {
+    filter: drop-shadow(0 4px 5px rgba(0,0,0,.5)); }
+  .hand-fan .mini-card.selected { z-index: 50 !important;
+    transform: translateY(-6px) rotate(-.6deg) scale(1.04);
+    filter: drop-shadow(0 12px 12px rgba(0,0,0,.7)) drop-shadow(0 0 10px var(--part, #ffd60a)); }
+  @keyframes handPop {
+    from { transform: translateY(-2px) rotate(0deg) scale(1.01); }
+    to { transform: translateY(-6px) rotate(-.6deg) scale(1.04); } }
+  /* 9枚以上は1枚が細くなるので文字を少し詰める（武・知は2分割で必ず収まる） */
+  .hand-fan[data-count="9"] .mini-card .m-frag,
+  .hand-fan[data-count="10"] .mini-card .m-frag { font-size: 13px; }
+  .hand-fan[data-count="9"] .mini-card.frag-long .m-frag,
+  .hand-fan[data-count="10"] .mini-card.frag-long .m-frag { font-size: 11px; }
+  .hand-fan[data-count="11"] .mini-card .m-frag,
+  .hand-fan[data-count="12"] .mini-card .m-frag { font-size: 11.5px; }
+  .hand-fan[data-count="11"] .mini-card .m-detail,
+  .hand-fan[data-count="12"] .mini-card .m-detail { padding: 1px 4px; }
+  .field-main .total-chip { font-size: 14px; padding: 2px 11px; }
+  .field-main .total-chip b { font-size: 17px; }
+  @media (max-height: 720px), (max-width: 375px) {
+    .hand-fan { height: clamp(160px, 25dvh, 192px); }
+    .hand-fan .mini-card .m-frag { font-size: 14px; bottom: 31px; }
+    .hand-fan .mini-card.frag-long .m-frag { font-size: 11.5px; }
+  }
+  /* かなり低い画面でも文字が重ならないよう各段をさらに詰める */
+  @media (max-height: 620px) {
+    .battle-screen { gap: 4px; }
+    .battle-top { min-height: 32px; }
+    .chip-btn { min-height: 32px; }
+    .grail-strip { min-height: 36px; }
+    .hand-fan { height: clamp(146px, 24dvh, 160px); }
+    .slots-row { height: clamp(70px, 11.5dvh, 80px); }
+    .summon-strip { height: clamp(78px, 12.5dvh, 88px); }
+    .action-bar button, .action-status { min-height: 46px; }
+    .sel-chip { font-size: 10px; padding: 1px 6px; }
+    .total-chip { font-size: 12px; padding: 1px 8px; }
+    .total-chip b { font-size: 14px; }
+  }
 </style>
 </head>
 <body>
@@ -904,6 +1083,7 @@
     <h3>仕組み</h3>
     <ul>
       <li>サーバー不要のP2P方式（WebRTC）。ホストのブラウザが部屋を管理し、接続の仲介だけ無料のPeerJSブローカーを使う。有料サーバーもアカウント登録も不要</li>
+      <li>ポイント（勝ち10／負け2）・6枚パック（60ポイント）・コレクション・90枚マイデッキは各自のブラウザに保存される。対戦では各自の山札から引き、奪ったカードは試合内だけ使える</li>
       <li>対戦中はホストのタブを開いたままにすること。ホストが再読み込みしても「前回の部屋を再開する」から復帰でき、ゲストも同じ端末から再参加すれば席に戻れる</li>
       <li>更新するときは新しい index.html をアップロードし直すだけ。URLは同じまま最新版になる</li>
       <li>ごく一部のネットワーク環境（厳しいNATなど）ではP2P接続が確立できない場合がある。その場合は別の回線で試してね</li>
@@ -960,20 +1140,22 @@ var PART_TYPES = ["right","torso","left"];
 FIGURES.forEach(function (f, i) {
   PART_TYPES.forEach(function (type, j) {
     var id = "fig" + i + "-" + type;
-    CARDS[id] = { id: id, type: type, frag: f[1 + j], origin: f[0], power: f[4 + j * 2], wisdom: f[5 + j * 2] };
+    CARDS[id] = { id: id, type: type, frag: f[1 + j], origin: f[0], power: f[4 + j * 2], wisdom: f[5 + j * 2], figIdx: i };
   });
 });
 [["right","ゴッ",10,10],["torso","ドハン",9,9],["left","ド",10,10]].forEach(function (g) {
   var id = "god-" + g[0];
-  CARDS[id] = { id: id, type: g[0], frag: g[1], origin: "神のパーツ", power: g[2], wisdom: g[3], god: true };
+  CARDS[id] = { id: id, type: g[0], frag: g[1], origin: "神のパーツ", power: g[2], wisdom: g[3], god: true, rarity: "UR", race: "神", arcana: "世界", element: "神" };
 });
-[["暴虐の","大剣",4,-1],["賢者の","魔導書",-1,4],["疾風の","ブーツ",2,1],["鉄壁の","大盾",3,0],
- ["黄金の","王冠",2,2],["破壊の","鉄球",5,-2],["静寂の","鈴",-2,5],["呪われし","仮面",-3,-3]
-].forEach(function (e, i) {
+var EQUIP_TEMPLATES = [["暴虐の","大剣",4,-1],["賢者の","魔導書",-1,4],["疾風の","ブーツ",2,1],["鉄壁の","大盾",3,0],
+ ["黄金の","王冠",2,2],["破壊の","鉄球",5,-2],["静寂の","鈴",-2,5],["呪われし","仮面",-3,-3]];
+EQUIP_TEMPLATES.forEach(function (e, i) {
   var id = "equip" + i;
-  CARDS[id] = { id: id, type: "equip", frag: e[0], origin: e[1], power: e[2], wisdom: e[3] };
+  CARDS[id] = { id: id, type: "equip", frag: e[0], origin: e[1], power: e[2], wisdom: e[3],
+    rarity: (i === 4 || i === 7) ? "R" : "N", equipIdx: i, arcana: "装備", race: e[1], element: "装" };
 });
-CARDS["ww3"] = { id: "ww3", type: "event", frag: "第三次世界大戦", origin: "イベント", power: 0, wisdom: 0 };
+CARDS["ww3"] = { id: "ww3", type: "event", frag: "第三次世界大戦", origin: "イベント", power: 0, wisdom: 0,
+  rarity: "N", arcana: "終焉", race: "大災厄", element: "滅" };
 var DECK_IDS = Object.keys(CARDS);
 
 var GRAILS = {
@@ -1001,6 +1183,7 @@ var FIGURE_META = [
 function cardMeta(id) {
   var c = CARDS[id];
   if (!c) return { arcana: "？", race: "", element: "？" };
+  if (c.race && c.arcana && c.element) return { arcana: c.arcana, race: c.race, element: c.element };
   if (c.god) return { arcana: "世界", race: "神", element: "神" };
   if (c.type === "event") return { arcana: "終焉", race: "大災厄", element: "滅" };
   if (c.type === "equip") return { arcana: "装備", race: c.origin, element: "装" };
@@ -1009,6 +1192,455 @@ function cardMeta(id) {
   return meta ? { arcana: meta[0], race: meta[1], element: meta[2] } : { arcana: "愚者", race: "夜魔", element: "念" };
 }
 var TYPE_LABEL = { right: "右腕", torso: "胴体", left: "左腕", equip: "装備", event: "イベント" };
+/* ================= トレーディングカード基盤 =================
+   ポイント（勝ち10／負け2）で6枚1パック（60ポイント）を開け、引いたカードは
+   自分のコレクションに残る。デッキは元の構成と同じ90枚
+   （右腕27・胴体27・左腕27・装備8・イベント1）で、レア度制限は
+   ウルトラレア3枚まで／スーパーレア9枚まで。
+   ポイント・コレクション・デッキは各自のブラウザ（localStorage）に保存する。 */
+var PACK_COST = 60;
+var PACK_SIZE = 6;
+var WIN_POINTS = 10;
+var LOSE_POINTS = 2;
+var DECK_QUOTA = { right: 27, torso: 27, left: 27, equip: 8, event: 1 };
+var DECK_SIZE = 90;
+var DECK_TYPES = ["right", "torso", "left", "equip", "event"];
+var RARITY_LIMIT = { SR: 9, UR: 3 };
+var RARITY_INFO = {
+  N:  { label: "ノーマル",       short: "N",  rate: 0.60, rank: 0 },
+  R:  { label: "レア",           short: "R",  rate: 0.25, rank: 1 },
+  SR: { label: "スーパーレア",   short: "SR", rate: 0.12, rank: 2 },
+  UR: { label: "ウルトラレア",   short: "UR", rate: 0.03, rank: 3 }
+};
+var RARITY_KEYS = ["N", "R", "SR", "UR"];
+var DEMON_RACES = ["天使", "堕天使", "魔王", "闘鬼", "夜魔", "女神", "龍王", "妖精", "神"];
+var ARCANA_LIST = ["愚者", "魔術師", "女教皇", "女帝", "皇帝", "教皇", "恋愛", "戦車", "力", "隠者",
+  "正義", "節制", "死神", "悪魔", "塔", "星", "月", "太陽", "世界"];
+var ELEMENT_LIST = ["火", "氷", "雷", "風", "斬", "念", "呪", "祝", "核"];
+var GOD_FRAGS = { right: "ゴッ", torso: "ドハン", left: "ド" };
+function rarityOf(c) { return c && RARITY_INFO[c.rarity] ? c.rarity : "N"; }
+function rarityLabel(c) { return RARITY_INFO[rarityOf(c)].label; }
+function cardTotal(c) { return (c.power || 0) + (c.wisdom || 0); }
+function randInt(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+function pickOne(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function rollRarity() {
+  var r = Math.random();
+  if (r < 0.60) return "N";
+  if (r < 0.85) return "R";
+  if (r < 0.97) return "SR";
+  return "UR";
+}
+function rollPartType() {
+  /* 部位の出やすさはデッキ構成比（27:27:27:8:1）に合わせる */
+  var r = Math.random() * DECK_SIZE;
+  if (r < 27) return "right";
+  if (r < 54) return "torso";
+  if (r < 81) return "left";
+  if (r < 89) return "equip";
+  return "event";
+}
+var tcgUidSeq = 0;
+function makeCardUid(prefix) {
+  tcgUidSeq++;
+  return (prefix || "card") + "-" + Date.now().toString(36) + "-" + tcgUidSeq.toString(36) + "-" +
+    Math.random().toString(36).slice(2, 8);
+}
+function bodyStatsFor(rarity, basePower, baseWisdom) {
+  var range = { N: [7, 11], R: [11, 14], SR: [14, 17], UR: [17, 20] }[rarity];
+  var total = randInt(range[0], range[1]);
+  var baseTotal = basePower + baseWisdom;
+  var ratio = baseTotal > 0 ? basePower / baseTotal : 0.5;
+  ratio = Math.max(0.05, Math.min(0.95, ratio + (Math.random() - 0.5) * 0.36));
+  var power = Math.max(0, Math.min(10, Math.round(total * ratio)));
+  var wisdom = total - power;
+  if (wisdom > 10) { wisdom = 10; power = total - 10; }
+  if (power > 10) { power = 10; wisdom = total - 10; }
+  return { power: power, wisdom: Math.max(0, wisdom) };
+}
+function equipStatsFor(rarity) {
+  var range = { N: [2, 3], R: [3, 5], SR: [5, 7], UR: [7, 9] }[rarity];
+  var total = randInt(range[0], range[1]);
+  var power = randInt(-2, total + 2);
+  power = Math.max(-3, Math.min(7, power));
+  var wisdom = total - power;
+  if (wisdom > 7) { wisdom = 7; power = total - 7; }
+  if (wisdom < -3) { wisdom = -3; power = total + 3; }
+  return { power: power, wisdom: wisdom };
+}
+function artVariation() {
+  return {
+    hue: randInt(-75, 75),
+    tone: Math.round((0.9 + Math.random() * 0.28) * 100) / 100,
+    eyeZoom: Math.round((0.92 + Math.random() * 0.2) * 100) / 100
+  };
+}
+/* パック／CPU用にカードを1枚ランダム生成する（偉人・部位・種族・色・目線がランダム） */
+function generateCard(opts) {
+  opts = opts || {};
+  var rarity = RARITY_INFO[opts.rarity] ? opts.rarity : rollRarity();
+  var type = DECK_QUOTA[opts.type] ? opts.type : rollPartType();
+  var art = artVariation();
+  var card = {
+    uid: opts.uid || makeCardUid(opts.source || "pack"),
+    type: type, rarity: rarity, source: opts.source || "pack",
+    hue: art.hue, tone: art.tone, eyeZoom: art.eyeZoom,
+    createdAt: Date.now()
+  };
+  if (type === "event") {
+    card.frag = "第三次世界大戦"; card.origin = "イベント";
+    card.power = 0; card.wisdom = 0;
+    card.race = "大災厄"; card.arcana = "終焉"; card.element = "滅";
+    return card;
+  }
+  if (type === "equip") {
+    var ei = randInt(0, EQUIP_TEMPLATES.length - 1);
+    var tpl = EQUIP_TEMPLATES[ei];
+    var es = equipStatsFor(rarity);
+    card.frag = tpl[0]; card.origin = tpl[1]; card.equipIdx = ei;
+    card.power = es.power; card.wisdom = es.wisdom;
+    card.race = tpl[1]; card.arcana = "装備"; card.element = "装";
+    return card;
+  }
+  /* ウルトラレアの部位は、まれに神のパーツになる */
+  if (rarity === "UR" && Math.random() < 0.15) {
+    card.frag = GOD_FRAGS[type]; card.origin = "神のパーツ"; card.god = true;
+    card.power = type === "torso" ? 9 : 10;
+    card.wisdom = type === "torso" ? 9 : 10;
+    card.race = "神"; card.arcana = "世界"; card.element = "神";
+    card.hue = 0;
+    return card;
+  }
+  var figIdx = randInt(0, FIGURES.length - 1);
+  var fig = FIGURES[figIdx];
+  var j = PART_TYPES.indexOf(type);
+  var bs = bodyStatsFor(rarity, fig[4 + j * 2], fig[5 + j * 2]);
+  card.frag = fig[1 + j]; card.origin = fig[0]; card.figIdx = figIdx;
+  card.power = bs.power; card.wisdom = bs.wisdom;
+  card.race = pickOne(DEMON_RACES);
+  card.arcana = pickOne(ARCANA_LIST);
+  card.element = pickOne(ELEMENT_LIST);
+  return card;
+}
+function generatePackCards() {
+  var cards = [];
+  for (var i = 0; i < PACK_SIZE; i++) cards.push(generateCard({ source: "pack" }));
+  return cards;
+}
+/* スターターデッキ：元の90枚構成そのまま（神パーツ＝UR3枚、強い部位＝SR9枚） */
+function starterCards() {
+  var bodyIds = [];
+  FIGURES.forEach(function (f, i) {
+    PART_TYPES.forEach(function (type) { bodyIds.push("fig" + i + "-" + type); });
+  });
+  var sorted = bodyIds.slice().sort(function (a, b) {
+    var ca = CARDS[a], cb = CARDS[b];
+    var d = cardTotal(cb) - cardTotal(ca);
+    if (d) return d;
+    return Math.max(cb.power, cb.wisdom) - Math.max(ca.power, ca.wisdom);
+  });
+  var srSet = {};
+  sorted.slice(0, RARITY_LIMIT.SR).forEach(function (id) { srSet[id] = true; });
+  var cards = [];
+  FIGURES.forEach(function (f, i) {
+    PART_TYPES.forEach(function (type, j) {
+      var id = "fig" + i + "-" + type;
+      var base = CARDS[id];
+      var meta = FIGURE_META[i];
+      cards.push({
+        uid: "starter-" + id, type: type, frag: base.frag, origin: base.origin,
+        power: base.power, wisdom: base.wisdom, figIdx: i,
+        rarity: srSet[id] ? "SR" : (cardTotal(base) >= 12 ? "R" : "N"),
+        race: meta[1], arcana: meta[0], element: meta[2],
+        hue: ((i * 37 + j * 53) % 81) - 40,
+        tone: 0.96 + ((i + j) % 5) * 0.03,
+        eyeZoom: 0.96 + ((i * 2 + j) % 4) * 0.04,
+        source: "starter", createdAt: 0
+      });
+    });
+  });
+  PART_TYPES.forEach(function (type) {
+    var base = CARDS["god-" + type];
+    cards.push({
+      uid: "starter-god-" + type, type: type, frag: base.frag, origin: base.origin,
+      power: base.power, wisdom: base.wisdom, god: true, rarity: "UR",
+      race: "神", arcana: "世界", element: "神", hue: 0, tone: 1, eyeZoom: 1,
+      source: "starter", createdAt: 0
+    });
+  });
+  EQUIP_TEMPLATES.forEach(function (e, i) {
+    cards.push({
+      uid: "starter-equip" + i, type: "equip", frag: e[0], origin: e[1],
+      power: e[2], wisdom: e[3], equipIdx: i, rarity: (i === 4 || i === 7) ? "R" : "N",
+      race: e[1], arcana: "装備", element: "装",
+      hue: ((i * 41) % 71) - 35, tone: 1, eyeZoom: 1, source: "starter", createdAt: 0
+    });
+  });
+  cards.push({
+    uid: "starter-ww3", type: "event", frag: "第三次世界大戦", origin: "イベント",
+    power: 0, wisdom: 0, rarity: "N", race: "大災厄", arcana: "終焉", element: "滅",
+    hue: 0, tone: 1, eyeZoom: 1, source: "starter", createdAt: 0
+  });
+  return cards;
+}
+/* CPU用デッキ：制限内（UR2・SR7）でランダム生成 */
+function generateCpuDeck() {
+  var types = [];
+  DECK_TYPES.forEach(function (t) {
+    for (var i = 0; i < DECK_QUOTA[t]; i++) types.push(t);
+  });
+  var rarities = [];
+  [["UR", 2], ["SR", 7], ["R", 30], ["N", 50]].forEach(function (pair) {
+    for (var i = 0; i < pair[1]; i++) rarities.push(pair[0]);
+  });
+  rarities = shuffle(rarities);
+  var ri = 0;
+  return types.map(function (type) {
+    var rarity = type === "event" ? "N" : rarities[ri++];
+    return generateCard({ type: type, rarity: rarity, source: "cpu" });
+  });
+}
+/* 外部から受け取ったカードを安全な形に整える（ホスト側の検証用） */
+var CARD_UID_RE = /^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$/;
+function sanitizeCard(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  var type = DECK_QUOTA[raw.type] ? raw.type : null;
+  if (!type) return null;
+  var rarity = RARITY_INFO[raw.rarity] ? raw.rarity : "N";
+  var frag = String(raw.frag || "").slice(0, 16);
+  var origin = String(raw.origin || "").slice(0, 24);
+  if (!frag || !origin) return null;
+  function num(v, a, b, dflt) {
+    v = Number(v);
+    if (!isFinite(v)) v = dflt;
+    return Math.max(a, Math.min(b, v));
+  }
+  var card = {
+    uid: CARD_UID_RE.test(String(raw.uid || "")) ? String(raw.uid) : makeCardUid("deck"),
+    type: type, frag: frag, origin: origin, rarity: rarity,
+    power: Math.round(num(raw.power, -3, 10, 0)),
+    wisdom: Math.round(num(raw.wisdom, -3, 10, 0)),
+    race: DEMON_RACES.indexOf(raw.race) >= 0 ? raw.race :
+      (type === "event" ? "大災厄" : type === "equip" ? origin : "夜魔"),
+    arcana: String(raw.arcana || "愚者").slice(0, 8),
+    element: String(raw.element || "念").slice(0, 2),
+    hue: Math.round(num(raw.hue, -90, 90, 0)),
+    tone: Math.round(num(raw.tone, 0.8, 1.3, 1) * 100) / 100,
+    eyeZoom: Math.round(num(raw.eyeZoom, 0.85, 1.2, 1) * 100) / 100,
+    source: String(raw.source || "deck").slice(0, 12),
+    createdAt: Math.round(num(raw.createdAt, 0, 9999999999999, 0))
+  };
+  if (type === "right" || type === "torso" || type === "left") {
+    card.figIdx = Math.round(num(raw.figIdx, 0, FIGURES.length - 1, 0));
+    if (raw.god && rarity === "UR" && frag === GOD_FRAGS[type]) card.god = true;
+  }
+  if (type === "equip") card.equipIdx = Math.round(num(raw.equipIdx, 0, EQUIP_TEMPLATES.length - 1, 0));
+  return card;
+}
+function sanitizeDeckCards(rawCards) {
+  if (!Array.isArray(rawCards)) return null;
+  var cards = rawCards.map(sanitizeCard).filter(function (c) { return !!c; });
+  return cards.length === rawCards.length ? cards : null;
+}
+function deckCounts(cards) {
+  var counts = { right: 0, torso: 0, left: 0, equip: 0, event: 0, total: 0 };
+  var rarities = { N: 0, R: 0, SR: 0, UR: 0 };
+  (cards || []).forEach(function (c) {
+    if (counts[c.type] !== undefined) counts[c.type]++;
+    rarities[rarityOf(c)]++;
+    counts.total++;
+  });
+  return { types: counts, rarities: rarities };
+}
+function validateDeckCards(cards) {
+  var errors = [];
+  if (!Array.isArray(cards)) return { ok: false, errors: ["デッキが読み込めない"], counts: deckCounts([]) };
+  var counts = deckCounts(cards);
+  if (cards.length !== DECK_SIZE) errors.push("デッキは" + DECK_SIZE + "枚必要（現在" + cards.length + "枚）");
+  DECK_TYPES.forEach(function (t) {
+    if (counts.types[t] !== DECK_QUOTA[t]) {
+      errors.push(TYPE_LABEL[t] + "は" + DECK_QUOTA[t] + "枚必要（現在" + counts.types[t] + "枚）");
+    }
+  });
+  if (counts.rarities.UR > RARITY_LIMIT.UR) errors.push("ウルトラレアは" + RARITY_LIMIT.UR + "枚まで（現在" + counts.rarities.UR + "枚）");
+  if (counts.rarities.SR > RARITY_LIMIT.SR) errors.push("スーパーレアは" + RARITY_LIMIT.SR + "枚まで（現在" + counts.rarities.SR + "枚）");
+  var seen = {};
+  var bodyCap = { N: 12, R: 15, SR: 18, UR: 20 };
+  var equipCap = { N: 4, R: 5, SR: 7, UR: 9 };
+  cards.forEach(function (c) {
+    if (seen[c.uid]) errors.push("同じカードが重複している");
+    seen[c.uid] = true;
+    var r = rarityOf(c);
+    if (c.type === "event") {
+      if (c.frag !== "第三次世界大戦" || c.power !== 0 || c.wisdom !== 0) errors.push("イベントカードの内容が不正");
+    } else if (c.type === "equip") {
+      if (c.power < -3 || c.power > 7 || c.wisdom < -3 || c.wisdom > 7 || cardTotal(c) > equipCap[r]) {
+        errors.push("装備「" + c.frag + c.origin + "」の数値がレア度の範囲外");
+      }
+    } else {
+      if (c.power < 0 || c.power > 10 || c.wisdom < 0 || c.wisdom > 10 || cardTotal(c) > bodyCap[r]) {
+        errors.push("「" + c.frag + "（" + c.origin + "）」の数値がレア度の範囲外");
+      }
+      if (c.god && r !== "UR") errors.push("神のパーツはウルトラレアだけ");
+    }
+  });
+  /* 重複エラーを1つにまとめる */
+  errors = errors.filter(function (e, i) { return errors.indexOf(e) === i; });
+  return { ok: errors.length === 0, errors: errors, counts: counts };
+}
+function deckSummaryOf(cards) {
+  var v = validateDeckCards(cards || []);
+  return {
+    total: (cards || []).length, ready: v.ok,
+    ur: v.counts.rarities.UR, sr: v.counts.rarities.SR,
+    r: v.counts.rarities.R, n: v.counts.rarities.N
+  };
+}
+/* ---- 保存（ポイント・コレクション・デッキ） ---- */
+var TCG_KEY = "soku-tcg-v1";
+var tcg = null;
+function registerCardDef(card) {
+  if (!card || !card.uid || !CARD_UID_RE.test(String(card.uid))) return;
+  /* 相手（ホスト）から来た定義も含め、必ず検証してから登録する */
+  var clean = sanitizeCard(card);
+  if (!clean || clean.uid !== card.uid) return;
+  var existing = CARDS[clean.uid];
+  if (existing && existing.frag === clean.frag && existing.power === clean.power &&
+      existing.wisdom === clean.wisdom && existing.hue === clean.hue &&
+      existing.race === clean.race && existing.rarity === clean.rarity) return;
+  clean.id = clean.uid;
+  CARDS[clean.uid] = clean;
+  if (typeof cardArtCache !== "undefined" && cardArtCache) delete cardArtCache[clean.uid];
+}
+function defaultTcg() {
+  var starters = starterCards();
+  return {
+    points: 0, collection: starters,
+    deck: starters.map(function (c) { return c.uid; }),
+    awardedMatches: [], wins: 0, losses: 0, packsOpened: 0
+  };
+}
+function loadTcg() {
+  if (tcg) return tcg;
+  var parsed = null;
+  try { parsed = JSON.parse(lsGet(TCG_KEY) || "null"); } catch (e) { parsed = null; }
+  if (!parsed || !Array.isArray(parsed.collection)) {
+    tcg = defaultTcg();
+    saveTcg();
+  } else {
+    var collection = parsed.collection.map(sanitizeCard).filter(function (c) { return !!c; });
+    var byUid = {};
+    collection.forEach(function (c) { byUid[c.uid] = c; });
+    /* スターターが欠けていたら補う（空コレクションでもすぐ遊べるように） */
+    starterCards().forEach(function (c) {
+      if (!byUid[c.uid]) { collection.push(c); byUid[c.uid] = c; }
+    });
+    var deck = Array.isArray(parsed.deck)
+      ? parsed.deck.filter(function (uid) { return !!byUid[uid]; }) : [];
+    var deckCards = deck.map(function (uid) { return byUid[uid]; });
+    if (!validateDeckCards(deckCards).ok) {
+      deck = starterCards().map(function (c) { return c.uid; });
+    }
+    tcg = {
+      points: Math.max(0, Math.floor(Number(parsed.points) || 0)),
+      collection: collection, deck: deck,
+      awardedMatches: Array.isArray(parsed.awardedMatches) ? parsed.awardedMatches.slice(-60) : [],
+      wins: Math.max(0, Math.floor(Number(parsed.wins) || 0)),
+      losses: Math.max(0, Math.floor(Number(parsed.losses) || 0)),
+      packsOpened: Math.max(0, Math.floor(Number(parsed.packsOpened) || 0))
+    };
+  }
+  tcg.collection.forEach(registerCardDef);
+  return tcg;
+}
+function saveTcg() {
+  if (!tcg) return;
+  lsSet(TCG_KEY, JSON.stringify(tcg));
+}
+function collectionByUid() {
+  loadTcg();
+  var map = {};
+  tcg.collection.forEach(function (c) { map[c.uid] = c; });
+  return map;
+}
+function deckCardsFromTcg() {
+  loadTcg();
+  var map = collectionByUid();
+  return tcg.deck.map(function (uid) { return map[uid]; }).filter(function (c) { return !!c; });
+}
+function openPack() {
+  loadTcg();
+  if (tcg.points < PACK_COST) return null;
+  tcg.points -= PACK_COST;
+  var cards = generatePackCards();
+  cards.forEach(function (c) {
+    tcg.collection.push(c);
+    registerCardDef(c);
+  });
+  tcg.packsOpened++;
+  saveTcg();
+  return cards;
+}
+/* 試合終了時に1回だけポイントを付ける（勝ち10／負け2） */
+function awardMatchPoints(v) {
+  if (!v || v.phase !== "finished" || !v.matchId) return null;
+  loadTcg();
+  if (tcg.awardedMatches.indexOf(v.matchId) >= 0) return null;
+  var won = v.winner === v.me;
+  var gained = won ? WIN_POINTS : LOSE_POINTS;
+  tcg.points += gained;
+  if (won) tcg.wins++; else tcg.losses++;
+  tcg.awardedMatches.push(v.matchId);
+  if (tcg.awardedMatches.length > 60) tcg.awardedMatches = tcg.awardedMatches.slice(-60);
+  saveTcg();
+  return { matchId: v.matchId, gained: gained, won: won, points: tcg.points };
+}
+/* ---- デッキ構築の補助 ---- */
+function sortCardsForBuilder(cards, sortKey, inDeckSet) {
+  var arr = cards.slice();
+  arr.sort(function (a, b) {
+    if (sortKey === "new") return (b.createdAt || 0) - (a.createdAt || 0);
+    if (sortKey === "total") return cardTotal(b) - cardTotal(a);
+    if (sortKey === "type") {
+      var d = DECK_TYPES.indexOf(a.type) - DECK_TYPES.indexOf(b.type);
+      if (d) return d;
+    }
+    var rd = RARITY_INFO[rarityOf(b)].rank - RARITY_INFO[rarityOf(a)].rank;
+    if (rd) return rd;
+    return cardTotal(b) - cardTotal(a);
+  });
+  return arr;
+}
+function autoBuildDeckIds() {
+  loadTcg();
+  var candidates = sortCardsForBuilder(tcg.collection, "rarity", null);
+  var chosen = [], counts = deckCounts([]);
+  candidates.forEach(function (c) {
+    if (counts.types[c.type] >= DECK_QUOTA[c.type]) return;
+    var r = rarityOf(c);
+    if (RARITY_LIMIT[r] && counts.rarities[r] >= RARITY_LIMIT[r]) return;
+    chosen.push(c.uid);
+    counts = deckCounts(chosen.map(function (uid) { return collectionByUid()[uid]; }));
+  });
+  return chosen;
+}
+function fillDeckIds(draftIds) {
+  loadTcg();
+  var map = collectionByUid();
+  var chosen = draftIds.filter(function (uid) { return !!map[uid]; });
+  var inSet = {};
+  chosen.forEach(function (uid) { inSet[uid] = true; });
+  var candidates = sortCardsForBuilder(
+    tcg.collection.filter(function (c) { return !inSet[c.uid]; }), "rarity", null);
+  candidates.forEach(function (c) {
+    var counts = deckCounts(chosen.map(function (uid) { return map[uid]; }));
+    if (counts.types[c.type] >= DECK_QUOTA[c.type]) return;
+    var r = rarityOf(c);
+    if (RARITY_LIMIT[r] && counts.rarities[r] >= RARITY_LIMIT[r]) return;
+    chosen.push(c.uid);
+  });
+  return chosen;
+}
+
 /* ================= 悪魔イラスト（赤×黒×白のコマ割り） =================
    赤×黒×白の強い配色、斜めに割れたコミックのコマ割り、鋭いアニメ塗りと
    ベタ影、仮面モチーフ、赤い瞳、煽り構図のダイナミックなポーズ、
@@ -1032,8 +1664,14 @@ var ELEM_PAL = {
 };
 function elemPal(element) { return ELEM_PAL[element] || ELEM_PAL["念"]; }
 function figureIdxOf(id) {
+  var c = CARDS[id];
+  if (c && typeof c.figIdx === "number") return c.figIdx;
   var m = /^fig(\d+)-/.exec(id || "");
   return m ? Number(m[1]) : 26;
+}
+function artFilterStyle(c) {
+  if (!c || (!c.hue && !c.tone)) return "";
+  return ";filter:hue-rotate(" + (c.hue || 0) + "deg) saturate(" + (c.tone || 1) + ")";
 }
 function shade(hex, amt) {
   var n = parseInt(hex.slice(1), 16);
@@ -1756,7 +2394,7 @@ function partArtHtml(id) {
   return '<div class="part-art part-' + c.type + '"><img src="' + art.img + '" alt="' +
     esc(c.origin) + "（" + esc(meta.race) + "）の" + label + '部分の悪魔イラスト" style="width:' +
     r1(W) + "%;left:" + r1(left) + "%;top:" + r1(top) + "%" +
-    (flip ? ";transform:scaleX(-1)" : "") + '">' +
+    (flip ? ";transform:scaleX(-1)" : "") + artFilterStyle(c) + '">' +
     '<span class="part-tag">' + label + "</span></div>";
 }
 /* 組み立て図：3部位を同じ画布に重ね、脚を除いた1枚絵にする。
@@ -1773,7 +2411,7 @@ function figureHtml(s, complete, small) {
     var top = 34 - art.ey * (W * 2.0 / 1.72);
     return '<div class="fig-layer fig-' + type + '"><img src="' + art.img + '" alt="" style="width:' +
       r1(W) + "%;left:" + r1(left) + "%;top:" + r1(top) + "%" +
-      (flip ? ";transform:scaleX(-1)" : "") + '"></div>';
+      (flip ? ";transform:scaleX(-1)" : "") + artFilterStyle(CARDS[s.parts[i]]) + '"></div>';
   }).join("");
   var seams = '<svg class="fig-seams" viewBox="0 0 100 172" preserveAspectRatio="none" aria-hidden="true">' +
     '<polyline points="29,0 31,172" fill="none" stroke="#0a0a0a" stroke-width="1.6"/>' +
@@ -1817,7 +2455,7 @@ function cardArtRaw(id) {
     inner += elementTexture("滅", pal, seed + 21);
     inner += eventMotif(pal, seed + 31);
   } else if (c.type === "equip") {
-    var ei = Number(id.replace("equip", "")) || 0;
+    var ei = typeof c.equipIdx === "number" ? c.equipIdx : (Number(id.replace("equip", "")) || 0);
     inner += elementTexture("祝", pal, ei * 17 + 5);
     inner += '<g transform="rotate(' + f1((hash(ei * 3.3) - 0.5) * 7) + ' 100 84)">' +
       equipMotif(ei, pal, ei * 29 + 11) + "</g>";
@@ -1836,7 +2474,8 @@ function cardArtRaw(id) {
   }
   inner += splat(24 + hash(seed + 81) * 30, 22 + hash(seed + 83) * 26, 4.6, INK, seed + 85, 0.8);
   inner += splat(152 + hash(seed + 87) * 32, 118 + hash(seed + 89) * 30, 4.2, "#ffffff", seed + 91, 0.65);
-  return '<svg viewBox="0 0 200 168" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + esc(c.origin) + "（" + esc(meta.race) + "・" +
+  return '<svg viewBox="0 0 200 168" preserveAspectRatio="xMidYMid slice" role="img" style="' +
+    artFilterStyle(c).slice(1) + '" aria-label="' + esc(c.origin) + "（" + esc(meta.race) + "・" +
     esc(meta.element) + '属性）を象徴する手書きモチーフ">' +
     "<defs>" + inkFilterDef(uid, 3.4, Math.round(seed)) + "</defs>" +
     '<path d="M-6,-6 L206,-6 L206,174 L-6,174 Z" fill="' + pal.deep + '"/>' +
@@ -1933,11 +2572,15 @@ function eyeBandArtRaw(s) {
   var metas = s.parts.map(function (id) { return cardMeta(id); });
   function cell(pi, cls, imgW, hFactor) {
     var art = raceArt(metas[pi].race);
-    var left = 50 - art.eyeX * imgW;
-    var top = 50 - art.eyeY * hFactor;
+    var card = CARDS[s.parts[pi]];
+    var zoom = card && card.eyeZoom ? card.eyeZoom : 1;
+    var w2 = imgW * zoom, h2 = hFactor * zoom;
+    var left = 50 - art.eyeX * w2;
+    var top = 50 - art.eyeY * h2;
     return '<div class="eb-cell ' + cls + '"><img src="' + art.img + '" alt="' +
-      esc(metas[pi].race) + 'の悪魔の目線" style="width:' + imgW + "%;left:" +
-      Math.round(left * 10) / 10 + "%;top:" + Math.round(top * 10) / 10 + '%"></div>';
+      esc(metas[pi].race) + 'の悪魔の目線" style="width:' + Math.round(w2 * 10) / 10 + "%;left:" +
+      Math.round(left * 10) / 10 + "%;top:" + Math.round(top * 10) / 10 + "%" +
+      artFilterStyle(card) + '"></div>';
   }
   /* 両端＝右腕・左腕パーツの片目寄り、中央＝胴体の両目クローズアップ */
   return '<div class="eye-band" role="img" aria-label="' + esc(summonName(s)) +
@@ -2019,26 +2662,76 @@ function neededHall() { return S.players.length === 2 ? 3 : 2; }
 function currentGrail() { return S.grails[0]; }
 function pname(idx) { return S.players[idx] ? S.players[idx].name : "?"; }
 
+function newPlayerState(name, token, isCpu, deckCards) {
+  return {
+    name: name, token: token, isCpu: !!isCpu, connected: true,
+    hand: [], hall: [], deck: [], discard: [],
+    deckCards: deckCards || starterCards()
+  };
+}
 function newRoomState(code, hostName, hostToken) {
   return {
     phase: "lobby", code: code,
-    players: [{ name: hostName, token: hostToken, isCpu: false, connected: true, hand: [], hall: [] }],
-    deck: [], discard: [], grails: [], turn: 0, stage: "action",
+    players: [newPlayerState(hostName, hostToken, false, deckCardsFromTcg())],
+    cards: {}, matchId: null, matchSeq: 0,
+    grails: [], turn: 0, stage: "action",
     attacker: null, pendingTake: null, ww3: null,
     lastEvent: null, log: [], winner: null, summonSeq: 0, lastSummon: null, lastHall: null, lastTake: null,
     lastChat: null
   };
 }
+/* 各プレイヤーのデッキ（90枚）を試合用カードとして実体化し、個人山札にする。
+   カードIDはプレイヤーごとに名前空間を分けるので、同じスターター同士でも混ざらない */
+function instantiateDecks() {
+  S.cards = {};
+  S.players.forEach(function (p, idx) {
+    var cards = sanitizeDeckCards(p.deckCards);
+    if (!cards || !validateDeckCards(cards).ok) {
+      cards = p.isCpu ? generateCpuDeck() : starterCards();
+      log(p.name + " のデッキが不正だったので、スターターデッキで参加する");
+    }
+    p.deckCards = cards;
+    p.deck = shuffle(cards.map(function (c, i) {
+      var uid = "m" + S.matchSeq + "-p" + idx + "-" + i;
+      var def = {};
+      Object.keys(c).forEach(function (k) { def[k] = c[k]; });
+      def.id = uid; def.uid = uid; def.owner = idx;
+      S.cards[uid] = def;
+      CARDS[uid] = def;
+      return uid;
+    }));
+    p.discard = [];
+    p.hand = [];
+    p.hall = [];
+  });
+}
+function cardOwnerIdx(id, fallbackIdx) {
+  var def = S && S.cards ? S.cards[id] : null;
+  if (def && typeof def.owner === "number" && S.players[def.owner]) return def.owner;
+  return typeof fallbackIdx === "number" ? fallbackIdx : -1;
+}
+/* 捨て札は持ち主の捨て札へ。奪ったカードも試合が終われば持ち主のものに戻る */
+function discardCards(ids, fallbackIdx) {
+  (ids || []).forEach(function (id) {
+    if (!id) return;
+    var owner = cardOwnerIdx(id, fallbackIdx);
+    if (owner >= 0 && S.players[owner]) S.players[owner].discard.push(id);
+  });
+}
+function hasEventCard(hand) {
+  return (hand || []).some(function (id) { return CARDS[id] && CARDS[id].type === "event"; });
+}
 
 function drawCards(p, n) {
+  /* ドローは自分の山札から。尽きたら自分の捨て札を切り直す */
   var drawn = [];
   for (var i = 0; i < n; i++) {
-    if (!S.deck.length) {
-      if (!S.discard.length) break;
-      S.deck = shuffle(S.discard); S.discard = [];
-      log("山札が尽きたので、捨て札を切り直して新しい山札にした");
+    if (!p.deck.length) {
+      if (!p.discard.length) break;
+      p.deck = shuffle(p.discard); p.discard = [];
+      log(p.name + " の山札が尽きたので、自分の捨て札を切り直して新しい山札にした");
     }
-    var c = S.deck.pop();
+    var c = p.deck.pop();
     p.hand.push(c); drawn.push(c);
   }
   return drawn;
@@ -2048,7 +2741,7 @@ function refillAll() {
   S.players.forEach(function (p, idx) {
     if (p.hand.length < 7) {
       var d = drawCards(p, 7 - p.hand.length);
-      if (d.indexOf("ww3") >= 0) ww3Holder = idx;
+      if (hasEventCard(d)) ww3Holder = idx;
     }
   });
   return ww3Holder;
@@ -2075,25 +2768,24 @@ function validSummon(p, parts, equip) {
 }
 
 function startGame() {
-  S.deck = shuffle(DECK_IDS);
-  S.discard = [];
+  S.matchSeq = (S.matchSeq || 0) + 1;
+  S.matchId = S.code + "-" + Date.now().toString(36) + "-" + S.matchSeq;
   S.grails = shuffle(GRAIL_TYPES);
   S.winner = null; S.attacker = null; S.pendingTake = null; S.ww3 = null; S.lastEvent = null; S.lastSummon = null; S.lastHall = null; S.lastTake = null;
-  S.players.forEach(function (p) { p.hand = []; p.hall = []; });
+  instantiateDecks();
   S.players.forEach(function (p) { drawCards(p, 7); });
-  // 最初の手札に第三次世界大戦があれば引き直し
-  var guard = 0;
-  while (guard++ < 50) {
-    var bad = null;
-    S.players.forEach(function (p) { if (p.hand.indexOf("ww3") >= 0) bad = p; });
-    if (!bad) break;
-    S.deck = shuffle(S.deck.concat(bad.hand));
-    bad.hand = [];
-    drawCards(bad, 7);
-  }
+  // 最初の手札に第三次世界大戦があれば、自分の山札に戻して引き直し
+  S.players.forEach(function (p) {
+    var guard = 0;
+    while (hasEventCard(p.hand) && guard++ < 50) {
+      p.deck = shuffle(p.deck.concat(p.hand));
+      p.hand = [];
+      drawCards(p, 7);
+    }
+  });
   S.phase = "playing";
   S.turn = Math.floor(Math.random() * S.players.length);
-  log("ゲーム開始！ 殿堂入り " + neededHall() + " 体で優勝。聖杯は「" + GRAILS[currentGrail()].label + "」");
+  log("ゲーム開始！ 各自のデッキ（90枚）から引くよ。殿堂入り " + neededHall() + " 体で優勝。聖杯は「" + GRAILS[currentGrail()].label + "」");
   beginTurn();
 }
 
@@ -2101,7 +2793,7 @@ function beginTurn() {
   var p = S.players[S.turn];
   log("―― " + p.name + " のターン");
   var drawn = drawCards(p, 1);
-  if (drawn.indexOf("ww3") >= 0 || p.hand.indexOf("ww3") >= 0) {
+  if (hasEventCard(drawn) || hasEventCard(p.hand)) {
     startWW3("action", S.turn);
   } else {
     S.stage = "action";
@@ -2151,8 +2843,13 @@ function afterAttackerWin() {
 
 function startWW3(resume, holderIdx) {
   var holder = S.players[holderIdx];
-  removeFromHand(holder, ["ww3"]);
-  S.discard.push("ww3");
+  var eventId = holder.hand.filter(function (id) {
+    return CARDS[id] && CARDS[id].type === "event";
+  })[0];
+  if (eventId) {
+    removeFromHand(holder, [eventId]);
+    discardCards([eventId], holderIdx);
+  }
   S.ww3 = { subs: {}, resume: resume };
   S.stage = "ww3";
   log("" + holder.name + " が「第三次世界大戦」を宣言！ 全員同時バトル！");
@@ -2184,8 +2881,7 @@ function resolveWW3() {
   S.lastEvent = { id: ++eventSeq, kind: "ww3", entries: entries, winnerIdx: winner ? winner.idx : null };
   candidates.forEach(function (e) {
     if (winner && e.idx === winner.idx) return;
-    S.discard = S.discard.concat(e.summon.parts);
-    if (e.summon.equip) S.discard.push(e.summon.equip);
+    discardCards(e.summon.parts.concat(e.summon.equip ? [e.summon.equip] : []), e.idx);
   });
   if (winner) {
     recordSummon(winner.idx, winner.summon, "ww3");
@@ -2198,7 +2894,7 @@ function resolveWW3() {
   var holder = refillAll();
   if (holder >= 0) { startWW3(resume, holder); return; }
   if (resume === "action") {
-    if (S.players[S.turn].hand.indexOf("ww3") >= 0) startWW3("action", S.turn);
+    if (hasEventCard(S.players[S.turn].hand)) startWW3("action", S.turn);
     else S.stage = "action";
   } else {
     nextTurn();
@@ -2228,6 +2924,15 @@ function applyIntent(idx, msg) {
     S.lastChat = { id: ++chatSeq, idx: idx, name: p.name, kind: msg.kind, key: msg.key };
     return true;
   }
+  if (msg.type === "setDeck") {
+    if (S.phase !== "lobby") return false;
+    var deckCards = sanitizeDeckCards(msg.deckCards);
+    if (!deckCards || !validateDeckCards(deckCards).ok) return false;
+    p.deckCards = deckCards;
+    log(p.name + " がデッキを更新した（90枚・UR" + deckSummaryOf(deckCards).ur +
+      "枚・SR" + deckSummaryOf(deckCards).sr + "枚）");
+    return true;
+  }
   if (msg.type === "start") {
     if (idx !== 0 || S.phase !== "lobby" || S.players.length < 2) return false;
     startGame();
@@ -2237,7 +2942,7 @@ function applyIntent(idx, msg) {
     if (idx !== 0 || S.phase !== "lobby" || S.players.length >= 6) return false;
     var used = S.players.map(function (x) { return x.name; });
     var name = CPU_NAMES.filter(function (n) { return used.indexOf(n) < 0; })[0] || ("CPU" + S.players.length);
-    S.players.push({ name: name, token: "cpu-" + Date.now() + "-" + S.players.length, isCpu: true, connected: true, hand: [], hall: [] });
+    S.players.push(newPlayerState(name, "cpu-" + Date.now() + "-" + S.players.length, true, generateCpuDeck()));
     log(name + " が参加した");
     return true;
   }
@@ -2252,7 +2957,8 @@ function applyIntent(idx, msg) {
   if (msg.type === "rematch") {
     if (idx !== 0 || S.phase !== "finished") return false;
     S.phase = "lobby"; S.winner = null; S.attacker = null; S.pendingTake = null; S.ww3 = null; S.lastEvent = null;
-    S.players.forEach(function (x) { x.hand = []; x.hall = []; });
+    S.matchId = null; S.cards = {};
+    S.players.forEach(function (x) { x.hand = []; x.hall = []; x.deck = []; x.discard = []; });
     log("ロビーに戻った。もう一度遊べるよ");
     return true;
   }
@@ -2272,7 +2978,7 @@ function applyIntent(idx, msg) {
     if (S.stage !== "action" || idx !== S.turn) return false;
     if (p.hand.indexOf(msg.keepId) < 0) return false;
     var discarded = p.hand.filter(function (id) { return id !== msg.keepId; });
-    S.discard = S.discard.concat(discarded);
+    discardCards(discarded, idx);
     p.hand = [msg.keepId];
     log("" + p.name + " はカードを1枚残して全部交換した");
     endTurn();
@@ -2303,7 +3009,7 @@ function applyIntent(idx, msg) {
       S.lastEvent = { id: ++eventSeq, kind: "battle", attackerIdx: idx, defenderIdx: opp,
         aSummon: { parts: S.attacker.parts.slice(), equip: S.attacker.equip }, dSummon: null,
         result: "forfeit", stole: !!stolen };
-      log("" + defender.name + " は偉人を召喚できず不戦敗。" + p.name + " は手札を1枚奪った");
+      log("" + defender.name + " は偉人を召喚できず不戦敗。" + p.name + " は手札を1枚奪った（試合内だけ使える）");
       S.attacker.fought.push(opp);
       afterAttackerWin();
     }
@@ -2327,8 +3033,7 @@ function applyIntent(idx, msg) {
     } else if (cmp < 0) {
       S.lastEvent = { id: ++eventSeq, kind: "battle", attackerIdx: atkIdx, defenderIdx: idx, aSummon: aSummon, dSummon: dSummon, result: "defender" };
       log("「" + summonName(dSummon) + "」が守り切った！ " + pname(atkIdx) + " の偉人は消えた");
-      S.discard = S.discard.concat(aSummon.parts);
-      if (aSummon.equip) S.discard.push(aSummon.equip);
+      discardCards(aSummon.parts.concat(aSummon.equip ? [aSummon.equip] : []), atkIdx);
       p.hand = p.hand.concat(dSummon.parts);
       if (dSummon.equip) p.hand.push(dSummon.equip);
       S.attacker = null;
@@ -2336,9 +3041,8 @@ function applyIntent(idx, msg) {
     } else {
       S.lastEvent = { id: ++eventSeq, kind: "battle", attackerIdx: atkIdx, defenderIdx: idx, aSummon: aSummon, dSummon: dSummon, result: "draw" };
       log("引き分け！ 両方の偉人が消えた");
-      S.discard = S.discard.concat(aSummon.parts, dSummon.parts);
-      if (aSummon.equip) S.discard.push(aSummon.equip);
-      if (dSummon.equip) S.discard.push(dSummon.equip);
+      discardCards(aSummon.parts.concat(aSummon.equip ? [aSummon.equip] : []), atkIdx);
+      discardCards(dSummon.parts.concat(dSummon.equip ? [dSummon.equip] : []), idx);
       S.attacker = null;
       endTurn();
     }
@@ -2349,9 +3053,9 @@ function applyIntent(idx, msg) {
     if (S.pendingTake.parts.indexOf(msg.cardId) < 0) return false;
     p.hand.push(msg.cardId);
     S.lastTake = { id: ++takeSeq, idx: idx, cardId: msg.cardId };
-    S.pendingTake.parts.forEach(function (id) { if (id !== msg.cardId) S.discard.push(id); });
-    if (S.pendingTake.equip) S.discard.push(S.pendingTake.equip);
-    log("" + p.name + " は「" + CARDS[msg.cardId].frag + "」(" + CARDS[msg.cardId].origin + ")を手に入れた");
+    discardCards(S.pendingTake.parts.filter(function (id) { return id !== msg.cardId; })
+      .concat(S.pendingTake.equip ? [S.pendingTake.equip] : []), S.pendingTake.fromIdx);
+    log("" + p.name + " は「" + CARDS[msg.cardId].frag + "」(" + CARDS[msg.cardId].origin + ")を奪った（試合内だけ使える）");
     S.attacker.fought.push(S.attacker.opp);
     S.pendingTake = null;
     afterAttackerWin();
@@ -2443,21 +3147,61 @@ function cpuStep() {
 
 /* ---- ビュー生成（手札は本人だけ） ---- */
 function makeView(me) {
+  /* カード定義は「自分の手札」と「場に出た公開カード」だけ送る。
+     他の人の手札・山札の中身は送らない */
+  var publicIds = {};
+  function markSummon(summon) {
+    if (!summon) return;
+    (summon.parts || []).forEach(function (id) { publicIds[id] = true; });
+    if (summon.equip) publicIds[summon.equip] = true;
+  }
+  var myPlayer = S.players[me];
+  if (myPlayer) myPlayer.hand.forEach(function (id) { publicIds[id] = true; });
+  if (S.attacker) markSummon(S.attacker);
+  if (S.pendingTake && S.attacker && S.attacker.idx === me) markSummon(S.pendingTake);
+  if (S.lastSummon) markSummon(S.lastSummon);
+  if (S.lastHall) markSummon(S.lastHall.summon);
+  if (S.lastTake) publicIds[S.lastTake.cardId] = true;
+  if (S.lastEvent) {
+    markSummon(S.lastEvent.aSummon);
+    markSummon(S.lastEvent.dSummon);
+    (S.lastEvent.entries || []).forEach(function (e) { markSummon(e.summon); });
+  }
+  S.players.forEach(function (p) {
+    (p.hall || []).forEach(function (h) { markSummon(h); });
+  });
+  var cardDefs = {};
+  Object.keys(publicIds).forEach(function (id) {
+    var def = (S.cards && S.cards[id]) || CARDS[id];
+    if (!def) return;
+    var copy = {};
+    Object.keys(def).forEach(function (k) { if (k !== "owner") copy[k] = def[k]; });
+    copy.id = id; copy.uid = id;
+    cardDefs[id] = copy;
+  });
   return {
-    phase: S.phase, code: S.code, me: me, isHost: me === 0,
+    phase: S.phase, code: S.code, me: me, isHost: me === 0, matchId: S.matchId || null,
+    cardDefs: cardDefs,
     players: S.players.map(function (p, i) {
       return {
         name: p.name, isCpu: p.isCpu, connected: p.connected,
         handCount: p.hand.length, hall: p.hall,
+        deckCount: (p.deck || []).length, discardCount: (p.discard || []).length,
+        deckSummary: deckSummaryOf(p.deckCards || []),
         hand: i === me ? p.hand.slice() : null
       };
     }),
-    deckCount: S.deck.length, discardCount: S.discard.length,
+    deckCount: myPlayer ? (myPlayer.deck || []).length : 0,
+    discardCount: myPlayer ? (myPlayer.discard || []).length : 0,
     grail: S.grails[0] || null, grailsLeft: S.grails.length,
     needed: S.phase === "lobby" ? null : neededHall(),
     turn: S.turn, stage: S.stage,
     attacker: S.attacker ? { idx: S.attacker.idx, parts: S.attacker.parts, equip: S.attacker.equip, fought: S.attacker.fought, opp: S.attacker.opp } : null,
-    pendingTake: S.pendingTake,
+    pendingTake: S.pendingTake ? {
+      fromIdx: S.pendingTake.fromIdx,
+      parts: S.attacker && S.attacker.idx === me ? S.pendingTake.parts.slice() : [],
+      equip: S.attacker && S.attacker.idx === me ? S.pendingTake.equip : null
+    } : null,
     ww3Submitted: S.ww3 ? S.players.map(function (_, i) { return i in S.ww3.subs; }) : null,
     lastEvent: S.lastEvent, lastSummon: S.lastSummon || null, lastHall: S.lastHall || null,
     lastTake: S.lastTake || null, lastChat: S.lastChat || null,
@@ -2484,7 +3228,11 @@ var ui = {
   fxBaseline: false, seenEventId: 0, seenTakeId: 0,
   prevStage: null, prevPhase: null, prevGrailKey: null, prevHandCount: 0,
   seenChatSeq: null, chatCooling: false, chatHistory: [],
-  detail: null, showLog: false, finishedDismissed: false
+  detail: null, showLog: false, finishedDismissed: false,
+  tcgOpen: false, tcgTab: "deck", draftDeck: null,
+  builderType: "all", builderRarity: "all", builderSort: "rarity",
+  builderLimit: 60, builderMsg: "", builderMsgErr: false,
+  packResult: null, lastAward: null, tcgMsg: ""
 };
 
 function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -2564,6 +3312,7 @@ function createRoom(resumeState) {
     mode = "host";
     if (resumeState) {
       S = resumeState.state;
+      normalizeRoomState();
       if (S.lastEvent) eventSeq = Math.max(eventSeq, S.lastEvent.id || 0);
       if (S.lastHall) hallSeq = Math.max(hallSeq, S.lastHall.id || 0);
       if (S.lastTake) takeSeq = Math.max(takeSeq, S.lastTake.id || 0);
@@ -2588,14 +3337,20 @@ function createRoom(resumeState) {
           playerIdx = existing;
           S.players[playerIdx].connected = true;
           if (msg.name) S.players[playerIdx].name = String(msg.name).slice(0, 12);
+          if (S.phase === "lobby") {
+            var rejoinDeck = sanitizeDeckCards(msg.deckCards);
+            if (rejoinDeck && validateDeckCards(rejoinDeck).ok) {
+              S.players[playerIdx].deckCards = rejoinDeck;
+            }
+          }
           log(S.players[playerIdx].name + " が再接続した");
         } else if (S.phase === "lobby" && S.players.length < 6) {
           playerIdx = S.players.length;
-          S.players.push({
-            name: String(msg.name || "ゲスト").slice(0, 12), token: msg.token,
-            isCpu: false, connected: true, hand: [], hall: []
-          });
-          log(S.players[playerIdx].name + " が参加した");
+          var joinDeck = sanitizeDeckCards(msg.deckCards);
+          if (!joinDeck || !validateDeckCards(joinDeck).ok) joinDeck = starterCards();
+          S.players.push(newPlayerState(
+            String(msg.name || "ゲスト").slice(0, 12), msg.token, false, joinDeck));
+          log(S.players[playerIdx].name + " が参加した（デッキ90枚）");
         } else {
           try { conn.send({ type: "error", message: S.phase === "lobby" ? "部屋が満員だよ（最大6人）" : "対戦中の部屋には途中参加できないよ" }); } catch (e) {}
           setTimeout(function () { try { conn.close(); } catch (e) {} }, 300);
@@ -2632,6 +3387,40 @@ function createRoom(resumeState) {
     ui.error = "通信エラー（" + (err && err.type ? err.type : "不明") + "）。ネット接続を確認してね";
     render();
   });
+}
+
+/* 旧バージョンの保存状態や欠けた項目を補う */
+function normalizeRoomState() {
+  if (!S) return;
+  S.cards = S.cards || {};
+  S.matchSeq = S.matchSeq || 0;
+  if (!("matchId" in S)) S.matchId = null;
+  delete S.deck; delete S.discard;
+  S.players.forEach(function (p, i) {
+    p.hand = p.hand || []; p.hall = p.hall || [];
+    p.deck = p.deck || []; p.discard = p.discard || [];
+    var cards = sanitizeDeckCards(p.deckCards);
+    if (!cards || !validateDeckCards(cards).ok) {
+      p.deckCards = i === 0 ? deckCardsFromTcg() : (p.isCpu ? generateCpuDeck() : starterCards());
+    } else {
+      p.deckCards = cards;
+    }
+    /* 試合中の旧保存：手札などのカード定義を登録し、山札が無ければ補充する */
+    p.hand.forEach(function (id) {
+      if (!S.cards[id] && CARDS[id]) { S.cards[id] = CARDS[id]; S.cards[id].owner = i; }
+    });
+    if (S.phase !== "lobby" && !p.deck.length && !p.discard.length) {
+      p.deck = shuffle(p.deckCards.map(function (c, j) {
+        var uid = "resume-p" + i + "-" + j;
+        var def = {};
+        Object.keys(c).forEach(function (k) { def[k] = c[k]; });
+        def.id = uid; def.uid = uid; def.owner = i;
+        S.cards[uid] = def; CARDS[uid] = def;
+        return uid;
+      }));
+    }
+  });
+  if (S.phase === "lobby") S.players[0].deckCards = deckCardsFromTcg();
 }
 
 function handleLeave(idx) {
@@ -2680,7 +3469,7 @@ function joinRoom(code, token) {
   peer.on("open", function () {
     hostConn = peer.connect(PEER_PREFIX + code, { reliable: true });
     hostConn.on("open", function () {
-      hostConn.send({ type: "join", name: name, token: myToken });
+      hostConn.send({ type: "join", name: name, token: myToken, deckCards: deckCardsFromTcg() });
     });
     hostConn.on("data", function (msg) {
       if (!msg) return;
@@ -2692,6 +3481,9 @@ function joinRoom(code, token) {
         render();
       } else if (msg.type === "view") {
         view = msg.view;
+        if (view && view.cardDefs) {
+          Object.keys(view.cardDefs).forEach(function (id) { registerCardDef(view.cardDefs[id]); });
+        }
         render();
       } else if (msg.type === "error") {
         clearTimeout(joinTimeout);
@@ -2734,7 +3526,7 @@ function leaveRoom() {
   lsDel("soku-guest");
   if (peer) { try { peer.destroy(); } catch (e) {} }
   peer = null; hostConn = null; guestConns = {}; S = null; view = null; mode = "home";
-  ui.status = ""; ui.error = "";
+  ui.status = ""; ui.error = ""; ui.tcgOpen = false; ui.packResult = null; ui.lastAward = null;
   resetSelection();
   render();
 }
@@ -2750,14 +3542,15 @@ function cardHtml(id, opts) {
   var c = CARDS[id];
   if (!c) return "";
   var meta = cardMeta(id);
-  var cls = "card " + c.type + (opts.small ? " small" : "") + (opts.clickable ? " clickable" : "") + (opts.selected ? " selected" : "");
+  var cls = "card " + c.type + " rar-" + rarityOf(c) + (opts.small ? " small" : "") + (opts.clickable ? " clickable" : "") + (opts.selected ? " selected" : "");
   var stats = c.type === "event"
     ? '<div class="c-stats"><div class="st-row"><span>全員同時バトル</span></div></div>'
     : '<div class="c-stats">' + statRow("武", c.power, "st-pw") + statRow("知", c.wisdom, "st-ws") + "</div>";
   var originLine = c.type === "equip" ? esc(c.origin) : esc(c.origin) + " ・ " + esc(meta.race);
-  return '<div class="' + cls + '"' + (opts.action ? ' data-action="' + opts.action + '" data-id="' + id + '"' : "") + ">" +
+  return '<div class="' + cls + '"' + (opts.action ? ' data-action="' + opts.action + '" data-id="' + esc(id) + '"' : "") + ">" +
     (c.god ? '<div class="god-mark">神</div>' : "") +
-    '<div class="c-top"><span>' + TYPE_LABEL[c.type] + '</span><span class="c-arcana">' + esc(meta.arcana) + "</span></div>" +
+    '<div class="c-top"><span>' + TYPE_LABEL[c.type] + '</span><span class="rarity-chip rar-' + rarityOf(c) + '">' +
+    RARITY_INFO[rarityOf(c)].short + '</span><span class="c-arcana">' + esc(meta.arcana) + "</span></div>" +
     '<div class="c-art">' + cardArt(id) + '<span class="c-elem">' + esc(meta.element) + "</span></div>" +
     '<div class="c-frag">' + esc(c.frag) + "</div>" +
     '<div class="c-origin">' + originLine + "</div>" + stats + "</div>";
@@ -2785,12 +3578,204 @@ function inviteLink(code) {
   return "https://kensuke0223.github.io/Socratesra/?room=" + code;
 }
 
+/* ===== ポイント／パック／コレクション／デッキ構築 UI ===== */
+function tcgPanelHtml(compact) {
+  loadTcg();
+  var summary = deckSummaryOf(deckCardsFromTcg());
+  var pct = Math.min(100, Math.round(tcg.points / PACK_COST * 100));
+  var h = '<div class="panel tcg-panel"><div class="tcg-head">' +
+    '<h3 class="menu-head" style="margin:0">カードパック＆マイデッキ</h3>' +
+    '<div class="tcg-points"><b>' + tcg.points + '</b>ポイント</div></div>' +
+    '<div class="tcg-stats">' +
+    '<span class="tcg-chip">コレクション <b>' + tcg.collection.length + '枚</b></span>' +
+    '<span class="tcg-chip' + (summary.ready ? " ok" : "") + '">デッキ <b>' + summary.total + '/' + DECK_SIZE + '枚</b></span>' +
+    '<span class="tcg-chip">UR <b>' + summary.ur + '/' + RARITY_LIMIT.UR + '</b></span>' +
+    '<span class="tcg-chip">SR <b>' + summary.sr + '/' + RARITY_LIMIT.SR + '</b></span>' +
+    '<span class="tcg-chip">' + tcg.wins + '勝 ' + tcg.losses + '敗</span></div>' +
+    '<div class="pack-progress" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+    '<div class="tcg-actions">' +
+    '<button type="button" class="btn-gold" data-action="pack-open" ' +
+    (tcg.points < PACK_COST ? "disabled" : "") + '>6枚パック交換（' + PACK_COST + 'pt）</button>' +
+    '<button type="button" class="btn-plain" data-action="open-tcg" data-tab="deck">デッキ構築</button>' +
+    '<button type="button" class="btn-plain" data-action="open-tcg" data-tab="collection">コレクション</button></div>' +
+    '<p class="note" style="margin:10px 0 0">勝つと' + WIN_POINTS + 'ポイント、負けても' + LOSE_POINTS +
+    'ポイント。パックの中身はランダムで、レア率はノーマル60%／レア25%／スーパーレア12%／ウルトラレア3%。' +
+    '引いたカードはコレクションに残り、自分のデッキ（右腕27・胴体27・左腕27・装備8・イベント1の90枚）に入れて戦えるよ。' +
+    '対戦では各自の山札から引き、奪ったカードはその試合内だけ使える（コレクションは減らない）。</p>' +
+    (ui.tcgMsg ? '<div class="builder-msg">' + esc(ui.tcgMsg) + "</div>" : "") +
+    "</div>";
+  return h;
+}
+function collectCardHtml(card, opts) {
+  opts = opts || {};
+  var meta = cardMeta(card.uid);
+  var stats = card.type === "event"
+    ? '<div class="cc-stats"><span class="stat-chip pw">全員同時バトル</span></div>'
+    : '<div class="cc-stats"><span class="stat-chip pw">武 <b>' + card.power + '</b></span>' +
+      '<span class="stat-chip ws">知 <b>' + card.wisdom + "</b></span></div>";
+  var originLine = card.type === "equip" ? esc(card.origin) : esc(card.origin) + "・" + esc(meta.race);
+  var state = "";
+  if (opts.pack) state = '<span class="pack-new">NEW</span>';
+  else if (opts.showState) {
+    state = '<span class="cc-state">' + (opts.inDeck ? "デッキ内" : "未投入") + "</span>";
+  }
+  return '<div class="collect-card ' + card.type + " rar-" + rarityOf(card) +
+    (opts.inDeck ? " in-deck" : "") + '"' +
+    (opts.style ? ' style="' + opts.style + '"' : "") +
+    (opts.action ? ' data-action="' + opts.action + '" data-id="' + esc(card.uid) + '" role="button" tabindex="0"' : "") +
+    ' aria-label="' + esc(TYPE_LABEL[card.type] + "「" + card.frag + "」" + rarityLabel(card)) + '">' +
+    '<div class="cc-top"><span>' + TYPE_LABEL[card.type] + '</span>' +
+    '<span class="rarity-chip rar-' + rarityOf(card) + '">' + RARITY_INFO[rarityOf(card)].short + "</span></div>" +
+    '<div class="cc-art">' + cardArt(card.uid) +
+    '<div class="cc-frag">' + esc(card.frag) + "</div></div>" +
+    state +
+    '<button type="button" class="cc-detail" data-action="card-detail" data-id="' + esc(card.uid) +
+    '" data-context="none" aria-label="カード詳細を拡大表示">詳細</button>' +
+    '<div class="cc-origin">' + originLine + "</div>" + stats + "</div>";
+}
+function builderFilteredCards() {
+  loadTcg();
+  var cards = tcg.collection.filter(function (c) {
+    if (ui.builderType !== "all" && c.type !== ui.builderType) return false;
+    if (ui.builderRarity !== "all" && rarityOf(c) !== ui.builderRarity) return false;
+    return true;
+  });
+  return sortCardsForBuilder(cards, ui.builderSort, null);
+}
+function tcgOverlayHtml() {
+  if (!ui.tcgOpen && !ui.packResult) return "";
+  loadTcg();
+  if (ui.packResult) {
+    var ph = '<div class="tcg-overlay" role="dialog" aria-modal="true" aria-label="パック開封結果">' +
+      '<div class="tcg-sheet"><h2>パック開封！ 6枚ゲット</h2>' +
+      '<p class="note">残り <b style="color:#ffd60a">' + tcg.points + 'ポイント</b>。引いたカードはコレクションに入ったよ。' +
+      'デッキ構築で入れ替えよう（URは' + RARITY_LIMIT.UR + '枚まで、SRは' + RARITY_LIMIT.SR + '枚まで）。</p>' +
+      '<div class="pack-grid">' +
+      ui.packResult.map(function (c, i) {
+        return collectCardHtml(c, { pack: true, style: "--i:" + i });
+      }).join("") + "</div>" +
+      '<div class="tcg-foot">' +
+      '<button type="button" class="btn-gold" data-action="pack-open" ' +
+      (tcg.points < PACK_COST ? "disabled" : "") + '>もう1パック（' + PACK_COST + 'pt）</button>' +
+      '<button type="button" class="btn-plain" data-action="pack-to-deck">デッキ構築へ</button>' +
+      '<button type="button" class="btn-plain" data-action="pack-close">閉じる</button>' +
+      "</div></div></div>";
+    return ph;
+  }
+  var draft = ui.draftDeck || tcg.deck;
+  var map = collectionByUid();
+  var draftCards = draft.map(function (uid) { return map[uid]; }).filter(function (c) { return !!c; });
+  var counts = deckCounts(draftCards);
+  var validation = validateDeckCards(draftCards);
+  var inSet = {};
+  draft.forEach(function (uid) { inSet[uid] = true; });
+  var isDeckTab = ui.tcgTab !== "collection";
+  var h = '<div class="tcg-overlay" role="dialog" aria-modal="true" aria-label="デッキ構築とコレクション">' +
+    '<div class="tcg-sheet"><h2>' + (isDeckTab ? "デッキ構築" : "コレクション") + "</h2>" +
+    '<div class="tcg-tabs">' +
+    '<button type="button" class="btn-plain' + (isDeckTab ? " active" : "") + '" data-action="tcg-tab" data-tab="deck">デッキ構築</button>' +
+    '<button type="button" class="btn-plain' + (!isDeckTab ? " active" : "") + '" data-action="tcg-tab" data-tab="collection">コレクション（' + tcg.collection.length + '枚）</button></div>';
+  h += '<div class="builder-summary">' + DECK_TYPES.map(function (t) {
+    var ok = counts.types[t] === DECK_QUOTA[t];
+    return '<div class="bs' + (ok ? " ok" : " bad") + '">' + TYPE_LABEL[t] +
+      "<b>" + counts.types[t] + "/" + DECK_QUOTA[t] + "</b></div>";
+  }).join("") + "</div>" +
+    '<div class="tcg-stats">' +
+    '<span class="tcg-chip' + (counts.rarities.UR <= RARITY_LIMIT.UR ? " ok" : "") + '">ウルトラレア <b>' + counts.rarities.UR + '/' + RARITY_LIMIT.UR + '</b></span>' +
+    '<span class="tcg-chip' + (counts.rarities.SR <= RARITY_LIMIT.SR ? " ok" : "") + '">スーパーレア <b>' + counts.rarities.SR + '/' + RARITY_LIMIT.SR + '</b></span>' +
+    '<span class="tcg-chip">レア <b>' + counts.rarities.R + '</b></span>' +
+    '<span class="tcg-chip">ノーマル <b>' + counts.rarities.N + '</b></span>' +
+    '<span class="tcg-chip">合計 <b>' + counts.types.total + '/' + DECK_SIZE + '枚</b></span></div>';
+  if (isDeckTab) {
+    h += '<p class="note">カードをタップでデッキに入れる／外す。部位の枚数とレア度制限を満たしたら保存できるよ。' +
+      'スターターデッキ90枚が最初から入っているので、空コレクションでもすぐ戦える。</p>' +
+      '<div class="builder-tools">' +
+      '<button type="button" class="btn-gold" data-action="builder-auto">自動構築</button>' +
+      '<button type="button" class="btn-plain" data-action="builder-fill">空きを自動補充</button>' +
+      '<button type="button" class="btn-plain" data-action="builder-starter">スターターに戻す</button>' +
+      '<button type="button" class="btn-plain" data-action="builder-clear">空にする</button></div>';
+  } else {
+    h += '<p class="note">所持カード一覧。「デッキ内」のカードが今のデッキ（編集中の下書き）に入っているよ。' +
+      'ポイントは <b style="color:#ffd60a">' + tcg.points + 'pt</b>、パックは' + PACK_COST + 'ptで6枚。</p>';
+  }
+  if (ui.builderMsg) {
+    h += '<div class="builder-msg' + (ui.builderMsgErr ? " err-msg" : "") + '">' + esc(ui.builderMsg) + "</div>";
+  } else if (isDeckTab && !validation.ok) {
+    h += '<div class="builder-msg err-msg">保存条件：' + esc(validation.errors.join("／")) + "</div>";
+  } else if (isDeckTab) {
+    h += '<div class="builder-msg">デッキ完成！ 保存すると次の試合からこの90枚で戦えるよ。</div>';
+  }
+  h += '<div class="filter-row"><span class="f-label">部位</span>' +
+    [["all", "全部"]].concat(DECK_TYPES.map(function (t) { return [t, TYPE_LABEL[t]]; }))
+      .map(function (pair) {
+        return '<button type="button" class="btn-plain filter-btn' +
+          (ui.builderType === pair[0] ? " active" : "") + '" data-action="builder-type" data-id="' +
+          pair[0] + '">' + pair[1] + "</button>";
+      }).join("") + "</div>" +
+    '<div class="filter-row"><span class="f-label">レア度</span>' +
+    [["all", "全部"]].concat(RARITY_KEYS.map(function (r) { return [r, RARITY_INFO[r].short]; }))
+      .map(function (pair) {
+        return '<button type="button" class="btn-plain filter-btn' +
+          (ui.builderRarity === pair[0] ? " active" : "") + '" data-action="builder-rarity" data-id="' +
+          pair[0] + '">' + pair[1] + "</button>";
+      }).join("") +
+    '<span class="f-label">並び</span>' +
+    [["rarity", "レア度順"], ["total", "数値順"], ["new", "新しい順"], ["type", "部位順"]]
+      .map(function (pair) {
+        return '<button type="button" class="btn-plain filter-btn' +
+          (ui.builderSort === pair[0] ? " active" : "") + '" data-action="builder-sort" data-id="' +
+          pair[0] + '">' + pair[1] + "</button>";
+      }).join("") + "</div>";
+  var filtered = builderFilteredCards();
+  var shown = filtered.slice(0, ui.builderLimit);
+  h += '<div class="note">' + filtered.length + '枚中 ' + shown.length + '枚を表示</div>' +
+    '<div class="collection-grid">' +
+    shown.map(function (c) {
+      return collectCardHtml(c, {
+        inDeck: !!inSet[c.uid], showState: true,
+        action: isDeckTab ? "builder-toggle" : null
+      });
+    }).join("") + "</div>";
+  if (filtered.length > shown.length) {
+    h += '<button type="button" class="btn-plain" data-action="builder-more" style="width:100%">もっと見る（あと' +
+      (filtered.length - shown.length) + '枚）</button>';
+  }
+  h += '<div class="tcg-foot">';
+  if (isDeckTab) {
+    h += '<button type="button" class="btn-gold" data-action="builder-save" ' +
+      (validation.ok ? "" : "disabled") + '>デッキを保存</button>';
+  }
+  h += '<button type="button" class="btn-plain" data-action="close-tcg">閉じる</button></div>';
+  return h + "</div></div>";
+}
+
 function homeHtml() {
   var savedHost = lsGet("soku-host");
   var savedGuest = lsGet("soku-guest");
   var h = '<div class="logo-wrap"><div class="logo-en">CHIMERA GREAT-MAN BATTLE</div>' +
     '<h1 class="logo">ソクラ<span class="red">テスラ</span></h1>' +
     '<div class="sub"><span>偉人を悪魔として召喚し、合体させて殿堂入りを目指せ（2〜6人）</span></div></div>';
+  h += tcgPanelHtml();
+  if (ui.error) h += '<div class="err">' + esc(ui.error) + "</div>";
+  if (ui.status) h += '<div class="panel" style="text-align:center"><span class="pulse">' + esc(ui.status) + "</span></div>";
+  h += '<div class="panel"><h3 class="menu-head">部屋を作る</h3>' +
+    '<label class="f" for="name-input">あなたの名前</label>' +
+    '<input type="text" id="name-input" maxlength="12" placeholder="例：ken" value="' + esc(ui.name) + '">' +
+    '<div style="height:14px"></div>' +
+    '<button class="btn-gold" data-action="create" style="width:100%">召喚の儀式を始める（ホスト）</button>' +
+    '<p class="note">ホストのブラウザが部屋を管理します。対戦中はホストのタブを開いたままにしてね。</p>' +
+    "</div>";
+  h += '<div class="panel"><h3 class="menu-head">部屋に入る</h3>' +
+    '<label class="f" for="code-input">ルームコードで参加</label>' +
+    '<div class="row"><input type="text" id="code-input" class="code grow" maxlength="5" placeholder="ABCDE" value="' + esc(ui.joinCode) + '">' +
+    '<button class="btn-plain" data-action="join">入室する</button></div>' +
+    "</div>";
+  if (savedHost) {
+    h += '<div class="panel"><button class="btn-plain" data-action="resume-host" style="width:100%">前回の部屋（ホスト）を再開する</button></div>';
+  }
+  if (savedGuest) {
+    h += '<div class="panel"><button class="btn-plain" data-action="rejoin" style="width:100%">前回の部屋に再参加する</button></div>';
+  }
   h += '<div class="panel hero-preview"><div class="note">組み立てプレビュー（3枚で上半身の1枚絵 → 殿堂入りで脚がそろって完成形）</div>' +
     figureHtml(SAMPLE_SUMMON, ui.demoComplete, false) +
     '<div class="fig-caption">' + (ui.demoComplete
@@ -2813,32 +3798,12 @@ function homeHtml() {
     cardHtml(SAMPLE_SUMMON.equip, { small: true }) + "</div>" +
     '<div class="note" style="margin-top:10px">召喚カットイン（目線だけの帯）</div>' +
     '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に少し重なって扇形に並び、タップ／ホバーしたカードが浮き上がって拡大、選択中のカードはさらに浮いて部位の色に光るよ（右腕=赤・胴体=青・左腕=紫・装備=金）。カードの「詳細」で拡大表示もできる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。</p>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に重ならず2段に並んで全カードの武力・知力が読めて、タップしたカードは少し浮いて部位の色に光るよ（隣のカードもそのまま見える）（右腕=赤・胴体=青・左腕=紫・装備=金）。カードの「詳細」で拡大表示もできる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。勝敗でポイントが貯まり、60ポイントで6枚パックと交換できる。引いたカードはコレクションに残り、90枚のマイデッキを組んで各自の山札から引いて戦うよ。</p>' +
     '<div class="note" style="margin-top:10px">悪魔たち（種族別・人間ではない異形の姿）</div>' +
     '<div class="cards">' +
     ["fig2-torso", "fig25-torso", "fig9-torso", "fig13-torso", "fig6-torso", "fig23-torso", "god-torso"]
       .map(function (id) { return cardHtml(id, { small: true }); }).join("") +
     "</div></div>";
-  if (ui.error) h += '<div class="err">' + esc(ui.error) + "</div>";
-  if (ui.status) h += '<div class="panel" style="text-align:center"><span class="pulse">' + esc(ui.status) + "</span></div>";
-  h += '<div class="panel"><h3 class="menu-head">部屋を作る</h3>' +
-    '<label class="f" for="name-input">あなたの名前</label>' +
-    '<input type="text" id="name-input" maxlength="12" placeholder="例：ken" value="' + esc(ui.name) + '">' +
-    '<div style="height:14px"></div>' +
-    '<button class="btn-gold" data-action="create" style="width:100%">召喚の儀式を始める（ホスト）</button>' +
-    '<p class="note">ホストのブラウザが部屋を管理します。対戦中はホストのタブを開いたままにしてね。</p>' +
-    "</div>";
-  h += '<div class="panel"><h3 class="menu-head">部屋に入る</h3>' +
-    '<label class="f" for="code-input">ルームコードで参加</label>' +
-    '<div class="row"><input type="text" id="code-input" class="code grow" maxlength="5" placeholder="ABCDE" value="' + esc(ui.joinCode) + '">' +
-    '<button class="btn-plain" data-action="join">入室する</button></div>' +
-    "</div>";
-  if (savedHost) {
-    h += '<div class="panel"><button class="btn-plain" data-action="resume-host" style="width:100%">前回の部屋（ホスト）を再開する</button></div>';
-  }
-  if (savedGuest) {
-    h += '<div class="panel"><button class="btn-plain" data-action="rejoin" style="width:100%">前回の部屋に再参加する</button></div>';
-  }
   h += '<div class="row" style="justify-content:center"><button class="btn-plain btn-small" data-action="rules">遊び方</button></div>';
   return h;
 }
@@ -2852,8 +3817,13 @@ function playersHtml(v) {
       (p.isCpu ? '<span class="badge">CPU</span>' : "") +
       (!p.connected && !p.isCpu ? '<span class="badge off">切断中</span>' : "") +
       (i === v.me ? '<span class="badge">あなた</span>' : "") + "</div>";
+    if (v.phase === "lobby" && p.deckSummary) {
+      h += '<div class="p-meta">マイデッキ ' + p.deckSummary.total + '枚（UR' + p.deckSummary.ur +
+        '・SR' + p.deckSummary.sr + '）' + (p.deckSummary.ready ? "" : " ※未完成") + "</div>";
+    }
     if (v.phase !== "lobby") {
-      h += '<div class="p-meta">手札 ' + p.handCount + "枚 ／ 殿堂入り " + p.hall.length + "/" + v.needed + "体</div>";
+      h += '<div class="p-meta">手札 ' + p.handCount + "枚 ／ 山札 " + (p.deckCount || 0) +
+        "枚 ／ 殿堂入り " + p.hall.length + "/" + v.needed + "体</div>";
       if (p.hall.length) {
         h += '<div class="hall-names">★ ' + p.hall.map(function (x) { return esc(x.name); }).join("、") + "</div>";
       }
@@ -2875,8 +3845,9 @@ function lobbyHtml(v) {
     (link ? '<button class="btn-plain btn-small" data-action="copy-link">招待リンクをコピー</button>' : "") +
     "</div>" +
     (ui.copied ? '<div class="note" style="margin-top:6px">' + esc(ui.copied) + "</div>" : "") +
-    '<p class="note">友達にコード' + (link ? "か招待リンク" : "") + "を送って、このページを開いて参加してもらってね（2〜6人）。</p></div>";
+    '<p class="note">友達にコード' + (link ? "か招待リンク" : "") + "を送って、このページを開いて参加してもらってね（2〜6人）。対戦では各自が自分の90枚デッキの山札から引くよ。</p></div>";
   h += playersHtml(v);
+  h += tcgPanelHtml(true);
   if (v.isHost) {
     h += '<div class="panel"><div class="row">' +
       '<button class="btn-plain" data-action="add-cpu" ' + (v.players.length >= 6 ? "disabled" : "") + ">CPUを追加</button>" +
@@ -2904,28 +3875,30 @@ function miniCardHtml(id, opts) {
   var c = CARDS[id];
   if (!c) return "";
   var meta = cardMeta(id);
-  var cls = "mini-card " + c.type + (opts.selected ? " selected" : "") +
+  var cls = "mini-card " + c.type + " rar-" + rarityOf(c) + (c.frag.length >= 5 ? " frag-long" : "") +
+    (opts.selected ? " selected" : "") +
     (opts.extraClass ? " " + opts.extraClass : "");
   var stats = c.type === "event"
     ? '<div class="m-stats"><span class="stat-chip pw">全員同時バトル</span></div>'
     : '<div class="m-stats"><span class="stat-chip pw">武 <b>' + c.power + '</b></span>' +
       '<span class="stat-chip ws">知 <b>' + c.wisdom + "</b></span></div>";
   var originLine = c.type === "equip" ? esc(c.origin) : esc(c.origin) + "・" + esc(meta.race);
-  var label = TYPE_LABEL[c.type] + "「" + c.frag + "」" + (c.type === "event" ? "" :
+  var label = TYPE_LABEL[c.type] + "「" + c.frag + "」" + rarityLabel(c) + (c.type === "event" ? "" :
     " 武力" + c.power + " 知力" + c.wisdom);
   var side = c.type === "event" ? "全員バトル" :
     "武<b>" + c.power + "</b>・知<b>" + c.wisdom + "</b>";
   return '<div class="' + cls + '" role="button" tabindex="0" aria-label="' + esc(label) + '"' +
     (opts.style ? ' style="' + opts.style + '"' : "") +
-    (opts.action ? ' data-action="' + opts.action + '" data-id="' + id + '"' +
+    (opts.action ? ' data-action="' + opts.action + '" data-id="' + esc(id) + '"' +
       (opts.context ? ' data-context="' + opts.context + '"' : "") : "") + ">" +
     '<div class="m-top"><span>' + TYPE_LABEL[c.type] + '</span><span class="m-elem">' +
     esc(meta.element) + "</span></div>" +
     '<div class="m-art">' + cardArt(id) + "</div>" +
     '<span class="m-side" aria-hidden="true">' + side + "</span>" +
+    '<span class="rarity-chip m-rarity rar-' + rarityOf(c) + '">' + RARITY_INFO[rarityOf(c)].short + "</span>" +
     (c.god ? '<span class="m-god">神</span>' : "") +
     (opts.selected ? '<span class="m-check">✓</span>' : "") +
-    '<button type="button" class="m-detail" data-action="card-detail" data-id="' + id +
+    '<button type="button" class="m-detail" data-action="card-detail" data-id="' + esc(id) +
     '" data-context="' + (opts.detailContext || "none") + '" aria-label="' +
     esc(label) + 'の詳細を拡大表示">詳細</button>' +
     '<div class="m-frag">' + esc(c.frag) + "</div>" +
@@ -2957,7 +3930,7 @@ function summonMainHtml(s, label) {
 }
 function battleTopHtml(v) {
   return '<div class="battle-top"><span class="code-chip">' + esc(v.code) + "</span>" +
-    '<span class="deck-note">山札 ' + v.deckCount + "枚</span>" +
+    '<span class="deck-note" title="自分の山札">山札' + v.deckCount + "枚</span>" +
     '<span class="spacer"></span>' +
     '<button type="button" class="btn-plain chip-btn' + (bgmEnabled ? "" : " off") +
     '" data-action="toggle-bgm" aria-label="BGMのON/OFF">♪ ' + (bgmEnabled ? "ON" : "OFF") + "</button>" +
@@ -2987,10 +3960,10 @@ function playersStripHtml(v) {
     else if (v.attacker && v.attacker.opp === i && v.stage === "defend") tag = '<span class="p-tag atk">守</span>';
     if (tag) cls += " has-tag";
     var fought = v.attacker && v.attacker.idx !== i && v.attacker.fought.indexOf(i) >= 0;
-    var title = p.name + "（手札" + p.handCount + "枚・殿堂入り" + p.hall.length + "/" + v.needed + "体" +
+    var title = p.name + "（手札" + p.handCount + "枚・山札" + (p.deckCount || 0) + "枚・殿堂入り" + p.hall.length + "/" + v.needed + "体" +
       (p.hall.length ? "：" + p.hall.map(function (x) { return x.name; }).join("、") : "") + "）";
     h += '<div class="' + cls + '" title="' + esc(title) + '"><div class="p-name">' + esc(p.name) + tag + "</div>" +
-      '<div class="p-meta">' + p.handCount + "枚 ★" + p.hall.length + "/" + v.needed +
+      '<div class="p-meta">' + p.handCount + "枚/山" + (p.deckCount || 0) + " ★" + p.hall.length + "/" + v.needed +
       (fought ? " ✓撃破" : "") + "</div></div>";
   });
   return h + "</div>";
@@ -3027,21 +4000,20 @@ function previewMainHtml(v) {
   if (selectionReady()) {
     var s = selectedSummon();
     return '<div class="field-main">' + figureHtml(s, false, true) +
-      '<div class="summon-info"><div class="s-label">SUMMON PREVIEW</div>' +
+      '<div class="summon-info">' +
       '<div class="s-name">' + esc(summonName(s)) + (isGodSummon(s) ? " ★" : "") + "</div>" +
-      totalsRowHtml(s) +
-      '<div class="s-meta">聖杯「' + GRAILS[v.grail].label + "」</div></div></div>";
+      totalsRowHtml(s) + "</div></div>";
   }
   var count = ["right", "torso", "left"].filter(function (t) { return !!sel[t]; }).length;
   var tot = partialTotals();
   return '<div class="field-main">' +
     '<div class="preview-placeholder"><span class="pp-count">' + count + " / 3</span>" +
-    "<span>右腕＋胴体＋左腕で<br>悪魔召喚</span></div>" +
-    '<div class="summon-info"><div class="s-label">PARTS SELECT</div>' +
+    "<span>右腕＋胴体<br>＋左腕で召喚</span></div>" +
+    '<div class="summon-info">' +
     '<div class="sel-chips">' + chips + "</div>" +
     '<div class="totals-row"><span class="total-chip pw">武力 <b>' + tot.power +
     '</b></span><span class="total-chip ws">知力 <b>' + tot.wisdom + "</b></span></div>" +
-    '<div class="s-meta">聖杯「' + GRAILS[v.grail].label + "」</div></div></div>";
+    "</div></div>";
 }
 function previewStripHtml(v) {
   if (selectionReady()) {
@@ -3062,7 +4034,7 @@ function waitingFieldHtml(v, title) {
   }).join("");
   var standings = v.players.map(function (p, i) {
     return '<div class="fl-stand' + (i === v.me ? " me" : "") + '">' + esc(p.name) +
-      "　手札" + p.handCount + "枚　★" + p.hall.length + "/" + v.needed + "</div>";
+      "　手札" + p.handCount + "枚　山札" + (p.deckCount || 0) + "枚　★" + p.hall.length + "/" + v.needed + "</div>";
   }).join("");
   return '<div class="field-title"><span class="pulse">' + esc(title) + "</span></div>" +
     '<div class="field-log"><div class="fl-head">— 戦況 —</div>' + standings +
@@ -3174,28 +4146,24 @@ function handZoneHtml(v, clickableAction) {
   var sorted = hand.slice().sort(function (a, b) { return order[CARDS[a].type] - order[CARDS[b].type]; });
   var selectedIds = [ui.sel.right, ui.sel.torso, ui.sel.left, ui.sel.equip, ui.keepSel];
   var n = sorted.length;
-  /* 扇形ファン：枚数が増えるほど1枚を細くして重なりを深くし、画面幅に収める */
-  var vwPart = n <= 4 ? 30 : n <= 5 ? 27 : n <= 6 ? 25.5 : n <= 7 ? 24.5 :
-    n <= 8 ? 23 : n <= 9 ? 21.5 : n <= 10 ? 20.5 : 19;
-  var capPx = n <= 5 ? 150 : n <= 6 ? 140 : n <= 7 ? 132 : n <= 8 ? 124 :
-    n <= 9 ? 116 : n <= 10 ? 110 : 104;
-  var hint = clickableAction === "pick" ? "タップで浮上・選択／「詳細」で拡大" :
+  /* 重ならないグリッド：4枚までは1段、5枚以上は2段。
+     全カードの部位・レア度・名前・武力・知力がそのまま読める */
+  var cols = n <= 4 ? Math.max(1, n) : Math.min(6, Math.ceil(n / 2));
+  var rows = n <= 4 ? 1 : Math.ceil(n / cols);
+  var hint = clickableAction === "pick" ? "タップで選択／「詳細」で拡大" :
     clickableAction === "keep" ? "残す1枚をタップ" : "タップで拡大表示";
   var h = '<div class="hand-zone"><div class="hand-head">' +
     '<span class="hh-title">手札の悪魔たち（' + n + "枚）</span>" +
     '<span class="hh-hint">' + hint + "</span></div>" +
-    '<div class="hand-fan" style="--hcw:min(' + vwPart + "vw," + capPx + 'px)">';
+    '<div class="hand-fan" data-count="' + n + '" style="grid-template-columns:repeat(' +
+    cols + ',minmax(0,1fr));grid-template-rows:repeat(' + rows + ',minmax(0,1fr))">';
   sorted.forEach(function (id, i) {
     var isEvent = CARDS[id].type === "event";
     var action = clickableAction && !(isEvent && clickableAction === "pick")
       ? clickableAction : "card-detail";
-    var p = n <= 1 ? 50 : (i / (n - 1)) * 100;        /* 左端0%〜右端100% */
     var t = n <= 1 ? 0 : (i / (n - 1)) * 2 - 1;       /* 中心0、両端±1 */
-    var style = "left:" + p.toFixed(2) + "%;z-index:" + (i + 1) +
-      ";--tx:" + (-p).toFixed(2) + "%" +
-      ";--rot:" + (t * 3.5).toFixed(2) + "deg" +
-      ";--arc:" + (t * t * 9).toFixed(1) + "px" +
-      ";--shift:" + (-t * 9).toFixed(1) + "px";
+    var style = "z-index:" + (i + 1) +
+      ";--rot:" + (t * 1.3).toFixed(2) + "deg";
     h += miniCardHtml(id, {
       action: action, context: action === "card-detail" ? "none" : null,
       selected: selectedIds.indexOf(id) >= 0,
@@ -3319,10 +4287,19 @@ function finishedSheetHtml(v) {
   if (w) w.hall.forEach(function (x) {
     h += versusSideHtml({ parts: x.parts, equip: x.equip }, x.name, true);
   });
+  loadTcg();
+  var award = ui.lastAward && ui.lastAward.matchId === v.matchId ? ui.lastAward : null;
   h += "</div>" +
+    '<p class="field-sub">' + (award
+      ? (award.won ? "勝利ポイント +" : "参加ポイント +") + award.gained + "pt！ 現在 " + tcg.points + "pt"
+      : "現在 " + tcg.points + "pt（勝ち" + WIN_POINTS + "pt／負け" + LOSE_POINTS + "pt）") +
+    (tcg.points >= PACK_COST ? "　6枚パックと交換できるよ" : "　あと" + (PACK_COST - tcg.points) + "ptで6枚パック") + "</p>" +
     (v.isHost ? "" : '<p class="field-sub">ホストがロビーに戻すのを待ってね</p>') + "</div>" +
     '<div class="sheet-foot">' +
     (v.isHost ? '<button type="button" class="btn-gold" data-action="rematch">ロビーに戻ってもう一度</button>' : "") +
+    '<button type="button" class="btn-gold" data-action="pack-open" ' +
+    (tcg.points < PACK_COST ? "disabled" : "") + '>パック交換（' + PACK_COST + 'pt）</button>' +
+    '<button type="button" class="btn-plain" data-action="open-tcg" data-tab="deck">デッキ構築</button>' +
     '<button type="button" class="btn-plain" data-action="dismiss-finished">閉じる</button></div>';
   return h + "</div></div>";
 }
@@ -3336,7 +4313,9 @@ function detailSheetHtml(v) {
     c.type === "event" ? c.frag : c.frag + "（" + c.origin + "）";
   var rows = "";
   rows += '<div class="d-row"><span class="d-lab">部位</span>' + TYPE_LABEL[c.type] +
-    (c.god ? "（神のパーツ）" : "") + "</div>";
+    (c.god ? "（神のパーツ）" : "") + "</div>" +
+    '<div class="d-row"><span class="d-lab">レア度</span><span class="rarity-chip rar-' + rarityOf(c) + '">' +
+    RARITY_INFO[rarityOf(c)].short + "</span> " + rarityLabel(c) + "</div>";
   if (c.type !== "equip" && c.type !== "event") {
     rows += '<div class="d-row"><span class="d-lab">種族</span>' + esc(meta.race) + "</div>" +
       '<div class="d-row"><span class="d-lab">アルカナ</span>' + esc(meta.arcana) + "</div>" +
@@ -3378,7 +4357,7 @@ function logSheetHtml(v) {
   h += "<h3>戦況</h3>";
   v.players.forEach(function (p, i) {
     h += '<div class="stand-row"><span>' + esc(p.name) + (i === v.me ? "（あなた）" : "") +
-      "　手札" + p.handCount + "枚・殿堂入り" + p.hall.length + "/" + v.needed + "体</span>" +
+      "　手札" + p.handCount + "枚・山札" + (p.deckCount || 0) + "枚・捨て札" + (p.discardCount || 0) + "枚・殿堂入り" + p.hall.length + "/" + v.needed + "体</span>" +
       (p.hall.length ? '<span class="hall-names">★ ' +
         p.hall.map(function (x) { return esc(x.name); }).join("、") + "</span>" : "") + "</div>";
   });
@@ -3442,13 +4421,21 @@ function rulesHtml() {
     "<h3>特殊ルール</h3><ul>" +
     "<li><b>第三次世界大戦</b>：引いたら即発動。全員が悪魔を裏向きで召喚し、一斉公開。一番強い悪魔が殿堂入り、同点なら全員消える</li>" +
     "<li><b>神のパーツ</b>：右腕・胴体・左腕すべて神のパーツの悪魔は、聖杯のルールに関係なく勝つ</li>" +
-    "<li>山札が尽きたら捨て札を切り直す</li>" +
+    "<li>自分の山札が尽きたら、自分の捨て札を切り直す</li>" +
     "<li>カードの<b>アルカナ・種族・属性</b>（隠者／夜魔／念 など）と悪魔の絵柄は雰囲気の演出で、勝敗には影響しないよ</li>" +
     "<li>部位カードの絵柄は、胴体＝頭・体幹部、右腕／左腕＝爪腕だけ。召喚すると3枚がつながって脚を除いた上半身の1枚絵になり、殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ</li>" +
     "<li>召喚・迎撃時は悪魔の目線だけの横長カットインが出るよ（タップでスキップ）。カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳の悪魔イラストで、種族ごとに姿が変わるよ</li>" +
     "<li>効果音（召喚・迎撃・衝突・勝ち／負け／引き分け・カードを奪う・殿堂入りファンファーレ・優勝・カードを引く／選ぶ／決定／キャンセル・第三次世界大戦の警報・聖杯決定）と、勝敗に合わせた画面の揺れ／フラッシュ／衝撃波の演出が付くよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。ホームの試聴ボタンでも聞けるよ</li>" +
     "<li>対戦画面は<b>スクロールなしの1画面</b>で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に重なって並び、タップ／ホバーで浮き上がって拡大、選択中はさらに浮いて部位の色（右腕=赤・胴体=青・左腕=紫・装備=金）に光るよ。カード右上の「詳細」で拡大表示。記録と音量は上部の「記録」から見られるよ</li>" +
     "<li>画面下の「チャット」ボタンから<b>スタンプ</b>（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と<b>定型文</b>（「ヒーホー！」「召喚！」「やられた…」など）を送れるよ。送信者の名前付きで全員の画面に大きく出て、少し経つと消える。ロビーでも対戦中でも使えて、連打防止で少し間隔が空くよ</li></ul>" +
+    "<h3>ポイント・パック・個人デッキ</h3><ul>" +
+    "<li>試合に勝つと<b>10ポイント</b>、負けても<b>2ポイント</b>。60ポイントで<b>6枚1パック</b>と交換できる</li>" +
+    "<li>パックの中身はランダム（部位・偉人・悪魔の種族・色・目線もランダム生成）。レア率はノーマル60%／レア25%／スーパーレア12%／ウルトラレア3%で、高レアほど武力・知力の合計が高い</li>" +
+    "<li>引いたカードは自分の<b>コレクション</b>に残る。デッキは元の構成と同じ<b>90枚</b>（右腕27・胴体27・左腕27・装備8・イベント1）で、<b>ウルトラレアは3枚まで、スーパーレアは9枚まで</b>しか入れられない</li>" +
+    "<li>最初からスターターデッキ90枚を持っているので、すぐ戦える。デッキ構築画面で自動構築・自動補充もできる</li>" +
+    "<li>対戦では<b>各自の山札</b>から引く。自分の山札が尽きたら、自分の捨て札を切り直す</li>" +
+    "<li>相手から奪ったカードは<b>その試合内だけ</b>使える。試合が終われば持ち主に戻り、コレクションは減らない</li>" +
+    "<li>ポイント・コレクション・デッキは各自のブラウザに保存される。ブラウザのデータを消すと消えるので注意</li></ul>" +
     "<h3>オンラインの仕組み</h3><ul>" +
     "<li>ホストのブラウザが部屋を管理するP2P方式。対戦中はホストのタブを開いたままにしてね</li>" +
     "<li>接続が切れても、同じ端末・同じブラウザから再参加すれば席に戻れるよ</li>" +
@@ -3469,9 +4456,17 @@ function render() {
   var inBattle = inRoom && view.phase !== "lobby";
   document.body.classList.toggle("in-room", inRoom);
   document.body.classList.toggle("battle", inBattle);
-  if (!inBattle) { ui.detail = null; ui.showLog = false; }
+  document.body.classList.toggle("tcg-open", !!(ui.tcgOpen || ui.packResult || ui.detail));
+  if (view && view.phase === "finished") {
+    var award = awardMatchPoints(view);
+    if (award) ui.lastAward = award;
+  }
+  if (inBattle && view.phase === "playing") { ui.tcgOpen = false; ui.packResult = null; }
+  if (!inBattle && !ui.tcgOpen && !ui.packResult) { ui.detail = null; ui.showLog = false; }
   if (view && view.phase !== "finished") ui.finishedDismissed = false;
   var html = (mode === "home" || !view) ? homeHtml() : roomHtml(view);
+  html += tcgOverlayHtml();
+  if (ui.detail && !inBattle) html += detailSheetHtml(view || {});
   if (ui.showRules) html += rulesHtml();
   app.innerHTML = html;
   var logEl = app.querySelector(".log");
@@ -3547,10 +4542,131 @@ document.addEventListener("click", function (ev) {
     "dismiss-event": "cancel", "dismiss-hall": "cancel", "leave": "cancel",
     "card-detail": "select", "detail-act": "decide", "close-detail": "cancel",
     "close-detail-bg": "cancel", "show-log": "select", "close-log": "cancel",
-    "close-log-bg": "cancel", "clear-error": "cancel", "dismiss-finished": "cancel"
+    "close-log-bg": "cancel", "clear-error": "cancel", "dismiss-finished": "cancel",
+    "open-tcg": "select", "close-tcg": "cancel", "tcg-tab": "select",
+    "builder-type": "select", "builder-rarity": "select", "builder-sort": "select",
+    "builder-more": "select", "builder-auto": "decide", "builder-fill": "decide",
+    "builder-starter": "decide", "builder-clear": "cancel", "builder-save": "decide",
+    "pack-close": "cancel", "pack-to-deck": "select"
   };
   if (CLICK_SFX[action]) playSfx(CLICK_SFX[action]);
-  if (action === "demo-sfx") { demoSfx(id); }
+  if (action === "open-tcg") {
+    loadTcg();
+    ui.tcgTab = el.getAttribute("data-tab") || "deck";
+    ui.draftDeck = tcg.deck.slice();
+    ui.builderMsg = ""; ui.builderMsgErr = false; ui.builderLimit = 60;
+    ui.packResult = null; ui.tcgOpen = true; ui.tcgMsg = "";
+    render();
+  }
+  else if (action === "close-tcg") { ui.tcgOpen = false; ui.draftDeck = null; render(); }
+  else if (action === "tcg-tab") {
+    ui.tcgTab = el.getAttribute("data-tab") || "deck";
+    ui.builderLimit = 60; render();
+  }
+  else if (action === "builder-type") { ui.builderType = id; ui.builderLimit = 60; render(); }
+  else if (action === "builder-rarity") { ui.builderRarity = id; ui.builderLimit = 60; render(); }
+  else if (action === "builder-sort") { ui.builderSort = id; ui.builderLimit = 60; render(); }
+  else if (action === "builder-more") { ui.builderLimit += 60; render(); }
+  else if (action === "builder-toggle") {
+    loadTcg();
+    if (!ui.draftDeck) ui.draftDeck = tcg.deck.slice();
+    var map = collectionByUid();
+    var card = map[id];
+    if (card) {
+      var at = ui.draftDeck.indexOf(id);
+      if (at >= 0) {
+        ui.draftDeck.splice(at, 1);
+        ui.builderMsg = "「" + card.frag + "（" + card.origin + "）」をデッキから外した";
+        ui.builderMsgErr = false;
+      } else {
+        var draftCards = ui.draftDeck.map(function (uid) { return map[uid]; }).filter(function (c) { return !!c; });
+        var counts = deckCounts(draftCards);
+        var r = rarityOf(card);
+        if (counts.types[card.type] >= DECK_QUOTA[card.type]) {
+          ui.builderMsg = TYPE_LABEL[card.type] + "は" + DECK_QUOTA[card.type] + "枚まで。先に同じ部位を1枚外してね";
+          ui.builderMsgErr = true;
+          playSfx("cancel");
+        } else if (RARITY_LIMIT[r] && counts.rarities[r] >= RARITY_LIMIT[r]) {
+          ui.builderMsg = rarityLabel(card) + "は" + RARITY_LIMIT[r] + "枚まで。先に同じレア度を1枚外してね";
+          ui.builderMsgErr = true;
+          playSfx("cancel");
+        } else {
+          ui.draftDeck.push(id);
+          ui.builderMsg = "「" + card.frag + "（" + card.origin + "）」をデッキに入れた";
+          ui.builderMsgErr = false;
+          playSfx("select");
+        }
+      }
+    }
+    render();
+  }
+  else if (action === "builder-auto") {
+    ui.draftDeck = autoBuildDeckIds();
+    ui.builderMsg = "コレクションから自動構築した（レア度・数値の高い順、制限内）";
+    ui.builderMsgErr = false; render();
+  }
+  else if (action === "builder-fill") {
+    ui.draftDeck = fillDeckIds(ui.draftDeck || []);
+    ui.builderMsg = "空き枠をコレクションから自動補充した";
+    ui.builderMsgErr = false; render();
+  }
+  else if (action === "builder-starter") {
+    ui.draftDeck = starterCards().map(function (c) { return c.uid; });
+    ui.builderMsg = "スターターデッキ90枚に戻した";
+    ui.builderMsgErr = false; render();
+  }
+  else if (action === "builder-clear") {
+    ui.draftDeck = [];
+    ui.builderMsg = "デッキを空にした。カードをタップして90枚組んでね";
+    ui.builderMsgErr = false; render();
+  }
+  else if (action === "builder-save") {
+    loadTcg();
+    var saveMap = collectionByUid();
+    var saveCards = (ui.draftDeck || []).map(function (uid) { return saveMap[uid]; })
+      .filter(function (c) { return !!c; });
+    var validation = validateDeckCards(saveCards);
+    if (!validation.ok) {
+      ui.builderMsg = validation.errors.join("／");
+      ui.builderMsgErr = true;
+      render();
+    } else {
+      tcg.deck = ui.draftDeck.slice();
+      saveTcg();
+      ui.tcgOpen = false; ui.draftDeck = null;
+      ui.tcgMsg = "デッキを保存した（90枚・UR" + validation.counts.rarities.UR +
+        "枚・SR" + validation.counts.rarities.SR + "枚）。次の試合からこの山札で戦えるよ";
+      if (mode !== "home" && view && view.phase === "lobby") {
+        sendIntent({ type: "setDeck", deckCards: saveCards });
+      }
+      render();
+    }
+  }
+  else if (action === "pack-open") {
+    var packCards = openPack();
+    if (!packCards) {
+      ui.tcgMsg = "ポイントが足りないよ。勝つと" + WIN_POINTS + "pt、負けても" + LOSE_POINTS +
+        "pt貯まる（パックは" + PACK_COST + "pt）";
+      render();
+    } else {
+      ui.packResult = packCards;
+      ui.tcgOpen = false; ui.tcgMsg = "";
+      playSfx("hall");
+      render();
+    }
+  }
+  else if (action === "pack-close") { ui.packResult = null; render(); }
+  else if (action === "pack-to-deck") {
+    loadTcg();
+    ui.packResult = null;
+    ui.tcgTab = "deck";
+    ui.draftDeck = tcg.deck.slice();
+    ui.builderMsg = "引いたカードを入れるなら、同じ部位のカードと入れ替えてね";
+    ui.builderMsgErr = false; ui.builderLimit = 60;
+    ui.tcgOpen = true;
+    render();
+  }
+  else if (action === "demo-sfx") { demoSfx(id); }
   else if (action === "demo-cutin") { startBgm(); showCutin(SAMPLE_SUMMON, "SUMMON!", "プレビュー"); }
   else if (action === "demo-toggle") { ui.demoComplete = !ui.demoComplete; render(); }
   else if (action === "demo-hall") { startBgm(); showCutin(SAMPLE_SUMMON, "HALL OF FAME!", "プレビュー", true); }
@@ -4749,6 +5865,7 @@ function updateChatHistory() {
 
 /* ================= 初期化 ================= */
 (function init() {
+  loadTcg();
   ui.name = lsGet("soku-name") || "";
   try {
     var params = new URLSearchParams(location.search);
@@ -4809,6 +5926,13 @@ function updateChatHistory() {
       "3. 友達はリンクを開くか、コードを入力して参加（2〜6人）",
       "4. ホストが「ゲーム開始」を押す。人数が足りないときはロビーでCPUを追加できます", "",
       "ゲームのルールはページ内の「遊び方」ボタンから確認できます。", "",
+      "## ポイント・パック・個人デッキ", "",
+      "- 勝つと10ポイント、負けても2ポイント。60ポイントで6枚1パックと交換できます",
+      "- パックの中身はランダム（レア率：ノーマル60%／レア25%／スーパーレア12%／ウルトラレア3%）",
+      "- 引いたカードはコレクションに残ります。デッキは90枚（右腕27・胴体27・左腕27・装備8・イベント1）で、ウルトラレア3枚まで・スーパーレア9枚まで",
+      "- 最初からスターターデッキ90枚を持っているので、すぐ戦えます",
+      "- 対戦では各自の山札から引きます。奪ったカードはその試合内だけ使え、コレクションは減りません",
+      "- ポイント・コレクション・デッキは各自のブラウザ（localStorage）に保存されます", "", 
       "## 仕組みと注意点", "",
       "- 通信は WebRTC のP2P接続です。接続の仲介（シグナリング）だけ",
       "  PeerJS の無料公開ブローカーを使い、ゲームデータ自体は",
@@ -4846,5 +5970,6 @@ function updateChatHistory() {
   modal.addEventListener("click", function (ev) { if (ev.target === modal) modal.classList.remove("open"); });
 })();
 </script>
+
 </body>
 </html>
