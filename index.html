@@ -1058,6 +1058,62 @@
     .total-chip { font-size: 12px; padding: 1px 8px; }
     .total-chip b { font-size: 14px; }
   }
+  /* ===== 場：円形アリーナ＋ドラッグ＆ドロップ =====
+     手札のカードを指／マウスで掴んで場の部位スロットへ運べる。
+     ドラッグ中は対応スロットだけが光り、他は少し沈む。タップ選択も併用可。 */
+  .battle-field {
+    background:
+      radial-gradient(ellipse 92% 64% at 50% 58%, rgba(230,0,18,.20), rgba(10,10,10,.93) 64%),
+      rgba(10,10,10,.93); }
+  .battle-field::before { content: ""; position: absolute; left: 50%; top: 57%;
+    width: 122%; aspect-ratio: 1.9; transform: translate(-50%, -50%);
+    border: 2px solid rgba(255,255,255,.20); border-radius: 50%;
+    box-shadow: 0 0 0 14px rgba(255,255,255,.035), 0 0 0 15px rgba(230,0,18,.30),
+      0 0 0 34px rgba(255,255,255,.025), 0 0 0 35px rgba(255,255,255,.12),
+      inset 0 0 44px rgba(230,0,18,.22); pointer-events: none; }
+  .battle-field::after { content: ""; position: absolute; left: 50%; top: 57%;
+    width: 64%; aspect-ratio: 1.9; transform: translate(-50%, -50%);
+    border: 1.5px dashed rgba(255,214,10,.30); border-radius: 50%;
+    pointer-events: none; }
+  .battle-field > * { position: relative; z-index: 1; }
+  /* 相手の手札の裏面（プレイヤー帯） */
+  .opp-backs { display: inline-flex; gap: 2px; margin-left: 6px; vertical-align: -2px; }
+  .opp-backs i { display: block; width: 7px; height: 10px; background: #e60012;
+    border: 1px solid #fff; transform: rotate(-4deg); }
+  .opp-backs i:nth-child(even) { transform: rotate(3deg); background: #8f000c; }
+  /* スロットセル（ドロップ先） */
+  .slot-cell { position: relative; min-width: 0; display: flex;
+    transition: transform .15s ease, opacity .15s ease; }
+  .slot-cell > * { flex: 1; min-width: 0; }
+  .slots-row .mini-card { box-shadow: 0 10px 14px rgba(0,0,0,.6); }
+  .slot-cell.drop-target { outline: 3px solid #ffd60a; outline-offset: 2px;
+    background: rgba(255,214,10,.16); transform: translateY(-2px) scale(1.03); z-index: 3; }
+  .slot-cell.drop-hover { outline-color: #fff; background: rgba(230,0,18,.38);
+    transform: translateY(-3px) scale(1.08); }
+  body.card-dragging .slot-cell:not(.drop-target) { opacity: .5; }
+  .slot-cell.just-placed > .mini-card { animation: slotSnap .3s cubic-bezier(.16,1.45,.3,1); }
+  @keyframes slotSnap {
+    0% { transform: translateY(16px) scale(1.14) rotate(-2.5deg); }
+    60% { transform: translateY(-3px) scale(1.02) rotate(.6deg); }
+    100% { transform: none; } }
+  /* ドラッグ可能なカード */
+  .mini-card[data-drag-source] { touch-action: none; cursor: grab;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  body.card-dragging { cursor: grabbing; overscroll-behavior: none; }
+  body.card-dragging .mini-card[data-drag-source] { cursor: grabbing; }
+  .drag-ghost { position: fixed; z-index: 95; margin: 0; pointer-events: none;
+    transform-origin: 50% 55%; will-change: left, top, transform;
+    filter: drop-shadow(0 22px 22px rgba(0,0,0,.75)) drop-shadow(0 0 12px var(--part, #ffd60a)); }
+  .drag-source-hidden { opacity: .26 !important;
+    filter: grayscale(.5) brightness(.65) !important; }
+  /* 場のカードを手札へ戻すドロップ先 */
+  .hand-zone.hand-drop { outline: 3px dashed #ffd60a; outline-offset: 3px;
+    background: rgba(255,214,10,.08); }
+  .hand-zone.hand-hover { outline-style: solid; background: rgba(230,0,18,.22); }
+  @media (prefers-reduced-motion: reduce) {
+    .slot-cell { transition: none; }
+    .slot-cell.just-placed > .mini-card { animation: none; }
+  }
 </style>
 </head>
 <body>
@@ -3232,7 +3288,7 @@ var ui = {
   tcgOpen: false, tcgTab: "deck", draftDeck: null,
   builderType: "all", builderRarity: "all", builderSort: "rarity",
   builderLimit: 60, builderMsg: "", builderMsgErr: false,
-  packResult: null, lastAward: null, tcgMsg: ""
+  packResult: null, lastAward: null, tcgMsg: "", justPlaced: null, popId: null
 };
 
 function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -3798,7 +3854,7 @@ function homeHtml() {
     cardHtml(SAMPLE_SUMMON.equip, { small: true }) + "</div>" +
     '<div class="note" style="margin-top:10px">召喚カットイン（目線だけの帯）</div>' +
     '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に重ならず2段に並んで全カードの武力・知力が読めて、タップしたカードは少し浮いて部位の色に光るよ（隣のカードもそのまま見える）（右腕=赤・胴体=青・左腕=紫・装備=金）。カードの「詳細」で拡大表示もできる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。勝敗でポイントが貯まり、60ポイントで6枚パックと交換できる。引いたカードはコレクションに残り、90枚のマイデッキを組んで各自の山札から引いて戦うよ。</p>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはテンション高めの駆動系ループ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に重ならず2段に並んで全カードの武力・知力が読めて、カードを掴んで場の部位スロットへドラッグして出せるよ（対応スロットが光り、合わない場所では手札へ戻る。タップ選択も併用可、場のカードは手札へドラッグで戻せる）（右腕=赤・胴体=青・左腕=紫・装備=金）。カードの「詳細」で拡大表示もできる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。勝敗でポイントが貯まり、60ポイントで6枚パックと交換できる。引いたカードはコレクションに残り、90枚のマイデッキを組んで各自の山札から引いて戦うよ。</p>' +
     '<div class="note" style="margin-top:10px">悪魔たち（種族別・人間ではない異形の姿）</div>' +
     '<div class="cards">' +
     ["fig2-torso", "fig25-torso", "fig9-torso", "fig13-torso", "fig6-torso", "fig23-torso", "god-torso"]
@@ -3888,6 +3944,7 @@ function miniCardHtml(id, opts) {
   var side = c.type === "event" ? "全員バトル" :
     "武<b>" + c.power + "</b>・知<b>" + c.wisdom + "</b>";
   return '<div class="' + cls + '" role="button" tabindex="0" aria-label="' + esc(label) + '"' +
+    (opts.drag ? ' data-drag-source="' + opts.drag + '" data-card-type="' + c.type + '"' : "") +
     (opts.style ? ' style="' + opts.style + '"' : "") +
     (opts.action ? ' data-action="' + opts.action + '" data-id="' + esc(id) + '"' +
       (opts.context ? ' data-context="' + opts.context + '"' : "") : "") + ">" +
@@ -3962,20 +4019,26 @@ function playersStripHtml(v) {
     var fought = v.attacker && v.attacker.idx !== i && v.attacker.fought.indexOf(i) >= 0;
     var title = p.name + "（手札" + p.handCount + "枚・山札" + (p.deckCount || 0) + "枚・殿堂入り" + p.hall.length + "/" + v.needed + "体" +
       (p.hall.length ? "：" + p.hall.map(function (x) { return x.name; }).join("、") : "") + "）";
+    var backs = "";
+    if (i !== v.me && p.handCount > 0) {
+      backs = '<span class="opp-backs" aria-hidden="true">' +
+        new Array(Math.min(p.handCount, 7) + 1).join("<i></i>") + "</span>";
+    }
     h += '<div class="' + cls + '" title="' + esc(title) + '"><div class="p-name">' + esc(p.name) + tag + "</div>" +
       '<div class="p-meta">' + p.handCount + "枚/山" + (p.deckCount || 0) + " ★" + p.hall.length + "/" + v.needed +
-      (fought ? " ✓撃破" : "") + "</div></div>";
+      (fought ? " ✓撃破" : "") + backs + "</div></div>";
   });
   return h + "</div>";
 }
 function slotsRowHtml() {
   var sel = ui.sel;
   return '<div class="slots-row">' + ["right", "torso", "left", "equip"].map(function (type) {
-    if (sel[type]) {
-      return miniCardHtml(sel[type], { action: "unselect", selected: true, detailContext: "unselect" });
-    }
-    return '<div class="slot-empty">' + TYPE_LABEL[type] +
-      (type === "equip" ? "<small>任意</small>" : "<small>手札から選ぶ</small>") + "</div>";
+    var inner = sel[type]
+      ? miniCardHtml(sel[type], { action: "unselect", selected: true, detailContext: "unselect", drag: "slot" })
+      : '<div class="slot-empty">' + TYPE_LABEL[type] +
+        (type === "equip" ? "<small>任意・ここへドラッグ</small>" : "<small>ここへドラッグ</small>") + "</div>";
+    return '<div class="slot-cell' + (ui.justPlaced === type ? " just-placed" : "") +
+      '" data-slot-type="' + type + '">' + inner + "</div>";
   }).join("") + "</div>";
 }
 function selectionReady() { return !!(ui.sel.right && ui.sel.torso && ui.sel.left); }
@@ -4025,7 +4088,7 @@ function previewStripHtml(v) {
       '<span class="total-chip ws">知 <b>' + tot.wisdom + "</b></span></div>";
   }
   var tot2 = partialTotals();
-  return '<div class="preview-strip waiting"><span class="ps-name">右腕・胴体・左腕を選んでね' +
+  return '<div class="preview-strip waiting"><span class="ps-name">右腕・胴体・左腕を場へドラッグ（タップでも選べるよ）' +
     "（現在 武力" + tot2.power + "／知力" + tot2.wisdom + "）</span></div>";
 }
 function waitingFieldHtml(v, title) {
@@ -4150,7 +4213,7 @@ function handZoneHtml(v, clickableAction) {
      全カードの部位・レア度・名前・武力・知力がそのまま読める */
   var cols = n <= 4 ? Math.max(1, n) : Math.min(6, Math.ceil(n / 2));
   var rows = n <= 4 ? 1 : Math.ceil(n / cols);
-  var hint = clickableAction === "pick" ? "タップで選択／「詳細」で拡大" :
+  var hint = clickableAction === "pick" ? "ドラッグで場へ／タップで選択" :
     clickableAction === "keep" ? "残す1枚をタップ" : "タップで拡大表示";
   var h = '<div class="hand-zone"><div class="hand-head">' +
     '<span class="hh-title">手札の悪魔たち（' + n + "枚）</span>" +
@@ -4166,6 +4229,7 @@ function handZoneHtml(v, clickableAction) {
       ";--rot:" + (t * 1.3).toFixed(2) + "deg";
     h += miniCardHtml(id, {
       action: action, context: action === "card-detail" ? "none" : null,
+      drag: action === "pick" ? "hand" : null,
       selected: selectedIds.indexOf(id) >= 0,
       extraClass: id === ui.popId ? "pop" : "",
       style: style,
@@ -4426,7 +4490,7 @@ function rulesHtml() {
     "<li>部位カードの絵柄は、胴体＝頭・体幹部、右腕／左腕＝爪腕だけ。召喚すると3枚がつながって脚を除いた上半身の1枚絵になり、殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ</li>" +
     "<li>召喚・迎撃時は悪魔の目線だけの横長カットインが出るよ（タップでスキップ）。カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳の悪魔イラストで、種族ごとに姿が変わるよ</li>" +
     "<li>効果音（召喚・迎撃・衝突・勝ち／負け／引き分け・カードを奪う・殿堂入りファンファーレ・優勝・カードを引く／選ぶ／決定／キャンセル・第三次世界大戦の警報・聖杯決定）と、勝敗に合わせた画面の揺れ／フラッシュ／衝撃波の演出が付くよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。ホームの試聴ボタンでも聞けるよ</li>" +
-    "<li>対戦画面は<b>スクロールなしの1画面</b>で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に重なって並び、タップ／ホバーで浮き上がって拡大、選択中はさらに浮いて部位の色（右腕=赤・胴体=青・左腕=紫・装備=金）に光るよ。カード右上の「詳細」で拡大表示。記録と音量は上部の「記録」から見られるよ</li>" +
+    "<li>対戦画面は<b>スクロールなしの1画面</b>で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に重ならず2段に並び、カードを指で掴んで場の部位スロット（右腕=赤・胴体=青・左腕=紫・装備=金）へドラッグして出せるよ。対応スロットはドラッグ中だけ光り、合わない場所で離すと手札へ戻る。タップで選ぶ方法もそのまま使えて、場に出したカードは手札へドラッグ／タップで戻せるよ。カード右上の「詳細」で拡大表示。記録と音量は上部の「記録」から見られるよ</li>" +
     "<li>画面下の「チャット」ボタンから<b>スタンプ</b>（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と<b>定型文</b>（「ヒーホー！」「召喚！」「やられた…」など）を送れるよ。送信者の名前付きで全員の画面に大きく出て、少し経つと消える。ロビーでも対戦中でも使えて、連打防止で少し間隔が空くよ</li></ul>" +
     "<h3>ポイント・パック・個人デッキ</h3><ul>" +
     "<li>試合に勝つと<b>10ポイント</b>、負けても<b>2ポイント</b>。60ポイントで<b>6枚1パック</b>と交換できる</li>" +
@@ -4526,6 +4590,8 @@ function copyText(text, doneMsg) {
 }
 
 document.addEventListener("click", function (ev) {
+  /* ドラッグ直後のクリックはタップ選択と二重に効かせない */
+  if (Date.now() < suppressClickUntil) { ev.preventDefault(); return; }
   var el = ev.target.closest ? ev.target.closest("[data-action]") : null;
   if (!el) return;
   var action = el.getAttribute("data-action");
@@ -4792,6 +4858,175 @@ document.addEventListener("pointerdown", function (ev) {
   var card = ev.target.closest ? ev.target.closest(".hand-fan .mini-card") : null;
   if (card && !ev.target.closest(".m-detail")) card.classList.add("raised");
 });
+
+/* ===== カードのドラッグ＆ドロップ =====
+   手札のカードを掴んで場の対応スロット（右腕／胴体／左腕／装備）へ運ぶと
+   その部位として場に出る。対応スロットはドラッグ中だけ光り、合わない場所で
+   離すとカードは手札へ滑って戻る。場に出たカードは手札へドラッグで戻せる。
+   動かさずに離せば従来どおりタップ選択になる。Pointer Events なので
+   指・マウス・ペン共通で、touch-action:none によりドラッグ中は画面が
+   スクロールしない。 */
+var dragState = null;
+var suppressClickUntil = 0;
+function dragSlotCell(type) {
+  return document.querySelector('.slot-cell[data-slot-type="' + type + '"]');
+}
+function dragPointInRect(x, y, r, pad) {
+  return r && x >= r.left - pad && x <= r.right + pad &&
+    y >= r.top - pad && y <= r.bottom + pad;
+}
+function refreshDragTargets(ds, x, y) {
+  /* 対戦の再描画でDOMが差し替わっても光り方が追従するよう毎回付け直す */
+  var cell = dragSlotCell(ds.type);
+  if (cell) {
+    cell.classList.add("drop-target");
+    var over = dragPointInRect(x, y, cell.getBoundingClientRect(), 12);
+    cell.classList.toggle("drop-hover", !!over);
+    ds.overSlot = !!over;
+  } else ds.overSlot = false;
+  var hz = document.querySelector(".hand-zone");
+  if (hz && ds.source === "slot") {
+    hz.classList.add("hand-drop");
+    var overHand = dragPointInRect(x, y, hz.getBoundingClientRect(), 8);
+    hz.classList.toggle("hand-hover", !!overHand);
+    ds.overHand = !!overHand;
+  } else ds.overHand = false;
+  var src = document.querySelector(
+    '.mini-card[data-drag-source="' + ds.source + '"][data-id="' + ds.id + '"]');
+  if (src) src.classList.add("drag-source-hidden");
+}
+function clearDragTargets() {
+  var marked = document.querySelectorAll(
+    ".slot-cell.drop-target, .slot-cell.drop-hover, .hand-zone.hand-drop, .hand-zone.hand-hover");
+  for (var i = 0; i < marked.length; i++) {
+    marked[i].classList.remove("drop-target", "drop-hover", "hand-drop", "hand-hover");
+  }
+  var hidden = document.querySelectorAll(".drag-source-hidden");
+  for (var j = 0; j < hidden.length; j++) hidden[j].classList.remove("drag-source-hidden");
+}
+function startCardDrag(ds, x, y) {
+  ds.active = true;
+  var ghost = ds.el.cloneNode(true);
+  ghost.classList.remove("raised", "pop");
+  ghost.classList.add("drag-ghost");
+  ghost.removeAttribute("data-action");
+  ghost.style.width = ds.rect.width + "px";
+  ghost.style.height = ds.rect.height + "px";
+  ghost.style.left = ds.rect.left + "px";
+  ghost.style.top = ds.rect.top + "px";
+  ghost.style.transform = "rotate(-2deg) scale(1.06)";
+  document.body.appendChild(ghost);
+  ds.ghost = ghost;
+  ds.el.classList.remove("raised");
+  document.body.classList.add("card-dragging");
+  playSfx("select");
+  moveCardDrag(ds, x, y);
+}
+function moveCardDrag(ds, x, y) {
+  var tilt = Math.max(-9, Math.min(9, (x - ds.lastX) * 0.7));
+  ds.lastX = x; ds.lastY = y;
+  ds.ghost.style.left = (x - ds.offsetX) + "px";
+  ds.ghost.style.top = (y - ds.offsetY) + "px";
+  ds.ghost.style.transform = "rotate(" + tilt.toFixed(1) + "deg) scale(1.06)";
+  refreshDragTargets(ds, x, y);
+}
+function finishCardDrag(ds, targetRect, done) {
+  /* ゴーストを落とし先（スロット／手札の元の位置）へ滑らせてから確定する */
+  clearDragTargets();
+  document.body.classList.remove("card-dragging");
+  var ghost = ds.ghost;
+  var reduce = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!ghost || !targetRect || reduce) {
+    if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    if (done) done();
+    return;
+  }
+  ghost.style.transition = "left .18s cubic-bezier(.2,.9,.3,1.15)," +
+    "top .18s cubic-bezier(.2,.9,.3,1.15),width .18s ease,height .18s ease," +
+    "transform .18s ease,opacity .18s ease";
+  ghost.style.left = targetRect.left + "px";
+  ghost.style.top = targetRect.top + "px";
+  ghost.style.width = targetRect.width + "px";
+  ghost.style.height = targetRect.height + "px";
+  ghost.style.transform = "rotate(0deg) scale(1)";
+  setTimeout(function () {
+    if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+    if (done) done();
+  }, 190);
+}
+document.addEventListener("pointerdown", function (ev) {
+  if (dragState) return;
+  if (ev.button !== undefined && ev.button > 0) return;
+  if (!ev.target.closest) return;
+  if (ev.target.closest(".m-detail")) return;
+  var card = ev.target.closest(".mini-card[data-drag-source]");
+  if (!card) return;
+  var id = card.getAttribute("data-id");
+  var c = CARDS[id];
+  if (!c || c.type === "event") return;
+  var rect = card.getBoundingClientRect();
+  dragState = {
+    pointerId: ev.pointerId, id: id, type: c.type,
+    source: card.getAttribute("data-drag-source"), el: card,
+    startX: ev.clientX, startY: ev.clientY, lastX: ev.clientX, lastY: ev.clientY,
+    offsetX: ev.clientX - rect.left, offsetY: ev.clientY - rect.top,
+    rect: rect, active: false, ghost: null, overSlot: false, overHand: false
+  };
+  try { card.setPointerCapture(ev.pointerId); } catch (e) {}
+});
+document.addEventListener("pointermove", function (ev) {
+  var ds = dragState;
+  if (!ds || ev.pointerId !== ds.pointerId) return;
+  if (!ds.active) {
+    var dx = ev.clientX - ds.startX, dy = ev.clientY - ds.startY;
+    if (dx * dx + dy * dy < 81) return; /* 9px未満はタップ扱い */
+    startCardDrag(ds, ev.clientX, ev.clientY);
+  } else {
+    moveCardDrag(ds, ev.clientX, ev.clientY);
+  }
+  ev.preventDefault();
+}, { passive: false });
+function endCardDrag(ev, cancelled) {
+  var ds = dragState;
+  if (!ds || ev.pointerId !== ds.pointerId) return;
+  dragState = null;
+  if (!ds.active) return; /* タップ：クリック側で選択する */
+  suppressClickUntil = Date.now() + 450;
+  ev.preventDefault();
+  var x = ev.clientX, y = ev.clientY;
+  var cell = dragSlotCell(ds.type);
+  var cellRect = cell ? cell.getBoundingClientRect() : null;
+  var hz = document.querySelector(".hand-zone");
+  var hzRect = hz ? hz.getBoundingClientRect() : null;
+  var handCard = document.querySelector(
+    '.hand-fan .mini-card[data-id="' + ds.id + '"]');
+  var handRect = handCard ? handCard.getBoundingClientRect() : ds.rect;
+  if (!cancelled && ds.source === "hand" && dragPointInRect(x, y, cellRect, 12)) {
+    /* 対応スロットへ吸着して場に出す */
+    finishCardDrag(ds, cellRect, function () {
+      ui.sel[ds.type] = ds.id;
+      ui.popId = ds.id;
+      ui.justPlaced = ds.type;
+      playSfx("decide");
+      render();
+      setTimeout(function () { ui.popId = null; ui.justPlaced = null; }, 400);
+    });
+  } else if (!cancelled && ds.source === "slot" && dragPointInRect(x, y, hzRect, 8)) {
+    /* 場のカードを手札へ戻す */
+    finishCardDrag(ds, handRect, function () {
+      if (ui.sel[ds.type] === ds.id) ui.sel[ds.type] = null;
+      playSfx("deselect");
+      render();
+    });
+  } else {
+    /* 合わない場所・場外：元の位置へ滑って戻る（選択状態はそのまま） */
+    playSfx("cancel");
+    finishCardDrag(ds, ds.source === "slot" && cellRect ? cellRect : handRect, null);
+  }
+}
+document.addEventListener("pointerup", function (ev) { endCardDrag(ev, false); });
+document.addEventListener("pointercancel", function (ev) { endCardDrag(ev, true); });
 document.addEventListener("input", function (ev) {
   if (ev.target.id === "name-input") ui.name = ev.target.value;
   if (ev.target.id === "code-input") ui.joinCode = ev.target.value.toUpperCase();
