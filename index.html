@@ -1761,6 +1761,236 @@
   @media (prefers-reduced-motion: reduce) {
     .card::after, .mini-card::after, .collect-card::after { transition: none; animation: none; }
   }
+
+  /* ===== UI一新：深い青の夜・月明かり・水面・斜めタイポグラフィ =====
+     カードは一般的なTCGの読みやすい配置（名前左上／大きな数値右上／
+     大きなイラスト窓／明るい数値行／下部情報帯）を、暗い紺＋シアン／
+     シルバーの枠で悪魔の雰囲気に合わせたオリジナルデザイン。
+     武力・知力の数字を最優先に大きくする。小さいカードのフレーバー文は
+     省き、詳細表示でのみ読めるようにする。 */
+  :root { --night:#04101f; --navy:#0a1e3a; --navy2:#0d2a4d; --cyan:#35d3f4;
+    --cyan-d:#0b6f9e; --ice:#eaf6ff; --silver:#c9dcea; }
+  body { background: var(--night); }
+  body::before { background:
+      radial-gradient(circle at 82% 8%, rgba(159,232,255,.20) 0 90px, rgba(53,211,244,.07) 150px, transparent 230px),
+      radial-gradient(circle, rgba(159,232,255,.13) 1.2px, transparent 1.3px) 0 0/14px 14px,
+      linear-gradient(115deg, transparent 55%, rgba(11,111,158,.50) 55.2%, rgba(11,111,158,.50) 72%, transparent 72.2%),
+      linear-gradient(115deg, transparent 78%, rgba(53,211,244,.22) 78.2%, rgba(53,211,244,.22) 84%, transparent 84.2%),
+      linear-gradient(180deg,#061a33 0%,#04101f 55%,#020a16 100%); }
+  body::after { -webkit-text-stroke: 2px rgba(53,211,244,.14); }
+  .logo-en { background: var(--ice); color: var(--navy); }
+  h1.logo { text-shadow: 5px 5px 0 var(--cyan-d); }
+  h1.logo .red { color: var(--cyan); text-shadow: 5px 5px 0 #eaf6ff; }
+  .sub { background: linear-gradient(90deg,var(--cyan-d),#1288b8); }
+  .panel { background: rgba(6,22,42,.94); border-color: var(--silver);
+    box-shadow: 8px 8px 0 rgba(11,111,158,.85); }
+  .panel h3.menu-head::before { color: var(--cyan); }
+  input[type=text] { border-color: var(--silver); background: #07182e; }
+  input[type=text]:focus { border-color: var(--cyan); background: #08223d; }
+  button { border-color: var(--silver); }
+  .btn-gold { background: linear-gradient(180deg,#5fe0f7,#1599c4); color: #04263c; border-color:#eaf6ff; }
+  .btn-gold:hover:not(:disabled) { background:#eaf6ff; color:var(--cyan-d); }
+  .btn-plain { background:#07182e; color:#eaf6ff; }
+  .btn-plain:hover:not(:disabled) { background:var(--ice); color:var(--navy); }
+  .btn-red { background:var(--ice); color:var(--cyan-d); }
+  .err { background:#0b6f9e; }
+  .bigcode { text-shadow: 4px 4px 0 var(--cyan-d); }
+  .topbar .code-chip, .battle-top .code-chip { background:linear-gradient(90deg,var(--cyan-d),#1288b8); }
+  .grail { border-color:var(--cyan); background:linear-gradient(180deg,#f4fbff,#d9efff);
+    color:var(--navy); box-shadow:8px 8px 0 rgba(11,111,158,.9); }
+  .grail .g-label { color:var(--cyan-d); }
+  .player { background:#07182e; border-color:#3d648c; }
+  .player.turn { background:linear-gradient(90deg,#1599c4,#35d3f4); color:#04263c; border-color:#eaf6ff;
+    box-shadow:6px 6px 0 rgba(234,246,255,.8); }
+  .player.turn .p-meta { color:#07304d; }
+  .player.me { border-color:var(--cyan); }
+  .badge { background:var(--ice); color:var(--navy); }
+  .summon-cut { background:linear-gradient(100deg,transparent 0,#0b6f9e 6%,#1288b8 94%,transparent 100%); }
+  .sc-meta { color:#c9efff; }
+  .hero-name { text-shadow:4px 4px 0 #04263c; }
+  .vs { color:var(--cyan); text-shadow:2px 2px 0 var(--navy); }
+  .modal { background:#06182e; border-top-color:var(--cyan); }
+  .modal h3 { color:var(--cyan); }
+  .winner .w-star { color:var(--cyan); text-shadow:4px 4px 0 var(--cyan-d); }
+  .winner .w-name { text-shadow:4px 4px 0 var(--cyan-d); }
+  #bgm-bar { background:rgba(6,22,42,.95); border-color:var(--silver);
+    box-shadow:5px 5px 0 rgba(11,111,158,.9); }
+  #bgm-bar input[type=range] { accent-color:var(--cyan); }
+  #bgm-bar .bgm-hint { color:#bfe9ff; }
+  #chat-fab { background:linear-gradient(180deg,#5fe0f7,#1599c4); color:#04263c;
+    box-shadow:5px 5px 0 rgba(234,246,255,.9); }
+  #chat-fab.open { background:var(--ice); color:var(--cyan-d); }
+  #chat-tray { background:rgba(6,22,42,.97); border-color:var(--silver);
+    box-shadow:8px 8px 0 rgba(11,111,158,.85); }
+  .chat-head .ch-title::before { color:var(--cyan); }
+  .chat-sec { color:#bfe9ff; }
+  .stamp-btn { background:#0d2a4d; } .stamp-btn:hover:not(:disabled){ background:#1288b8; }
+  .phrase-btn { background:#07182e; } .phrase-btn:hover:not(:disabled){ background:var(--ice); color:var(--cyan-d); }
+  .chat-pop { background:#f4fbff; color:var(--navy); border-color:var(--navy);
+    box-shadow:8px 8px 0 rgba(53,211,244,.9); }
+  .chat-pop .cp-name { background:var(--cyan-d); border-color:var(--navy); }
+  .chat-pop .cp-text { text-shadow:3px 3px 0 rgba(53,211,244,.55); }
+  /* 対戦まわり */
+  .pixi-wrap { border-color:var(--silver); background:#04101f;
+    box-shadow:6px 6px 0 rgba(11,111,158,.85); }
+  .grail-strip { background:linear-gradient(180deg,#f4fbff,#d9efff); color:var(--navy);
+    border-color:var(--cyan); box-shadow:5px 5px 0 rgba(11,111,158,.9); }
+  .grail-strip .g-mark { color:var(--cyan-d); }
+  .p-chip { background:rgba(7,24,46,.95); border-color:#3d648c; }
+  .p-chip.turn { background:linear-gradient(90deg,#1599c4,#35d3f4); color:#04263c; border-color:#eaf6ff; }
+  .p-chip.turn .p-meta { color:#07304d; }
+  .p-chip.me { border-color:var(--cyan); }
+  .battle-field { background:rgba(6,22,42,.94); border-color:var(--silver);
+    box-shadow:6px 6px 0 rgba(11,111,158,.85); }
+  .field-title::before { color:var(--cyan); }
+  .total-chip { background:#04182e; }
+  .total-chip.pw { color:#ffb3ba; border-color:#ff2a3c; }
+  .total-chip.ws { color:#9fe8ff; border-color:var(--cyan); }
+  .preview-strip { background:linear-gradient(100deg,transparent 0,#0b6f9e 5%,#1288b8 95%,transparent 100%); }
+  .slot-empty { border-color:rgba(159,232,255,.55); background:rgba(53,211,244,.06); border-radius:11px; }
+  .figure { border-color:var(--silver); box-shadow:8px 8px 0 rgba(11,111,158,.9); background:#0a1e3a; }
+  .fig-caption { color:#bfe9ff; }
+  .hall-panel { border-color:var(--cyan); }
+  /* カットイン：深い青＋シアンの斜め帯 */
+  #cutin { background:#020a16; }
+  #cutin .ci-bg { background:
+      radial-gradient(circle at 50% 30%, rgba(159,232,255,.22) 0 120px, transparent 260px),
+      radial-gradient(circle, rgba(159,232,255,.20) 1.4px, transparent 1.5px) 0 0/16px 16px,
+      linear-gradient(100deg,#04101f 0 30%,#0b4d78 30.2% 70%,#04101f 70.2% 100%); }
+  #cutin .ci-label { background:var(--ice); color:var(--cyan-d); }
+  #cutin .ci-band { border-top-color:var(--cyan); border-bottom-color:var(--cyan);
+    box-shadow:0 14px 0 rgba(11,111,158,.9),0 -10px 0 rgba(2,10,22,.6); }
+  #cutin .ci-name { text-shadow:6px 6px 0 #04263c,-2px -2px 0 #04263c,2px -2px 0 #04263c,-2px 2px 0 #04263c; }
+  #cutin .ci-meta { background:#04182e; border-color:var(--cyan); }
+  #cutin .ci-meta .ws { color:#9fe8ff; }
+
+  /* ===== カード本体（紺＋シアン／シルバー枠・明るい数値行） ===== */
+  .card, .mini-card, .collect-card {
+    --metal:#c9dcea; border:2px solid #d7e6f2; border-radius:11px; padding:6px; gap:4px;
+    background:
+      linear-gradient(160deg, rgba(53,211,244,.28) 0%, transparent 34%),
+      linear-gradient(180deg,#12325c 0%,#0a1e3a 46%,#061426 100%);
+    box-shadow: inset 0 0 0 1.5px rgba(53,211,244,.55),
+      inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -3px 5px rgba(0,0,0,.65),
+      0 10px 18px rgba(0,0,0,.55); }
+  .card::before, .mini-card::before, .collect-card::before {
+    border:1.5px solid var(--part); border-radius:8px; opacity:.85;
+    box-shadow:inset 0 0 8px rgba(53,211,244,.25); }
+  .card.rar-R::before, .mini-card.rar-R::before, .collect-card.rar-R::before { border-color:#e9edf6; }
+  .card.rar-SR, .mini-card.rar-SR, .collect-card.rar-SR {
+    box-shadow:inset 0 0 0 2px rgba(255,214,10,.85),0 0 14px rgba(255,214,10,.35),0 10px 18px rgba(0,0,0,.55); }
+  .card.rar-UR, .mini-card.rar-UR, .collect-card.rar-UR {
+    box-shadow:inset 0 0 0 2.5px rgba(255,228,94,.95),0 0 20px rgba(53,211,244,.55),0 10px 18px rgba(0,0,0,.55); }
+  /* 上段：部位チップ＋名前（左）＋武力の大きな数値（右） */
+  .tc-plate, .card .c-top.tc-plate, .mini-card .m-top.tc-plate, .collect-card .cc-top.tc-plate {
+    background:transparent; border:none; box-shadow:none; padding:1px 2px 0; gap:5px; color:#fff; }
+  .tc-part { display:inline-block; font-size:10px; padding:1px 5px; border-radius:3px;
+    background:linear-gradient(180deg,var(--part-l),var(--part) 55%,var(--part-d));
+    transform:skewX(-10deg); }
+  .mini-card .tc-part { display:inline-block; }
+  .tc-name { text-align:left; font-style:italic; text-shadow:2px 2px 0 rgba(2,10,22,.9); }
+  .tc-hp { margin-left:auto; flex:none; display:flex; align-items:baseline; gap:3px;
+    font-family:"Archivo Black","Noto Sans JP",sans-serif; color:#fff; line-height:1;
+    text-shadow:2px 2px 0 rgba(2,10,22,.9); }
+  .tc-hp small { font-family:"Noto Sans JP",sans-serif; font-size:10px; font-weight:900; color:var(--cyan); }
+  .tc-hp b { font-size:24px; }
+  .mini-card .tc-hp b { font-size:21px; }
+  .collect-card .tc-hp b { font-size:20px; }
+  .parts-row .mini-card .tc-hp b { font-size:17px; }
+  .parts-row .mini-card .tc-hp small { display:none; }
+  /* イラスト窓：大きく、月明かりの青いグレーディング */
+  .tc-art { border:2px solid #d7e6f2; outline:1.5px solid rgba(53,211,244,.7); border-radius:7px;
+    background:#0a2a4d; }
+  .card .c-art.tc-art { aspect-ratio:5/4.9; }
+  .collect-card .cc-art.tc-art { aspect-ratio:5/4.6; }
+  .tc-art img { filter:saturate(.82) hue-rotate(8deg) brightness(1.04); }
+  .tc-art::after { background:
+      radial-gradient(circle at 84% 14%, rgba(234,246,255,.85) 0 7px, rgba(159,232,255,.35) 12px, transparent 22px),
+      linear-gradient(180deg, rgba(10,60,110,.28), transparent 30%, transparent 68%, rgba(4,20,44,.55));
+    box-shadow:inset 0 0 16px rgba(4,20,44,.7); }
+  .card .c-elem.tc-elem, .mini-card .m-elem.tc-elem, .collect-card .cc-elem.tc-elem {
+    background:radial-gradient(circle at 34% 30%,#ffffff,#9fe8ff 48%,#1599c4 90%); color:#04263c; }
+  /* 数値行：明るい帯にアイコン＋武力／知力＋大きな数字（右） */
+  .card .c-stats, .mini-card .m-stats, .collect-card .cc-stats {
+    grid-template-columns:1fr; gap:3px; }
+  .stat-chip { justify-content:flex-start; gap:6px; padding:2px 9px 2px 5px; border-radius:6px;
+    background:linear-gradient(180deg,#ffffff,#dcefff); color:#0a1e3a; line-height:1.15;
+    border:1.5px solid #9fc6de; box-shadow:inset 0 1px 0 #fff,0 2px 3px rgba(0,0,0,.45); }
+  .stat-chip.pw, .stat-chip.ws { background:linear-gradient(180deg,#ffffff,#dcefff); color:#0a1e3a; }
+  .stat-chip.pw { border-left:5px solid #e60012; }
+  .stat-chip.ws { border-left:5px solid #1599c4; }
+  .stat-chip .st-ico { width:1.5em; height:1.5em; font-size:.82em; }
+  .stat-chip .st-lab2 { font-weight:900; letter-spacing:.14em; font-size:12px; }
+  .stat-chip b { margin-left:auto; font-family:"Archivo Black","Noto Sans JP",sans-serif;
+    font-size:23px; color:#0a1e3a; text-shadow:none; }
+  .mini-card .stat-chip b { font-size:20px; }
+  .collect-card .stat-chip b { font-size:19px; }
+  .parts-row .mini-card .stat-chip { padding:1px 6px 1px 3px; gap:3px; }
+  .parts-row .mini-card .stat-chip .st-lab2 { display:none; }
+  .parts-row .mini-card .stat-chip b { font-size:17px; }
+  .hand-fan .mini-card .stat-chip b, .slots-row .mini-card .stat-chip b { font-size:21px; }
+  .card.event .c-stats .stat-chip, .mini-card.event .m-stats .stat-chip,
+  .collect-card.event .cc-stats .stat-chip { justify-content:center; font-weight:900; }
+  /* 下部情報帯：部位・レア度・属性・アルカナ */
+  .tc-info { flex:none; display:flex; align-items:center; gap:5px; padding:2px 3px 0;
+    border-top:1.5px solid rgba(53,211,244,.55); color:#bfe9ff;
+    font-size:9.5px; font-weight:900; letter-spacing:.06em; white-space:nowrap; overflow:hidden; }
+  .tc-info .rarity-chip { margin-left:auto; transform:none; }
+  .parts-row .mini-card .tc-info { display:none; }
+  /* フレーバーは詳細・大きなカードだけ（小さいカードでは数値を優先） */
+  .mini-card .m-flavor, .collect-card .cc-flavor { display:none; }
+  .card .c-flavor { background:rgba(234,246,255,.10); border:1px solid rgba(159,232,255,.45);
+    color:#dcefff; font-size:10.5px; min-height:0; }
+  .card { width:148px; } .card.small { width:134px; }
+  .parts-row .mini-card { width:70px; height:104px; }
+  .summon-strip .parts-row .mini-card { width:64px; height:96px; }
+  .versus-side .parts-row .mini-card { width:70px; height:104px; }
+  @media (max-width:480px){ .card{width:134px;} .card.small{width:122px;} }
+
+
+  /* 名前は省略せず全文表示（右上の数値と両立させるため文字数を段階調整） */
+  .tc-hp small { display:none; }
+  .detail-card .tc-hp small { display:inline; }
+  .card .tc-name { font-size:16px; } .card.nl3 .tc-name{font-size:14.5px;}
+  .card.nl4 .tc-name{font-size:12.5px;} .card.nl5 .tc-name{font-size:10.5px;}
+  .card.nl6 .tc-name,.card.nl7 .tc-name{font-size:9px;}
+  .card.small .tc-name{font-size:15px;} .card.small.nl3 .tc-name{font-size:13.5px;}
+  .card.small.nl4 .tc-name{font-size:11.5px;} .card.small.nl5 .tc-name{font-size:10px;}
+  .detail-card .card .tc-name{font-size:21px;} .detail-card .card.nl3 .tc-name{font-size:19px;}
+  .detail-card .card.nl4 .tc-name{font-size:16px;} .detail-card .card.nl5 .tc-name{font-size:13.5px;}
+  .mini-card .tc-name{font-size:13px;} .mini-card.nl3 .tc-name{font-size:12px;}
+  .mini-card.nl4 .tc-name{font-size:10.5px;} .mini-card.nl5 .tc-name{font-size:9px;}
+  .mini-card.nl6 .tc-name,.mini-card.nl7 .tc-name{font-size:8px;}
+  .hand-fan .mini-card .tc-name,.slots-row .mini-card .tc-name{font-size:14px;}
+  .hand-fan .mini-card.nl3 .tc-name,.slots-row .mini-card.nl3 .tc-name{font-size:13px;}
+  .hand-fan .mini-card.nl4 .tc-name,.slots-row .mini-card.nl4 .tc-name{font-size:11.5px;}
+  .collect-card .tc-name{font-size:13.5px;} .collect-card.nl3 .tc-name{font-size:12px;}
+  .collect-card.nl4 .tc-name{font-size:10.5px;} .collect-card.nl5 .tc-name{font-size:9px;}
+  .collect-card.nl6 .tc-name,.collect-card.nl7 .tc-name{font-size:8px;}
+  .parts-row .mini-card .tc-name{font-size:12.5px;} .parts-row .mini-card.nl3 .tc-name{font-size:11.5px;}
+  .parts-row .mini-card.nl4 .tc-name{font-size:10px;} .parts-row .mini-card.nl5 .tc-name{font-size:8.5px;}
+
+
+  /* パック／デッキ／コレクションも深い青で統一 */
+  .tcg-panel{border-color:var(--cyan);}
+  .tcg-points b{color:var(--cyan);text-shadow:3px 3px 0 var(--cyan-d);}
+  .tcg-chip{background:#07182e;border-color:#3d648c;} .tcg-chip b{color:var(--cyan);}
+  .tcg-chip.ok{border-color:var(--cyan);}
+  .pack-progress{background:#07182e;border-color:var(--silver);}
+  .pack-progress i{background:linear-gradient(90deg,var(--cyan-d),var(--cyan));}
+  .tcg-overlay{background:rgba(2,10,22,.9);}
+  .tcg-sheet{background:#06182e;border-color:var(--silver);box-shadow:8px 8px 0 rgba(11,111,158,.85);}
+  .tcg-sheet h2::before{color:var(--cyan);}
+  .tcg-tabs button.active{background:linear-gradient(180deg,#5fe0f7,#1599c4);color:#04263c;}
+  .builder-summary .bs{background:#07182e;border-color:#3d648c;}
+  .builder-summary .bs.ok{border-color:var(--cyan);}
+  .builder-summary .bs.bad{border-color:#ff5964;color:#ffb3ba;}
+  .filter-btn.active{background:var(--ice);color:var(--cyan-d);}
+  .builder-msg{background:#f4fbff;color:var(--navy);border-color:var(--cyan);}
+  .builder-msg.err-msg{background:#0b6f9e;color:#fff;border-color:var(--ice);}
+  .pack-new{background:var(--cyan);color:#04263c;border-color:var(--navy);}
+  .collect-card .cc-state{background:rgba(4,24,46,.92);color:#bfe9ff;border-color:var(--cyan);}
+
 </style>
 </head>
 <body>
@@ -4245,25 +4475,40 @@ function statRow(label, val, cls) {
     '<span class="st-bar"><span class="st-fill" style="display:block;width:' + pct + '%"></span></span>' +
     '<span class="st-num' + (val < 0 ? " st-neg" : "") + '">' + val + "</span></div>";
 }
+
+/* カード共通部品：名前左上＋武力の大きな数値右上／明るい数値行／下部情報帯 */
+function tcTopHtml(c, topClass) {
+  var hp = c.type === "event"
+    ? '<span class="tc-hp"><small>即発動</small></span>'
+    : '<span class="tc-hp"><small>武力</small><b>' + c.power + "</b></span>";
+  return '<div class="' + topClass + ' tc-plate"><span class="tc-part">' +
+    (c.type === "event" ? "滅" : TYPE_LABEL[c.type].slice(0,1)) +
+    '</span><span class="tc-name">' + esc(c.frag) + "</span>" + hp + "</div>";
+}
+function tcStatsHtml(c, statsClass) {
+  if (c.type === "event") return '<div class="' + statsClass +
+    '"><span class="stat-chip pw">全員同時バトル・即発動</span></div>';
+  return '<div class="' + statsClass + '">' +
+    '<span class="stat-chip pw"><i class="st-ico">武</i><span class="st-lab2">武力</span><b>' + c.power + "</b></span>" +
+    '<span class="stat-chip ws"><i class="st-ico">知</i><span class="st-lab2">知力</span><b>' + c.wisdom + "</b></span></div>";
+}
+function tcInfoHtml(c, meta) {
+  return '<div class="tc-info"><span>' + TYPE_LABEL[c.type] + "・" + esc(meta.element) +
+    "属性・" + esc(meta.arcana) + '</span><span class="rarity-chip rar-' + rarityOf(c) + '">' +
+    RARITY_INFO[rarityOf(c)].short + "</span></div>";
+}
 function cardHtml(id, opts) {
   opts = opts || {};
   var c = CARDS[id];
   if (!c) return "";
   var meta = cardMeta(id);
   var cls = "card " + c.type + " rar-" + rarityOf(c) + " nl" + Math.min(c.frag.length, 7) + (opts.small ? " small" : "") + (opts.clickable ? " clickable" : "") + (opts.selected ? " selected" : "");
-  var stats = c.type === "event"
-    ? '<div class="c-stats"><span class="stat-chip pw">全員同時バトル</span></div>'
-    : '<div class="c-stats"><span class="stat-chip pw"><i class="st-ico">武</i><b>' + c.power +
-      '</b></span><span class="stat-chip ws"><i class="st-ico">知</i><b>' + c.wisdom + "</b></span></div>";
-  var displayName = c.frag;
   return '<div class="' + cls + '"' + (opts.action ? ' data-action="' + opts.action + '" data-id="' + esc(id) + '"' : "") + ">" +
     (c.god ? '<div class="god-mark">神</div>' : "") +
-    '<div class="c-top tc-plate"><span class="tc-part">' + (c.type === "event" ? "滅" : TYPE_LABEL[c.type].slice(0,1)) +
-    '</span><span class="tc-name">' + esc(displayName) +
-    '</span><span class="rarity-chip rar-' + rarityOf(c) + '">' +
-    RARITY_INFO[rarityOf(c)].short + "</span></div>" +
+    tcTopHtml(c, "c-top") +
     '<div class="c-art tc-art">' + cardArt(id) + '<span class="c-elem tc-elem">' + esc(meta.element) + "</span></div>" +
-    '<div class="c-flavor tc-flavor">' + esc(cardFlavor(c, meta, true)) + "</div>" + stats + "</div>";
+    '<div class="c-flavor tc-flavor">' + esc(cardFlavor(c, meta, true)) + "</div>" +
+    tcStatsHtml(c, "c-stats") + tcInfoHtml(c, meta) + "</div>";
 }
 function summonHtml(s, opts) {
   var small = opts === true || !!(opts && opts.small);
@@ -4319,10 +4564,6 @@ function tcgPanelHtml(compact) {
 function collectCardHtml(card, opts) {
   opts = opts || {};
   var meta = cardMeta(card.uid);
-  var stats = card.type === "event"
-    ? '<div class="cc-stats"><span class="stat-chip pw">全員同時バトル</span></div>'
-    : '<div class="cc-stats"><span class="stat-chip pw"><i class="st-ico">武</i><b>' + card.power +
-      '</b></span><span class="stat-chip ws"><i class="st-ico">知</i><b>' + card.wisdom + "</b></span></div>";
   var displayName = card.frag;
   var state = "";
   if (opts.pack) state = '<span class="pack-new">NEW</span>';
@@ -4335,15 +4576,10 @@ function collectCardHtml(card, opts) {
     (opts.style ? ' style="' + opts.style + '"' : "") +
     (opts.action ? ' data-action="' + opts.action + '" data-id="' + esc(card.uid) + '" role="button" tabindex="0"' : "") +
     ' aria-label="' + esc(TYPE_LABEL[card.type] + "「" + card.frag + "」" + rarityLabel(card)) + '">' +
-    '<div class="cc-top tc-plate"><span class="tc-part">' + (card.type === "event" ? "滅" : TYPE_LABEL[card.type].slice(0,1)) +
-    '</span><span class="tc-name">' + esc(displayName) +
-    '</span><span class="rarity-chip rar-' + rarityOf(card) + '">' +
-    RARITY_INFO[rarityOf(card)].short + "</span></div>" +
+    tcTopHtml(card, "cc-top") +
     '<div class="cc-art tc-art">' + cardArt(card.uid) +
     '<span class="cc-elem tc-elem">' + esc(meta.element) + "</span></div>" +
-    state +
-    '<div class="cc-flavor tc-flavor">' + esc(cardFlavor(card, meta, false)) + "</div>" +
-    stats + "</div>";
+    state + tcStatsHtml(card, "cc-stats") + tcInfoHtml(card, meta) + "</div>";
 }
 function builderFilteredCards() {
   loadTcg();
@@ -4510,7 +4746,7 @@ function homeHtml() {
     cardHtml(SAMPLE_SUMMON.equip, { small: true }) + "</div>" +
     '<div class="note" style="margin-top:10px">召喚カットイン（目線だけの帯）</div>' +
     '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはバイオリン・チェロ・コントラバス・トランペット・ホルン・ティンパニ・大太鼓・ハープのコンサート風オーケストラで、覚えやすい7音モチーフが16小節ループで変奏されるよ。曲は場面で分かれていて、ゲーム開始前は穏やかなハープと弦、対戦中は金管・打楽器・弦の刻みで駆ける曲、ゲーム終了後は勝ちなら長調の凱旋、負けなら低弦の静かな曲が結果画面で回り続けるよ。召喚は一瞬の無音からファンファーレ、勝敗と殿堂入りにはモチーフのジングルも鳴るよ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。対戦の場は奥の相手陣地から手前の自陣へ傾いた立体アリーナで、手札の大きなカードを掴むと速度に合わせて傾きながら滑らかに付いてきて、場のスロットへ吸着して立つよ。手札は横持ち画面の下部に1段で並んで全カードの武力・知力が大きな数字で読めるよ。縦持ちでも対戦画面は横向きに表示されるよ（対応スロットが光り、合わない場所では手札へ戻る。タップ選択も併用可、場のカードは手札へドラッグで戻せる）（右腕=赤・胴体=青・左腕=紫・装備=金）。カードは部位色の金属枠＋名前プレート＋イラスト窓＋フレーバー帯＋武力・知力バッジのトレカ仕様で、レアは銀縁、スーパーレアは金枠と箔のきらめき、ウルトラレアは金枠にホログラムの虹色シマーが流れる。掴んでドラッグすると光が走り、裏面は紋章とダイヤ模様。カードを長押しすると詳細を拡大表示できる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。勝敗でポイントが貯まり、60ポイントで6枚パックと交換できる。引いたカードはコレクションに残り、90枚のマイデッキを組んで各自の山札から引いて戦うよ。</p>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはバイオリン・チェロ・コントラバス・トランペット・ホルン・ティンパニ・大太鼓・ハープのコンサート風オーケストラで、覚えやすい7音モチーフが16小節ループで変奏されるよ。曲は場面で分かれていて、ゲーム開始前は穏やかなハープと弦、対戦中は金管・打楽器・弦の刻みで駆ける曲、ゲーム終了後は勝ちなら長調の凱旋、負けなら低弦の静かな曲が結果画面で回り続けるよ。召喚は一瞬の無音からファンファーレ、勝敗と殿堂入りにはモチーフのジングルも鳴るよ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。対戦の場は奥の相手陣地から手前の自陣へ傾いた立体アリーナで、手札の大きなカードを掴むと速度に合わせて傾きながら滑らかに付いてきて、場のスロットへ吸着して立つよ。手札は横持ち画面の下部に1段で並んで全カードの武力・知力が大きな数字で読めるよ。縦持ちでも対戦画面は横向きに表示されるよ（対応スロットが光り、合わない場所では手札へ戻る。タップ選択も併用可、場のカードは手札へドラッグで戻せる）（右腕=赤・胴体=青・左腕=紫・装備=金）。カードは深い青の夜をイメージした紺＋シアン／シルバー枠のトレカ仕様で、名前の右上に武力、大きなイラスト窓の下に明るい帯で武力・知力の大きな数字が並ぶ。レアは銀縁、スーパーレアは金枠と箔のきらめき、ウルトラレアは金枠にホログラムの虹色シマーが流れる。対戦の場も月明かりと水面の反射がある深い青のアリーナになったよ。掴んでドラッグすると光が走り、裏面は紋章とダイヤ模様。カードを長押しすると詳細を拡大表示できる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。勝敗でポイントが貯まり、60ポイントで6枚パックと交換できる。引いたカードはコレクションに残り、90枚のマイデッキを組んで各自の山札から引いて戦うよ。</p>' +
     '<div class="note" style="margin-top:10px">悪魔たち（種族別・人間ではない異形の姿）</div>' +
     '<div class="cards">' +
     ["fig2-torso", "fig25-torso", "fig9-torso", "fig13-torso", "fig6-torso", "fig23-torso", "god-torso"]
@@ -4590,10 +4826,6 @@ function miniCardHtml(id, opts) {
   var cls = "mini-card " + c.type + " rar-" + rarityOf(c) + " nl" + Math.min(c.frag.length, 7) + (c.frag.length >= 5 ? " frag-long" : "") +
     (opts.selected ? " selected" : "") +
     (opts.extraClass ? " " + opts.extraClass : "");
-  var stats = c.type === "event"
-    ? '<div class="m-stats"><span class="stat-chip pw">全員同時バトル</span></div>'
-    : '<div class="m-stats"><span class="stat-chip pw"><i class="st-ico">武</i><b>' + c.power +
-      '</b></span><span class="stat-chip ws"><i class="st-ico">知</i><b>' + c.wisdom + "</b></span></div>";
   var displayName = c.frag;
   var label = TYPE_LABEL[c.type] + "「" + c.frag + "」" + rarityLabel(c) + (c.type === "event" ? "" :
     " 武力" + c.power + " 知力" + c.wisdom);
@@ -4606,17 +4838,13 @@ function miniCardHtml(id, opts) {
     (opts.style ? ' style="' + opts.style + '"' : "") +
     (opts.action ? ' data-action="' + opts.action + '" data-id="' + esc(id) + '"' +
       (opts.context ? ' data-context="' + opts.context + '"' : "") : "") + ">" +
-    '<div class="m-top tc-plate"><span class="tc-part">' + (c.type === "event" ? "滅" : TYPE_LABEL[c.type].slice(0,1)) +
-    '</span><span class="tc-name">' + esc(displayName) +
-    '</span><span class="rarity-chip rar-' + rarityOf(c) + '">' +
-    RARITY_INFO[rarityOf(c)].short + "</span></div>" +
+    tcTopHtml(c, "m-top") +
     '<div class="m-art tc-art">' + cardArt(id) +
     '<span class="m-elem tc-elem">' + esc(meta.element) + "</span></div>" +
     '<span class="m-side" aria-hidden="true">' + side + "</span>" +
     (c.god ? '<span class="m-god">神</span>' : "") +
     (opts.selected ? '<span class="m-check">✓</span>' : "") +
-    '<div class="m-flavor tc-flavor">' + esc(cardFlavor(c, meta, false)) + "</div>" +
-    stats + "</div>";
+    tcStatsHtml(c, "m-stats") + tcInfoHtml(c, meta) + "</div>";
 }
 function totalsRowHtml(s) {
   var tot = summonTotals(s);
@@ -7546,65 +7774,72 @@ function updateChatHistory() {
     var metal = METAL_COLOR[rar];
     var ps = PART_STYLE[c.type] || PART_STYLE.event;
     var r = Math.min(11, w * 0.16);
-    var small = h < 58; /* 相手の場の小カード：フレーバー帯を省いて数値を守る */
     var g = new PIXI.Graphics();
-    if (opts.glow) rr(g, -w/2-5, -h/2-5, w+10, h+10, r+4, 0xffd60a, 0.9);
+    if (opts.glow) rr(g, -w/2-5, -h/2-5, w+10, h+10, r+4, 0x35d3f4, 0.9);
     /* カードの厚みと影 */
-    rr(g, -w/2+2, -h/2+3.5, w, h, r, 0x05050a, 0.55);
-    rr(g, -w/2, -h/2+1.8, w, h, r, 0x0a0a10, 0.9);
-    /* 金属枠：部位色のグラデーション風に重ねる */
-    rr(g, -w/2, -h/2, w, h, r, ps.dark, 1);
-    rr(g, -w/2+1.6, -h/2+1.6, w-3.2, h-3.2, r-1, ps.main, 1);
-    g.beginFill(0xffffff, 0.20);
-    g.drawPolygon([-w/2, -h/2, -w*0.08, -h/2, -w/2, h*0.08]);
+    rr(g, -w/2+2, -h/2+3.5, w, h, r, 0x020a16, 0.6);
+    /* シルバー／シアンの外枠＋深い紺の本体（部位色は内側の細線） */
+    rr(g, -w/2, -h/2, w, h, r, rar === "UR" || rar === "SR" ? metal : 0xd7e6f2, 1);
+    rr(g, -w/2+2, -h/2+2, w-4, h-4, Math.max(4, r-2), 0x0a1e3a, 1);
+    g.beginFill(0x35d3f4, 0.16);
+    g.drawPolygon([-w/2+2, -h/2+2, w*0.22, -h/2+2, -w/2+2, h*0.16]);
     g.endFill();
-    g.beginFill(0x000000, 0.28);
-    g.drawPolygon([w/2, h/2, w*0.05, h/2, w/2, -h*0.02]);
+    g.beginFill(0x020a16, 0.35);
+    g.drawPolygon([w/2-2, h/2-2, -w*0.05, h/2-2, w/2-2, h*0.10]);
     g.endFill();
-    /* 枠の内側を走る金属の細線（レアリティで太さが変わる） */
-    g.lineStyle(rar === "UR" ? 2.4 : rar === "SR" ? 2 : rar === "R" ? 1.6 : 1.1,
-      metal, rar === "N" ? 0.65 : 0.98);
-    g.drawRoundedRect(-w/2+3, -h/2+3, w-6, h-6, Math.max(4, r-2.5));
-    /* 角のリベット飾り */
-    var rivet = Math.max(1.6, w * 0.034);
-    [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function (s) {
-      g.lineStyle(1, 0x07070a, 0.8);
-      g.beginFill(metal, 1);
-      g.drawCircle(s[0] * (w/2-6.5), s[1] * (h/2-6.5), rivet);
-      g.endFill();
-    });
+    g.lineStyle(rar === "UR" ? 2.4 : rar === "SR" ? 2 : 1.6, ps.main, 0.95);
+    g.drawRoundedRect(-w/2+3.5, -h/2+3.5, w-7, h-7, Math.max(4, r-3));
     box.addChild(g);
 
-    var f = Math.max(3.5, Math.min(6, w * 0.07));
-    var gap = small ? 2 : 2.5;
-    var plateH = h * (small ? 0.175 : 0.148);
-    var plateY = -h/2 + f;
-    var artY = plateY + plateH + gap;
-    var artH = h * (small ? 0.40 : 0.30);
-    var flavY = artY + artH + gap;
-    var flavH = small ? 0 : h * 0.13;
-    var statY = flavY + flavH + (small ? gap : gap);
-    var statH = h/2 - f - statY;
+    var f = Math.max(4, Math.min(6.5, w * 0.08));
     var innerW = w - f * 2;
+    var gap = Math.max(2, h * 0.022);
+    var headH = h * 0.175;
+    var headY = -h/2 + f * 0.7;
+    var artY = headY + headH + gap;
+    var artH = h * 0.345;
+    var rowH = h * 0.155;
+    var row1Y = artY + artH + gap;
+    var row2Y = row1Y + rowH + gap * 0.8;
+    var infoY = row2Y + rowH + gap * 0.8;
+    var infoH = h/2 - f * 0.6 - infoY;
 
-    /* 名前プレート */
-    var plate = new PIXI.Graphics();
-    rr(plate, -innerW/2, plateY, innerW, plateH, 4, 0x12121a, 1, metal, 1.3);
-    plate.beginFill(0xffffff, 0.16);
-    plate.drawRoundedRect(-innerW/2+1, plateY+1, innerW-2, plateH*0.42, 3);
-    plate.endFill();
-    box.addChild(plate);
+    /* 上段：部位チップ＋名前（左）＋武力の大きな数値（右） */
+    var chipW = Math.max(12, w * 0.20), chipH = headH * 0.72;
+    var chip = new PIXI.Graphics();
+    rr(chip, -innerW/2, headY + (headH-chipH)/2, chipW, chipH, 3, ps.main, 1, 0x020a16, 1);
+    box.addChild(chip);
+    var cht = txt(c.type === "event" ? "滅" : TYPE_LABEL[c.type].slice(0,1),
+      Math.max(9, chipH * 0.78), c.type === "event" ? 0xa8000f : 0xffffff);
+    cht.position.set(-innerW/2 + chipW/2, headY + headH/2 + 0.5);
+    box.addChild(cht);
+    var hpW = headH * 0.9; /* 右上は数字だけ（武力の文字は数値行にある） */
     var name = c.type === "equip" ? c.frag + c.origin : c.frag;
-    var nt = txt(name, Math.max(8, Math.min(plateH * 0.94, w * 0.24)), 0xffffff);
-    nt.position.set(0, plateY + plateH/2 + 0.5);
-    box.addChild(fitTxt(nt, innerW - 17));
+    var nt = txt(name, Math.max(9, Math.min(headH * 0.92, w * 0.26)), 0xffffff);
+    nt.anchor.set(0, 0.5);
+    nt.position.set(-innerW/2 + chipW + 3, headY + headH/2 + 0.5);
+    box.addChild(fitTxt(nt, innerW - chipW - hpW - 5));
+    if (c.type !== "event") {
+      var hp = txt(String(c.power), Math.max(13, headH * 1.02), 0xffffff);
+      hp.style.fontFamily = "'Archivo Black','Noto Sans JP',sans-serif";
+      hp.style.strokeThickness = Math.max(3, headH / 5);
+      hp.anchor.set(1, 0.5);
+      hp.position.set(innerW/2, headY + headH/2 + 0.5);
+      box.addChild(hp);
+    } else {
+      var evT = txt("即発動", Math.max(9, headH * 0.62), 0x35d3f4);
+      evT.anchor.set(1, 0.5);
+      evT.position.set(innerW/2, headY + headH/2);
+      box.addChild(evT);
+    }
 
-    /* イラスト窓（内側に影・金属の縁） */
+    /* イラスト窓（大きく・月明かりの青いグレーディング＋月） */
     var artX = -innerW/2;
     var tex = cardTexture(c);
     if (tex) {
       var sp = new PIXI.Sprite(tex);
       sp.anchor.set(0.5);
+      sp.tint = 0xcfe6ff;
       var mask = new PIXI.Graphics();
       mask.beginFill(0xffffff);
       mask.drawRoundedRect(artX, artY, innerW, artH, 5);
@@ -7622,126 +7857,121 @@ function updateChatHistory() {
       box.addChild(sp);
     } else {
       var artBg = new PIXI.Graphics();
-      rr(artBg, artX, artY, innerW, artH, 5, 0xd8001c, 1);
+      rr(artBg, artX, artY, innerW, artH, 5, 0x0a2a4d, 1);
       box.addChild(artBg);
     }
     var shade = new PIXI.Graphics();
-    shade.beginFill(0x000000, 0.42);
-    shade.drawRoundedRect(artX, artY, innerW, Math.min(9, artH*0.3), 5);
-    shade.endFill();
-    shade.beginFill(0x000000, 0.38);
-    shade.drawRoundedRect(artX, artY+artH-Math.min(8, artH*0.26), innerW,
-      Math.min(8, artH*0.26), 5);
-    shade.endFill();
-    shade.lineStyle(1.4, metal, 0.9);
+    shade.beginFill(0x0b4d78, 0.22);
     shade.drawRoundedRect(artX, artY, innerW, artH, 5);
-    shade.lineStyle(1, 0x07070a, 0.9);
-    shade.drawRoundedRect(artX-1, artY-1, innerW+2, artH+2, 6);
+    shade.endFill();
+    shade.beginFill(0xeaf6ff, 0.9);
+    shade.drawCircle(artX + innerW - Math.max(8, w*0.16), artY + Math.max(8, artH*0.2),
+      Math.max(3.5, w * 0.07));
+    shade.endFill();
+    shade.beginFill(0x9fe8ff, 0.28);
+    shade.drawCircle(artX + innerW - Math.max(8, w*0.16), artY + Math.max(8, artH*0.2),
+      Math.max(6, w * 0.12));
+    shade.endFill();
+    shade.beginFill(0x04182e, 0.42);
+    shade.drawRoundedRect(artX, artY+artH-Math.min(8, artH*0.24), innerW,
+      Math.min(8, artH*0.24), 5);
+    shade.endFill();
+    shade.lineStyle(1.6, 0xd7e6f2, 0.95);
+    shade.drawRoundedRect(artX, artY, innerW, artH, 5);
     box.addChild(shade);
     /* 属性ジェム（イラスト窓の右下） */
     var gemR = Math.max(6.5, Math.min(9.5, w * 0.145));
     var gem = new PIXI.Graphics();
-    gem.lineStyle(1.8, 0x07070a, 1);
-    gem.beginFill(ps.light, 1);
+    gem.lineStyle(1.8, 0x020a16, 1);
+    gem.beginFill(0x9fe8ff, 1);
     gem.drawCircle(innerW/2-gemR-2, artY+artH-gemR-2, gemR);
     gem.endFill();
-    gem.beginFill(ps.main, 0.55);
+    gem.beginFill(0x1599c4, 0.55);
     gem.drawCircle(innerW/2-gemR-2, artY+artH-gemR+1, gemR*0.72);
     gem.endFill();
     box.addChild(gem);
-    var et = txt(meta.element, gemR * 1.08, 0x14100a);
+    var et = txt(meta.element, gemR * 1.08, 0x04263c);
     et.style.strokeThickness = 0;
     et.position.set(innerW/2-gemR-2, artY+artH-gemR-2);
     box.addChild(et);
-
-    /* テキストボックス帯（フレーバー／能力っぽい一文） */
-    if (!small) {
-      var flav = new PIXI.Graphics();
-      rr(flav, -innerW/2, flavY, innerW, flavH, 4, 0x101018, 1, metal, 1.1);
-      flav.beginFill(0x000000, 0.45);
-      flav.drawRoundedRect(-innerW/2+1, flavY+1, innerW-2, flavH*0.4, 3);
-      flav.endFill();
-      box.addChild(flav);
-      var ft = txt(cardFlavor(c, meta, false), Math.max(7.5, flavH * 0.74), 0xe9e4d2, "700");
-      ft.style.strokeThickness = 1.5;
-      ft.position.set(0, flavY + flavH/2 + 0.5);
-      box.addChild(fitTxt(ft, innerW - 7));
-    }
-
-    /* 武力・知力：アイコン円＋大きな白数字のバッジ */
-    var sg = new PIXI.Graphics();
-    if (c.type !== "event") {
-      var bw = (innerW - 4) / 2;
-      rr(sg, -innerW/2, statY, bw, statH, 5, 0x1c0206, 1, 0xff2a3c, 1.8);
-      rr(sg, innerW/2-bw, statY, bw, statH, 5, 0x020e1c, 1, 0x2ea6ff, 1.8);
-      sg.beginFill(0xffffff, 0.10);
-      sg.drawRoundedRect(-innerW/2+1, statY+1, bw-2, statH*0.4, 4);
-      sg.drawRoundedRect(innerW/2-bw+1, statY+1, bw-2, statH*0.4, 4);
-      sg.endFill();
-      box.addChild(sg);
-      var icoR = Math.max(4, statH * 0.31);
-      [[-innerW/2, "武", c.power, 0xe60012, 0xff97a1],
-       [innerW/2-bw, "知", c.wisdom, 0x0057b8, 0x9fd8ff]].forEach(function (s) {
-        var ico = new PIXI.Graphics();
-        ico.lineStyle(1.4, 0xffffff, 0.85);
-        ico.beginFill(s[3], 1);
-        ico.drawCircle(s[0] + icoR + 3, statY + statH/2, icoR);
-        ico.endFill();
-        ico.beginFill(s[4], 0.8);
-        ico.drawCircle(s[0] + icoR + 1.5, statY + statH/2 - icoR*0.35, icoR*0.42);
-        ico.endFill();
-        box.addChild(ico);
-        var it = txt(s[1], icoR * 1.05, 0xffffff);
-        it.style.strokeThickness = 2;
-        it.position.set(s[0] + icoR + 3, statY + statH/2 + 0.5);
-        box.addChild(it);
-        var fs = Math.max(9, statH * 0.74);
-        var num = txt(String(s[2]), fs, 0xffffff);
-        num.style.fontFamily = "'Archivo Black','Noto Sans JP',sans-serif";
-        num.style.strokeThickness = Math.max(3, fs / 4.5);
-        num.position.set(s[0] + bw/2 + icoR * 0.72, statY + statH/2 + 0.5);
-        box.addChild(fitTxt(num, bw - icoR * 2 - 7));
-      });
-    } else {
-      rr(sg, -innerW/2, statY, innerW, statH, 5, 0x2b2102, 1, 0xffd60a, 1.8);
-      box.addChild(sg);
-      var ev = txt("即発動", Math.max(11, statH * 0.66), 0xffd60a);
-      ev.position.set(0, statY + statH/2);
-      box.addChild(fitTxt(ev, innerW - 8));
-    }
-
-    /* 部位バッジ（左上角）＋レア度プレート（右上角） */
-    var badge = new PIXI.Graphics();
-    badge.lineStyle(1.6, 0xffffff, 1); badge.beginFill(ps.main, 1);
-    hexPath(badge, -w/2+9, -h/2+9, Math.max(7.5, w*0.13));
-    badge.endFill();
-    box.addChild(badge);
-    var bt = txt(TYPE_LABEL[c.type].slice(0,1), Math.max(8.5, w*0.145),
-      c.type === "event" ? 0xa8000f : 0xffffff);
-    bt.position.set(-w/2+9, -h/2+9.5); box.addChild(bt);
-    var rpW = Math.max(19, w * 0.34), rpH = Math.max(11, h * 0.135);
-    var rp = new PIXI.Graphics();
-    rr(rp, w/2-rpW-2, -h/2+2, rpW, rpH, 3.5, 0x0a0a10, 0.94, metal, 1.4);
-    box.addChild(rp);
-    var rt = txt(rar, Math.max(8, rpH * 0.72), metal);
-    rt.style.fontFamily = "'Archivo Black','Noto Sans JP',sans-serif";
-    rt.style.strokeThickness = 1.5;
-    rt.position.set(w/2-rpW/2-2, -h/2+2+rpH/2+0.5); box.addChild(rt);
     if (c.god) {
       var gp = new PIXI.Graphics();
-      rr(gp, artX+3, artY+3, 21, 13, 3.5, 0xffd60a, 1, 0x0a0a0a, 1.4);
+      rr(gp, artX+3, artY+3, 21, 13, 3.5, 0xffd60a, 1, 0x020a16, 1.4);
       box.addChild(gp);
-      var gt = txt("神", 10, 0x0a0a0a); gt.style.strokeThickness = 0;
+      var gt = txt("神", 10, 0x020a16); gt.style.strokeThickness = 0;
       gt.position.set(artX+13.5, artY+9.5); box.addChild(gt);
     }
     if (opts.selected) {
       var ck = new PIXI.Graphics();
-      ck.lineStyle(2, 0x0a0a0a, 1); ck.beginFill(0xffd60a, 1);
-      ck.drawCircle(-w/2+10, artY+11, 9.5); ck.endFill();
+      ck.lineStyle(2, 0x020a16, 1); ck.beginFill(0x35d3f4, 1);
+      ck.drawCircle(artX+10, artY+11, 9.5); ck.endFill();
       box.addChild(ck);
-      var ckt = txt("✓", 11.5, 0x0a0a0a); ckt.style.strokeThickness = 0;
-      ckt.position.set(-w/2+10, artY+11.5); box.addChild(ckt);
+      var ckt = txt("✓", 11.5, 0x04263c); ckt.style.strokeThickness = 0;
+      ckt.position.set(artX+10, artY+11.5); box.addChild(ckt);
     }
+
+    /* 数値行：明るい帯にアイコン＋武力／知力＋大きな数字（右） */
+    function statRow(y, label, ico, val, icoColor, accent) {
+      var rg = new PIXI.Graphics();
+      rr(rg, -innerW/2, y, innerW, rowH, 5, 0xeaf6ff, 1, 0x9fc6de, 1.2);
+      rg.beginFill(accent, 1);
+      rg.drawRoundedRect(-innerW/2, y, Math.max(3, w*0.055), rowH, 2);
+      rg.endFill();
+      box.addChild(rg);
+      var icoR = rowH * 0.36;
+      var icoG = new PIXI.Graphics();
+      icoG.lineStyle(1.3, 0xffffff, 0.9);
+      icoG.beginFill(icoColor, 1);
+      icoG.drawCircle(-innerW/2 + icoR + Math.max(5, w*0.09), y + rowH/2, icoR);
+      icoG.endFill();
+      box.addChild(icoG);
+      var it = txt(ico, icoR * 1.05, 0xffffff);
+      it.style.strokeThickness = 2;
+      it.position.set(-innerW/2 + icoR + Math.max(5, w*0.09), y + rowH/2 + 0.5);
+      box.addChild(it);
+      var lt = txt(label, Math.max(8.5, rowH * 0.62), 0x0a1e3a);
+      lt.style.strokeThickness = 0;
+      lt.anchor.set(0, 0.5);
+      lt.position.set(-innerW/2 + icoR*2 + Math.max(8, w*0.13), y + rowH/2 + 0.5);
+      box.addChild(fitTxt(lt, innerW * 0.34));
+      var num = txt(String(val), Math.max(12, rowH * 1.08), 0x0a1e3a);
+      num.style.fontFamily = "'Archivo Black','Noto Sans JP',sans-serif";
+      num.style.strokeThickness = 0;
+      num.anchor.set(1, 0.5);
+      num.position.set(innerW/2 - Math.max(4, w*0.07), y + rowH/2 + 0.5);
+      box.addChild(num);
+    }
+    if (c.type !== "event") {
+      statRow(row1Y, "武力", "武", c.power, 0xe60012, 0xe60012);
+      statRow(row2Y, "知力", "知", c.wisdom, 0x0b6f9e, 0x1599c4);
+    } else {
+      var eg2 = new PIXI.Graphics();
+      rr(eg2, -innerW/2, row1Y, innerW, rowH*2 + gap*0.8, 5, 0xeaf6ff, 1, 0x35d3f4, 1.6);
+      box.addChild(eg2);
+      var ev2 = txt("全員同時バトル", Math.max(10, rowH * 0.8), 0x0a1e3a);
+      ev2.style.strokeThickness = 0;
+      ev2.position.set(0, row1Y + rowH + gap*0.4);
+      box.addChild(fitTxt(ev2, innerW - 8));
+    }
+
+    /* 下部情報帯：部位・属性・アルカナ＋レア度 */
+    var infoLine = new PIXI.Graphics();
+    infoLine.lineStyle(1.4, 0x35d3f4, 0.65);
+    infoLine.moveTo(-innerW/2, infoY);
+    infoLine.lineTo(innerW/2, infoY);
+    box.addChild(infoLine);
+    var info = txt(TYPE_LABEL[c.type] + "・" + meta.element + "属性・" + meta.arcana,
+      Math.max(7.5, Math.min(10.5, infoH * 0.78)), 0xbfe9ff, "700");
+    info.style.strokeThickness = 1.5;
+    info.anchor.set(0, 0.5);
+    info.position.set(-innerW/2, infoY + infoH/2 + 1);
+    box.addChild(fitTxt(info, innerW - Math.max(20, w*0.34)));
+    var rt = txt(rar, Math.max(8.5, Math.min(12, infoH * 0.85)), metal);
+    rt.style.fontFamily = "'Archivo Black','Noto Sans JP',sans-serif";
+    rt.style.strokeThickness = 1.5;
+    rt.anchor.set(1, 0.5);
+    rt.position.set(innerW/2, infoY + infoH/2 + 1);
+    box.addChild(rt);
 
     /* 箔／ホログラム（SR・UR）と光のスイープ */
     var cardMask = new PIXI.Graphics();
@@ -7810,48 +8040,48 @@ function updateChatHistory() {
     patMask.endFill();
     box.addChild(patMask);
     var pat = new PIXI.Graphics();
-    pat.lineStyle(1, 0xffd60a, 0.30);
+    pat.lineStyle(1, 0x9fe8ff, 0.30);
     for (var px2 = -h; px2 < w + h; px2 += 7) {
       pat.moveTo(px2 - w/2, -h/2); pat.lineTo(px2 - w/2 + h, h/2);
       pat.moveTo(px2 - w/2, -h/2); pat.lineTo(px2 - w/2 - h, h/2);
     }
     pat.mask = patMask;
     box.addChild(pat);
-    /* 紋章：金の輪＋目線＋赤い瞳＋翼 */
+    /* 紋章：シアンの輪＋目線＋青い瞳＋翼 */
     var em = new PIXI.Graphics();
     var cy = -h * 0.06, er = Math.min(w * 0.34, h * 0.24);
-    em.lineStyle(2, 0xffd60a, 0.95);
+    em.lineStyle(2, 0x9fe8ff, 0.95);
     em.drawCircle(0, cy, er);
-    em.lineStyle(1, 0xffd60a, 0.6);
+    em.lineStyle(1, 0x9fe8ff, 0.6);
     em.drawCircle(0, cy, er * 0.82);
     em.lineStyle(2.2, 0xffffff, 0.95);
     em.moveTo(-er*0.62, cy);
     em.quadraticCurveTo(0, cy - er*0.52, er*0.62, cy);
     em.quadraticCurveTo(0, cy + er*0.52, -er*0.62, cy);
-    em.beginFill(0xe60012, 1);
+    em.beginFill(0x35d3f4, 1);
     em.drawCircle(0, cy, er * 0.24);
     em.endFill();
     em.beginFill(0xffffff, 0.9);
     em.drawCircle(-er*0.08, cy - er*0.09, er * 0.07);
     em.endFill();
-    em.lineStyle(2, 0xffd60a, 0.9);
+    em.lineStyle(2, 0x9fe8ff, 0.9);
     em.moveTo(-er*1.05, cy + er*0.55);
     em.quadraticCurveTo(-er*0.5, cy + er*0.95, 0, cy + er*1.18);
     em.quadraticCurveTo(er*0.5, cy + er*0.95, er*1.05, cy + er*0.55);
-    em.beginFill(0xffd60a, 1);
+    em.beginFill(0x9fe8ff, 1);
     starPath(em, 0, cy - er*1.28, Math.max(2.5, er * 0.22));
     em.endFill();
-    em.lineStyle(1.6, 0xffd60a, 0.95);
+    em.lineStyle(1.6, 0x9fe8ff, 0.95);
     em.drawRoundedRect(-w/2+3, -h/2+3, w-6, h-6, Math.max(3, r-2));
     [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(function (s) {
       em.lineStyle(0.8, 0x07070a, 0.8);
-      em.beginFill(0xffd60a, 1);
+      em.beginFill(0x9fe8ff, 1);
       em.drawCircle(s[0] * (w/2-5.5), s[1] * (h/2-5.5), Math.max(1.3, w*0.05));
       em.endFill();
     });
     box.addChild(em);
     if (h >= 72) {
-      var bt2 = txt("悪魔合体", Math.max(8, w * 0.16), 0xffd60a);
+      var bt2 = txt("悪魔合体", Math.max(8, w * 0.16), 0x9fe8ff);
       bt2.style.strokeThickness = 2;
       bt2.position.set(0, h/2 - h*0.13);
       box.addChild(fitTxt(bt2, w - 8));
@@ -7920,10 +8150,10 @@ function updateChatHistory() {
     var far = new PIXI.Container(), mid = new PIXI.Container();
     PX.bgFar = far; PX.bgMid = mid;
     bgLayer.addChild(far); bgLayer.addChild(mid);
-    /* 空：深い藍→地平の金→暗い赤 */
+    /* 空：深い青の夜→地平のシアン→暗い水面 */
     var sky = new PIXI.Sprite(gradientTexture([
-      [0, "#070b26"], [0.38, "#16224d"], [0.58, "#3d3a5e"],
-      [0.68, "#8a6a3b"], [0.76, "#2c1a24"], [1, "#12060c"]]));
+      [0, "#020a1c"], [0.38, "#07294d"], [0.58, "#0b4d78"],
+      [0.68, "#1288b8"], [0.76, "#06263f"], [1, "#020a16"]]));
     sky.width = W + 60; sky.height = H + 30; sky.position.set(-30, -15);
     far.addChild(sky);
     /* 星屑 */
@@ -7937,16 +8167,17 @@ function updateChatHistory() {
     far.addChild(stars);
     /* 月輪＋後光 */
     var moon = new PIXI.Graphics();
-    moon.beginFill(0xffd60a, 0.10); moon.drawCircle(W/2, H*0.20, H*0.42); moon.endFill();
-    moon.lineStyle(3, 0xffd60a, 0.55); moon.drawCircle(W/2, H*0.20, H*0.34);
-    moon.lineStyle(1.5, 0xffffff, 0.35); moon.drawCircle(W/2, H*0.20, H*0.30);
-    moon.beginFill(0xfff3c4, 0.9); moon.drawCircle(W/2, H*0.20, H*0.085); moon.endFill();
+    moon.beginFill(0x9fe8ff, 0.12); moon.drawCircle(W/2, H*0.20, H*0.44); moon.endFill();
+    moon.lineStyle(3, 0x9fe8ff, 0.6); moon.drawCircle(W/2, H*0.20, H*0.35);
+    moon.lineStyle(1.5, 0xffffff, 0.4); moon.drawCircle(W/2, H*0.20, H*0.31);
+    moon.beginFill(0xeaf6ff, 0.95); moon.drawCircle(W/2, H*0.20, H*0.095); moon.endFill();
+    moon.beginFill(0x9fe8ff, 0.35); moon.drawCircle(W/2 - H*0.03, H*0.17, H*0.02); moon.endFill();
     far.addChild(moon);
     /* 遠景の柱とアーチ（左右のシルエット） */
     var arch = new PIXI.Graphics();
     arch.lineStyle(Math.max(10, H*0.055), 0x14102e, 0.95);
     arch.arc(W/2, H*0.66, W*0.40, Math.PI * 1.08, Math.PI * 1.92);
-    arch.lineStyle(2, 0xffd60a, 0.35);
+    arch.lineStyle(2, 0x35d3f4, 0.45);
     arch.arc(W/2, H*0.66, W*0.40 + Math.max(6, H*0.03), Math.PI * 1.10, Math.PI * 1.90);
     far.addChild(arch);
     [-1, 1].forEach(function (side) {
@@ -7963,7 +8194,7 @@ function updateChatHistory() {
         pil.drawRect(px-pw*0.55, topY-7, pw*1.1, 9);
         pil.drawRect(px-pw*0.6, baseY-8, pw*1.2, 9);
         pil.endFill();
-        pil.lineStyle(2.5, 0xffd60a, 0.7);
+        pil.lineStyle(2.5, 0x35d3f4, 0.75);
         pil.moveTo(px - side*pw*0.36, topY); pil.lineTo(px - side*pw/2, baseY);
         pil.beginFill(0xff9a3c, 0.95);
         pil.drawCircle(px, topY - 14, 3.5); pil.endFill();
@@ -8047,6 +8278,20 @@ function updateChatHistory() {
       mid.addChild(beam);
       PX.beams.push({ g: beam, phase: bi * 1.7 });
     });
+    /* 水面の月明かり反射（縦の光の筋＋揺らぎ） */
+    var refl = new PIXI.Graphics();
+    refl.beginFill(0x9fe8ff, 0.16);
+    refl.drawEllipse(W/2, H*0.74, W*0.10, H*0.20);
+    refl.endFill();
+    for (var rfi = 0; rfi < 26; rfi++) {
+      var rfy = H * (0.56 + seeded(rfi + 900) * 0.40);
+      var rfw = (10 + seeded(rfi + 1000) * 46) * (0.5 + (rfy / H));
+      var rfx = W/2 + (seeded(rfi + 1100) - 0.5) * W * 0.34;
+      refl.lineStyle(2, 0x9fe8ff, 0.14 + seeded(rfi + 1200) * 0.3);
+      refl.moveTo(rfx - rfw/2, rfy); refl.lineTo(rfx + rfw/2, rfy);
+    }
+    refl.blendMode = PIXI.BLEND_MODES.ADD;
+    mid.addChild(refl);
     /* 両脇の炎の祭壇 */
     [-1, 1].forEach(function (side) {
       var bx = W/2 + side * W * 0.44, by = H * 0.70;
@@ -8135,23 +8380,23 @@ function updateChatHistory() {
 
     /* 状況タイトル（左上の濃いプレート） */
     var stW = Math.min(330, W * 0.40);
-    var stPl = plate(stW, 27, 0x12060c, 0.92);
+    var stPl = plate(stW, 27, 0x04182e, 0.92);
     stPl.position.set(stW/2 + 7, 20);
     scene.addChild(stPl);
     var st = txt("★ " + PX.status, 14.5, 0xffffff);
     st.position.copyFrom(stPl.position);
     scene.addChild(fitTxt(st, stW - 14));
     /* 山札（右上プレート） */
-    var dkPl = plate(86, 24, 0x12060c, 0.9);
+    var dkPl = plate(86, 24, 0x04182e, 0.9);
     dkPl.position.set(W - 50, 19);
     scene.addChild(dkPl);
-    var deckT = txt("山札 " + v.deckCount + "枚", 12, 0xffd60a);
+    var deckT = txt("山札 " + v.deckCount + "枚", 12, 0x9fe8ff);
     deckT.position.copyFrom(dkPl.position);
     scene.addChild(deckT);
     /* 他プレイヤー小プレート（左列・タイトルの下） */
     others.slice(0, 5).forEach(function (x, idx) {
       var pw2 = 124, ph2 = 20;
-      var pl = plate(pw2, ph2, v.turn === x.i ? 0xe60012 : 0x101014, 0.9);
+      var pl = plate(pw2, ph2, v.turn === x.i ? 0x1288b8 : 0x07182e, 0.9);
       pl.position.set(pw2/2 + 7, 47 + idx * (ph2 + 3));
       scene.addChild(pl);
       var t = txt(x.p.name + " ★" + x.p.hall.length + "/" + v.needed + " " + x.p.handCount + "枚",
@@ -8161,7 +8406,7 @@ function updateChatHistory() {
     });
 
     /* 相手の手札（裏面）＋プラットフォーム */
-    var backW = Math.min(27, H * 0.095), backH = backW * 1.42;
+    var backW = Math.min(20, H * 0.065), backH = backW * 1.34;
     var backY = backH/2 + 5;
     var platY = backY + backH/2 + 12;
     if (mainOpp) {
@@ -8174,10 +8419,10 @@ function updateChatHistory() {
         scene.addChild(bk);
       }
       var plat = new PIXI.Graphics();
-      plat.beginFill(0x1a0f2e, 0.94);
+      plat.beginFill(0x06263f, 0.94);
       plat.drawEllipse(W/2, platY, W*0.155, 13);
       plat.endFill();
-      plat.lineStyle(2.5, 0xffd60a, 0.95);
+      plat.lineStyle(2.5, 0x35d3f4, 0.95);
       plat.drawEllipse(W/2, platY, W*0.155, 13);
       scene.addChild(plat);
       /* 相手の★は左列の小プレートに1回だけ。ここでは重ねて出さない */
@@ -8192,9 +8437,9 @@ function updateChatHistory() {
       var labW = Math.min(205, Math.max(158, W * 0.26));
       var cardsRightLimit = W - labW - 26;
       var cardsLeftLimit = 142;
-      var cw = Math.min(36, H * 0.125,
+      var cw = Math.min(48, H * 0.155,
         (cardsRightLimit - cardsLeftLimit) / ids.length - 7);
-      var ch = cw * 1.42;
+      var ch = cw * 1.34;
       var oppY = platY + 10 + ch/2 + 2;
       /* カード列＋合計プレートをひと組として中央に置く */
       var cardsW = ids.length * cw + (ids.length - 1) * 7;
@@ -8213,20 +8458,20 @@ function updateChatHistory() {
         scene.addChild(cd);
       });
       var tot = summonTotals({ parts: v.attacker.parts, equip: v.attacker.equip });
-      var labPl = plate(labW, 46, 0x12060c, 0.94);
+      var labPl = plate(labW, 46, 0x04182e, 0.94);
       labPl.position.set(labCX, oppY);
       scene.addChild(labPl);
       var lab = txt(v.players[v.attacker.idx].name + " の悪魔\n武力 " + tot.power +
-        "　知力 " + tot.wisdom, 14, 0xffd60a);
+        "　知力 " + tot.wisdom, 15, 0x9fe8ff);
       lab.position.copyFrom(labPl.position);
       scene.addChild(fitTxt(lab, labW - 12));
     }
 
     /* 自分のスロット（右腕・胴体・左腕・装備）：大きく、数値が読める */
-    var slotW = compact ? Math.min(52, H*0.17, W*0.07) : Math.min(68, H*0.225, W*0.09);
-    var slotH = slotW * 1.42;
+    var slotW = compact ? Math.min(68, H*0.215, W*0.085) : Math.min(84, H*0.26, W*0.105);
+    var slotH = slotW * 1.34;
     /* 交換中はスロットを少し下げて、上に案内バナーの場所を作る */
-    var slotCY = ui.exchangeMode ? H * 0.50 : compact ? H * 0.555 : H * 0.425;
+    var slotCY = ui.exchangeMode ? H * 0.50 : compact ? H * 0.515 : H * 0.41;
     var slotCX = W * 0.49;
     var gap = slotW + 14;
     ["right","torso","left","equip"].forEach(function (type, i3) {
@@ -8235,7 +8480,7 @@ function updateChatHistory() {
       sh2.beginFill(0x000000, 0.45); sh2.drawEllipse(x, y + slotH/2 + 5, slotW*0.58, 8); sh2.endFill();
       scene.addChild(sh2);
       var glow = new PIXI.Graphics();
-      rr(glow, x-slotW/2-6, y-slotH/2-6, slotW+12, slotH+12, 14, 0xffd60a, 0.8);
+      rr(glow, x-slotW/2-6, y-slotH/2-6, slotW+12, slotH+12, 14, 0x35d3f4, 0.8);
       glow.alpha = 0; scene.addChild(glow);
       PX.slots[type] = { x: x, y: y, w: slotW, h: slotH, glow: glow };
       var selId = ui.sel[type];
@@ -8263,8 +8508,8 @@ function updateChatHistory() {
     var cnt = ["right","torso","left"].filter(function (t2) { return !!ui.sel[t2]; }).length;
     PX.ready = selectionReady();
     var totW = Math.min(400, W * 0.52);
-    var totY = slotCY + slotH/2 + 15;
-    var cpl = plate(totW, 28, 0x050505, 0.95);
+    var totY = slotCY + slotH/2 + 14;
+    var cpl = plate(totW, 26, 0x04182e, 0.95);
     cpl.position.set(slotCX, totY);
     scene.addChild(cpl);
     var ct = txt("武力 " + pt.power + "　知力 " + pt.wisdom + "　部位 " + cnt + "/3" +
@@ -8274,9 +8519,9 @@ function updateChatHistory() {
     scene.addChild(fitTxt(ct, totW - 16));
 
     /* 自分の★（殿堂入り数）：自陣側・手札のすぐ上左に1回だけ大きく出す */
-    var ownHandW = compact ? Math.min(50, H * 0.17) : Math.min(64, H * 0.21);
-    var ownPl = plate(122, 28, 0xe60012, 0.96);
-    ownPl.position.set(68, H - ownHandW * 1.42 - 21);
+    var ownHandW = compact ? Math.min(70, H * 0.22) : Math.min(80, H * 0.25);
+    var ownPl = plate(122, 28, 0x0b6f9e, 0.96);
+    ownPl.position.set(68, H - ownHandW * 1.34 - 20);
     scene.addChild(ownPl);
     var ownT = txt("あなた ★" + me.hall.length + "/" + v.needed, 14.5, 0xffffff);
     ownT.position.copyFrom(ownPl.position);
@@ -8285,7 +8530,7 @@ function updateChatHistory() {
     /* 悪魔交換の案内バナー（場を覆わない帯。手札・確定・やめるは全部見える） */
     if (ui.exchangeMode) {
       var banW = Math.min(500, W * 0.58);
-      var banPl = plate(banW, 44, 0x12060c, 0.95);
+      var banPl = plate(banW, 44, 0x04182e, 0.95);
       banPl.position.set(W * 0.52, slotCY - slotH / 2 - 27);
       scene.addChild(banPl);
       var banT = txt(ui.keepSel
@@ -8308,10 +8553,10 @@ function updateChatHistory() {
     var hex = new PIXI.Container();
     var hg = new PIXI.Graphics();
     if (hexActive) {
-      hg.beginFill(0xffd60a, 0.85); hexPath(hg, 0, 0, hexR + 7); hg.endFill();
+      hg.beginFill(0x35d3f4, 0.85); hexPath(hg, 0, 0, hexR + 7); hg.endFill();
     }
     hg.lineStyle(4, 0xffffff, 1);
-    hg.beginFill(hexActive ? 0x1b6fe0 : 0x46586a, 1);
+    hg.beginFill(hexActive ? 0x1288b8 : 0x2a4258, 1);
     hexPath(hg, 0, 0, hexR); hg.endFill();
     hg.lineStyle(2, 0xbfe0ff, 0.9); hexPath(hg, 0, 0, hexR - 7);
     hex.addChild(hg);
@@ -8326,13 +8571,13 @@ function updateChatHistory() {
       if (ui.exchangeMode) {
         if (!ui.keepSel) return;
         ui.detail = null;
-        flash(); burst(hexX, hexY, 0xffd60a, 34);
+        flash(); burst(hexX, hexY, 0x9fe8ff, 34);
         if (typeof playSfx === "function") playSfx("decide");
         sendIntent({ type: "exchange", keepId: ui.keepSel });
         return;
       }
       if (!PX.ready || !PX.needPick) return;
-      flash(); burst(hexX, hexY, 0xffd60a, 34);
+      flash(); burst(hexX, hexY, 0x9fe8ff, 34);
       if (typeof playSfx === "function") playSfx("decide");
       var parts = [ui.sel.right, ui.sel.torso, ui.sel.left];
       if (parts.indexOf(null) >= 0) return;
@@ -8346,23 +8591,23 @@ function updateChatHistory() {
     /* 場の中のサブボタン（下部バーの代わり）：左列に交換／様子見、右にチャット */
     var sideY = 47 + Math.min(others.length, 5) * 23 + 10;
     if (v.stage === "action" && v.turn === v.me && !ui.exchangeMode) {
-      sideBtn(69, sideY, 124, 31, "悪魔交換", true, 0x101014, function () {
+      sideBtn(69, sideY, 124, 31, "悪魔交換", true, 0x07182e, function () {
         ui.exchangeMode = true; ui.keepSel = null; ui.detail = null;
         if (typeof playSfx === "function") playSfx("select");
         render();
       });
-      sideBtn(69, sideY + 37, 124, 31, "様子を見る", true, 0x101014, function () {
+      sideBtn(69, sideY + 37, 124, 31, "様子を見る", true, 0x07182e, function () {
         if (typeof playSfx === "function") playSfx("cancel");
         sendIntent({ type: "pass" });
       });
     } else if (ui.exchangeMode) {
-      sideBtn(69, sideY, 124, 34, "交換をやめる", true, 0xe60012, function () {
+      sideBtn(69, sideY, 124, 34, "交換をやめる", true, 0x0b6f9e, function () {
         ui.exchangeMode = false; ui.keepSel = null; ui.detail = null;
         if (typeof playSfx === "function") playSfx("cancel");
         render();
       });
     }
-    sideBtn(W - 54, hexY + hexR + 27, 92, 30, "チャット", true, 0xe60012, function () {
+    sideBtn(W - 54, hexY + hexR + 27, 92, 30, "チャット", true, 0x0b6f9e, function () {
       if (typeof toggleChatTray === "function") toggleChatTray();
     });
 
@@ -8371,12 +8616,12 @@ function updateChatHistory() {
     var order = { right: 0, torso: 1, left: 2, equip: 3, event: 4 };
     hand.sort(function (a, b) { return order[CARDS[a].type] - order[CARDS[b].type]; });
     var n = hand.length;
-    var handW = compact ? Math.min(50, H*0.17) : Math.min(64, H*0.21);
+    var handW = compact ? Math.min(70, H*0.22) : Math.min(80, H*0.25);
     var stepX = n > 1 ? Math.min(handW + 7, (W - 26) / n) : handW + 7;
-    if (stepX < handW + 4) handW = Math.max(38, stepX - 4);
-    var handH = handW * 1.42;
+    if (stepX < handW + 4) handW = Math.max(44, stepX - 4);
+    var handH = handW * 1.34;
     var handCX = W / 2;
-    var baseY = H - handH/2 + 3;
+    var baseY = H - handH/2 + 5;
     hand.forEach(function (id, i4) {
       var rx = handCX + (i4 - (n-1)/2) * stepX;
       var selected = [ui.sel.right, ui.sel.torso, ui.sel.left, ui.sel.equip, ui.keepSel].indexOf(id) >= 0;
@@ -8420,7 +8665,7 @@ function updateChatHistory() {
     }, 450);
   }
   function startGhost(d) {
-    var w = Math.min(100, PX.H * 0.36), h = w * 1.42;
+    var w = Math.min(112, PX.H * 0.38), h = w * 1.34;
     d.ghost = makeCard(d.id, w, h, { glow: true });
     d.ghost.position.set(d.x, d.y);
     d.ghost.scale.set(1.12);
