@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ソクラテスラ オンライン GitHub版（非公式ファンメイド）</title>
+<title>ソクラテスラ オンライン PixiJS版（非公式ファンメイド）</title>
 <meta name="description" content="キメラ偉人バトルをブラウザで2〜6人で遊べるP2Pオンラインゲーム。ポイントで6枚パックを開け、自分のコレクションから組んだ個人デッキで戦えます。">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.2/dist/pixi.min.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; overflow-x: hidden; }
@@ -1313,39 +1314,164 @@
     .slot-cell.just-placed > .mini-card { animation: none; }
     .hand-fan .mini-card { transition: none; }
   }
+
+  /* ===== PixiJS版：横持ち優先アリーナ ===== */
+  body.battle #app { max-width: none; width: 100%; }
+  .battle-screen { grid-template-rows: auto auto auto minmax(0,1fr) auto; }
+  .battle-screen > .battle-top { grid-row: 1; }
+  .battle-screen > .grail-strip { grid-row: 2; }
+  .battle-screen > .players-strip { grid-row: 3; }
+  .battle-screen > .pixi-wrap, .battle-screen > .html-fallback { grid-row: 4; }
+  .battle-screen > .action-bar { grid-row: 5; }
+  #app { padding-bottom: 150px; }
+  body.battle #app { padding-bottom: 0; }
+  .pixi-wrap { position: relative; min-height: 0; overflow: hidden; border: 3px solid #fff;
+    background: linear-gradient(180deg,#efe9c4,#dfe5b8 55%,#cfd8a4);
+    box-shadow: 6px 6px 0 rgba(230,0,18,.85);
+    clip-path: polygon(0 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%); }
+  #pixi-mount { position: absolute; inset: 0; }
+  #pixi-mount canvas { position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+    touch-action: none; display: block; }
+  .html-fallback { display: none; min-height: 0; }
+  body:not(.pixi-battle) .pixi-wrap { display: none; }
+  body:not(.pixi-battle) .html-fallback { display: flex; flex-direction: column; gap: 6px; min-height: 0; }
+  body:not(.pixi-battle) .html-fallback .battle-field { flex: 1; min-height: 0; }
+  .rotate-hint { position: absolute; top: 6px; right: 8px; z-index: 5; display: none;
+    background: rgba(10,10,10,.85); color: #ffd60a; font-size: 11px; font-weight: 900;
+    padding: 4px 10px; transform: skewX(-10deg); pointer-events: none; }
+  @media (orientation: portrait) { .rotate-hint { display: none; } }
+  .pixi-overlay { position: absolute; z-index: 6; left: 8px; top: 8px; width: min(430px, 62%);
+    max-height: calc(100% - 16px); overflow-y: auto; background: rgba(10,10,10,.92);
+    border: 3px solid #fff; box-shadow: 6px 6px 0 rgba(230,0,18,.85); padding: 8px 10px;
+    color: #fff; }
+  .pixi-overlay .field-title { white-space: normal; }
+  .pixi-overlay .opp-grid { display: grid; gap: 6px; margin-top: 6px; }
+  .pixi-overlay .opp-grid button { min-height: 44px; }
+  .pixi-overlay .take-row { display: grid; gap: 6px; margin-top: 6px; }
+  .pixi-overlay .field-main { min-height: 120px; }
+  @media (orientation: landscape) and (max-height: 520px), (orientation: portrait) {
+    .battle-screen { gap: 4px; grid-template-rows: auto auto 0 minmax(0,1fr) auto;
+      padding: 4px 6px calc(4px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    .battle-top { min-height: 28px; }
+    .chip-btn { min-height: 28px; padding: 2px 8px; }
+    .grail-strip { min-height: 24px; padding: 1px 10px; }
+    .grail-strip .g-meta { display: none; }
+    .grail-strip .g-hint { display: none; }
+    .grail-strip .g-rule { font-size: 14px; }
+    .grail-strip .g-meta { font-size: 9.5px; line-height: 1.25; }
+    .players-strip { display: none; }
+    .action-bar button, .action-status { min-height: 38px; }
+    .pixi-overlay { width: min(400px, 52%); }
+  }
+  @media (orientation: portrait) {
+    .pixi-overlay { width: calc(100% - 16px); }
+  }
+
+  /* ===== 横持ち強制＋数値の視認性＋長押し無効 ===== */
+  html, body { touch-action: manipulation; -webkit-touch-callout: none; }
+  body *:not(input):not(textarea):not([contenteditable="true"]) {
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  input, textarea, [contenteditable="true"] {
+    -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; touch-action: auto; }
+  img, svg { -webkit-user-drag: none; }
+  button, .mini-card, .card { touch-action: manipulation; }
+  .battle-screen { touch-action: none; }
+  .sheet-scroll, .pixi-overlay, .modal, #chat-tray { touch-action: pan-y; }
+  #pixi-mount canvas, .mini-card[data-drag-source] { touch-action: none; }
+  /* 武力・知力：濃いバッジ＋大きな白数字で必ず読める */
+  .stat-chip { background: #050505; padding: 2px 1px; border-width: 2px; line-height: 1.25; }
+  .stat-chip b { font-size: 16px; text-shadow: 1.5px 1.5px 0 #000; }
+  .mini-card .m-stats { gap: 3px; padding: 3px 3px 4px; }
+  .total-chip { font-size: 17px; padding: 4px 14px; background: #050505; }
+  .total-chip b { font-size: 23px; text-shadow: 2px 2px 0 #000; }
+  .parts-row { gap: 6px; }
+  .parts-row .mini-card .m-elem { display: none; }
+  .parts-row .mini-card .m-stats { gap: 2px; padding: 2px; }
+  .parts-row .mini-card .stat-chip { letter-spacing: 0; display: flex;
+    align-items: center; justify-content: center; gap: 1px; padding: 1px 2px; overflow: visible; }
+  .parts-row .mini-card { width: 62px; height: 84px; }
+  .parts-row .mini-card .m-top { font-size: 9.5px; padding: 2px 3px; }
+  .parts-row .mini-card .stat-chip { font-size: 12px; padding: 1px 0; }
+  .parts-row .mini-card .stat-chip b { font-size: 15px; }
+  .summon-strip .parts-row .mini-card { width: 56px; height: 72px; }
+  .summon-strip .parts-row .mini-card .stat-chip { font-size: 11px; }
+  .summon-strip .parts-row .mini-card .stat-chip b { font-size: 14px; }
+  .versus-side .parts-row .mini-card { width: 64px; height: 88px; }
+  .versus-side .total-chip { font-size: 16px; padding: 3px 13px; }
+  .versus-side .total-chip b { font-size: 21px; }
+  .hand-fan .mini-card .stat-chip { font-size: 13px; }
+  .hand-fan .mini-card .stat-chip b { font-size: 17px; }
+  .pixi-wrap { background: #0b1026; }
+  @media (orientation: landscape) and (max-height: 520px), (orientation: portrait) {
+    .battle-screen { gap: 3px; padding: 3px 6px calc(3px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    .battle-top { min-height: 26px; }
+    .battle-top .chip-btn { min-height: 27px; padding: 2px 8px; }
+    .grail-strip { min-height: 23px; padding: 0 10px; }
+    .grail-strip .g-meta { display: block; font-size: 9.5px; line-height: 1.2; }
+    .action-bar button, .action-status { min-height: 34px; padding-top: 3px; padding-bottom: 3px; }
+    .action-bar .act-chat { font-size: 10px; }
+    .action-bar .act-chat svg { width: 15px; height: 15px; }
+  }
+  @media (orientation: landscape) and (max-height: 520px) {
+    .versus-side .figure { height: 92px; }
+    .winner-figs .versus-side .figure.complete { height: 80px; }
+    .versus-side .v-name { font-size: 17px; }
+    .versus-side .total-chip { font-size: 14px; padding: 2px 11px; }
+    .versus-side .total-chip b { font-size: 19px; }
+    .versus-side .parts-row .mini-card { width: 62px; height: 76px; }
+    .versus-side .parts-row .mini-card .stat-chip { font-size: 11px; }
+    .versus-side .parts-row .mini-card .stat-chip b { font-size: 15px; }
+    .sheet { width: min(680px, 96vw); max-height: calc(100dvh - 16px); }
+    .sheet-foot button { min-height: 44px; }
+  }
+  /* 縦持ちでも対戦画面全体を90度回して横持ちレイアウトで表示する */
+  @media (orientation: portrait) {
+    body.battle { height: 100dvh; overflow: hidden; }
+    body.battle #app { position: fixed; top: 0; left: 0; width: 100dvh; height: 100dvw;
+      max-width: none; margin: 0; padding: 0; overflow: hidden;
+      transform: translateX(100dvw) rotate(90deg); transform-origin: top left; }
+    body.battle .battle-screen { height: 100%; width: 100%; }
+    body.battle #cutin, body.battle #chat-layer, body.battle #fx-layer {
+      top: 0; left: 0; right: auto; bottom: auto; width: 100dvh; height: 100dvw;
+      transform: translateX(100dvw) rotate(90deg); transform-origin: top left; }
+    body.battle #cutin .ci-band { width: min(100dvh, 1120px); }
+    body.battle #cutin .ci-name { font-size: clamp(34px, 10dvh, 76px); max-width: 96dvh; }
+    body.battle #cutin .ci-figure { height: min(60dvw, 600px); }
+    body.battle #chat-tray { top: 12px; left: 12px; right: auto; bottom: auto;
+      width: min(520px, calc(100dvh - 24px)); max-height: calc(100dvw - 24px);
+      transform: translateX(100dvw) rotate(90deg); transform-origin: top left; animation: none; }
+    body.battle .sheet { width: min(680px, calc(100dvh - 24px));
+      max-height: calc(100dvw - 16px); }
+    body.battle .modal { max-width: calc(100dvh - 16px); max-height: calc(100dvw - 16px); }
+    body.battle .versus-side .figure { height: 92px; }
+    body.battle .winner-figs .versus-side .figure.complete { height: 80px; }
+    body.battle .versus-side .v-name { font-size: 17px; }
+    body.battle .versus-side .total-chip { font-size: 14px; padding: 2px 11px; }
+    body.battle .versus-side .total-chip b { font-size: 19px; }
+    body.battle .versus-side .parts-row .mini-card { width: 62px; height: 76px; }
+    body.battle .versus-side .parts-row .mini-card .stat-chip { font-size: 11px; }
+    body.battle .versus-side .parts-row .mini-card .stat-chip b { font-size: 15px; }
+    body.battle .sheet-foot button { min-height: 44px; }
+    body.battle #app.fx-shake-sm, body.battle #app.fx-shake-lg,
+    body.battle #app.fx-shake-win, body.battle #app.fx-shake-lose {
+      animation: fxShakeLand .45s ease-out; }
+    @keyframes fxShakeLand {
+      0%,100% { transform: translateX(100dvw) rotate(90deg); }
+      25% { transform: translateX(100dvw) rotate(90deg) translate(-8px, 4px); }
+      55% { transform: translateX(100dvw) rotate(90deg) translate(7px, -5px); }
+      80% { transform: translateX(100dvw) rotate(90deg) translate(-3px, 2px); } }
+  }
+  /* Pixi表示時は下部アクションバーを消し、キャンバスを画面いっぱいに広げる。
+     召喚はキャンバス内の六角形ボタン、交換／様子見／チャットもキャンバス内ボタン */
+  body.pixi-battle .battle-screen { grid-template-rows: auto auto auto minmax(0,1fr); }
+  body.pixi-battle .action-bar { display: none; }
+  @media (orientation: landscape) and (max-height: 520px), (orientation: portrait) {
+    body.pixi-battle .battle-screen { grid-template-rows: auto auto 0 minmax(0,1fr); }
+  }
 </style>
 </head>
 <body>
 
-<div id="gh-bar">
-  <span class="gh-label">GitHub公開用ファイル</span>
-  <button type="button" class="btn-plain" id="gh-dl-index">index.html を書き出す</button>
-  <button type="button" class="btn-plain" id="gh-dl-readme">README.md</button>
-  <button type="button" class="btn-gold" id="gh-open-guide">公開手順</button>
-</div>
-<div id="gh-modal" role="dialog" aria-modal="true" aria-label="GitHub Pages 公開手順">
-  <div class="gh-sheet">
-    <h2>GitHub Pages で公開する手順</h2>
-    <p>公開先リポジトリ：<a href="https://github.com/kensuke0223/Socratesra" target="_blank" rel="noopener">github.com/kensuke0223/Socratesra</a>（Public）<br>
-    公開URLの予定：<code>https://kensuke0223.github.io/Socratesra/</code></p>
-    <ol>
-      <li>上の「index.html を書き出す」でゲーム本体をダウンロードする（README.md も一緒にどうぞ）</li>
-      <li>リポジトリ画面で <b>Add file → Upload files</b> を開き、<code>index.html</code> と <code>README.md</code>、それに悪魔イラストの <code>assets</code> フォルダ（demon-*.jpg 一式）をドラッグ＆ドロップして Commit する</li>
-      <li>リポジトリの <b>Settings → Pages</b> を開く</li>
-      <li><b>Build and deployment</b> の Source を「Deploy from a branch」、Branch を <code>main</code> / <code>/ (root)</code> にして <b>Save</b></li>
-      <li>数分待つと <code>https://kensuke0223.github.io/Socratesra/</code> で公開される。そのリンクを友達に送れば、部屋を作って招待リンクで参加してもらえる</li>
-    </ol>
-    <h3>仕組み</h3>
-    <ul>
-      <li>サーバー不要のP2P方式（WebRTC）。ホストのブラウザが部屋を管理し、接続の仲介だけ無料のPeerJSブローカーを使う。有料サーバーもアカウント登録も不要</li>
-      <li>ポイント（勝ち10／負け2）・6枚パック（60ポイント）・コレクション・90枚マイデッキは各自のブラウザに保存される。対戦では各自の山札から引き、奪ったカードは試合内だけ使える</li>
-      <li>対戦中はホストのタブを開いたままにすること。ホストが再読み込みしても「前回の部屋を再開する」から復帰でき、ゲストも同じ端末から再参加すれば席に戻れる</li>
-      <li>更新するときは新しい index.html をアップロードし直すだけ。URLは同じまま最新版になる</li>
-      <li>ごく一部のネットワーク環境（厳しいNATなど）ではP2P接続が確立できない場合がある。その場合は別の回線で試してね</li>
-    </ul>
-    <button type="button" class="btn-gold gh-close" id="gh-close-guide">閉じる</button>
-  </div>
-</div>
 <div id="bgm-bar" aria-label="音声コントロール">
   <button type="button" class="btn-gold" id="bgm-toggle">♪ BGM ON</button>
   <span class="bgm-vol"><span class="vol-lab">BGM</span> <input type="range" id="bgm-volume" min="0" max="100" value="55" aria-label="BGM音量"></span>
@@ -1361,6 +1487,21 @@
 <div id="app"></div>
 <script>
 "use strict";
+/* 長押しのコピー／コンテキストメニューで操作が止まらないようにする（入力欄は除く） */
+(function () {
+  function isEditable(el) {
+    return !!(el && el.closest && el.closest('input, textarea, [contenteditable="true"]'));
+  }
+  document.addEventListener("contextmenu", function (ev) {
+    if (!isEditable(ev.target)) ev.preventDefault();
+  });
+  document.addEventListener("dragstart", function (ev) {
+    if (!isEditable(ev.target)) ev.preventDefault();
+  });
+  document.addEventListener("selectstart", function (ev) {
+    if (!isEditable(ev.target)) ev.preventDefault();
+  });
+})();
 /* ================= カードデータ（オリジナル設計） ================= */
 var FIGURES = [
   ["ソクラテス","ソク","ラ","テス",1,9,3,5,2,8],
@@ -3875,7 +4016,8 @@ function collectCardHtml(card, opts) {
     state = '<span class="cc-state">' + (opts.inDeck ? "デッキ内" : "未投入") + "</span>";
   }
   return '<div class="collect-card ' + card.type + " rar-" + rarityOf(card) +
-    (opts.inDeck ? " in-deck" : "") + '"' +
+    (opts.inDeck ? " in-deck" : "") + '" data-card-id="' + esc(card.uid) +
+    '" data-detail-context="none"' +
     (opts.style ? ' style="' + opts.style + '"' : "") +
     (opts.action ? ' data-action="' + opts.action + '" data-id="' + esc(card.uid) + '" role="button" tabindex="0"' : "") +
     ' aria-label="' + esc(TYPE_LABEL[card.type] + "「" + card.frag + "」" + rarityLabel(card)) + '">' +
@@ -3884,8 +4026,6 @@ function collectCardHtml(card, opts) {
     '<div class="cc-art">' + cardArt(card.uid) +
     '<div class="cc-frag">' + esc(card.frag) + "</div></div>" +
     state +
-    '<button type="button" class="cc-detail" data-action="card-detail" data-id="' + esc(card.uid) +
-    '" data-context="none" aria-label="カード詳細を拡大表示">詳細</button>' +
     '<div class="cc-origin">' + originLine + "</div>" + stats + "</div>";
 }
 function builderFilteredCards() {
@@ -4009,7 +4149,7 @@ function homeHtml() {
   var savedGuest = lsGet("soku-guest");
   var h = '<div class="logo-wrap"><div class="logo-en">CHIMERA GREAT-MAN BATTLE</div>' +
     '<h1 class="logo">ソクラ<span class="red">テスラ</span></h1>' +
-    '<div class="sub"><span>偉人を悪魔として召喚し、合体させて殿堂入りを目指せ（2〜6人）</span></div></div>';
+    '<div class="sub"><span>PixiJS版・対戦は横持ち固定。偉人を悪魔として召喚し、合体させて殿堂入りを目指せ（2〜6人）</span></div></div>';
   h += tcgPanelHtml();
   if (ui.error) h += '<div class="err">' + esc(ui.error) + "</div>";
   if (ui.status) h += '<div class="panel" style="text-align:center"><span class="pulse">' + esc(ui.status) + "</span></div>";
@@ -4053,7 +4193,7 @@ function homeHtml() {
     cardHtml(SAMPLE_SUMMON.equip, { small: true }) + "</div>" +
     '<div class="note" style="margin-top:10px">召喚カットイン（目線だけの帯）</div>' +
     '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはバイオリン・チェロ・トランペット・ティンパニ・ハープのコンサート風オーケストラで、対戦中は弦の刻みと金管が増えて盛り上がるよ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。対戦の場は奥の相手陣地から手前の自陣へ傾いた立体アリーナで、手札の大きなカードを掴むと速度に合わせて傾きながら滑らかに付いてきて、場のスロットへ吸着して立つよ。手札は重ならず2段に並んで全カードの武力・知力が読めるよ（対応スロットが光り、合わない場所では手札へ戻る。タップ選択も併用可、場のカードは手札へドラッグで戻せる）（右腕=赤・胴体=青・左腕=紫・装備=金）。カードの「詳細」で拡大表示もできる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。勝敗でポイントが貯まり、60ポイントで6枚パックと交換できる。引いたカードはコレクションに残り、90枚のマイデッキを組んで各自の山札から引いて戦うよ。</p>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはバイオリン・チェロ・トランペット・ティンパニ・ハープのコンサート風オーケストラで、対戦中は弦の刻みと金管が増えて盛り上がるよ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。対戦の場は奥の相手陣地から手前の自陣へ傾いた立体アリーナで、手札の大きなカードを掴むと速度に合わせて傾きながら滑らかに付いてきて、場のスロットへ吸着して立つよ。手札は横持ち画面の下部に1段で並んで全カードの武力・知力が大きな数字で読めるよ。縦持ちでも対戦画面は横向きに表示されるよ（対応スロットが光り、合わない場所では手札へ戻る。タップ選択も併用可、場のカードは手札へドラッグで戻せる）（右腕=赤・胴体=青・左腕=紫・装備=金）。カードを長押しすると詳細を拡大表示できる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。勝敗でポイントが貯まり、60ポイントで6枚パックと交換できる。引いたカードはコレクションに残り、90枚のマイデッキを組んで各自の山札から引いて戦うよ。</p>' +
     '<div class="note" style="margin-top:10px">悪魔たち（種族別・人間ではない異形の姿）</div>' +
     '<div class="cards">' +
     ["fig2-torso", "fig25-torso", "fig9-torso", "fig13-torso", "fig6-torso", "fig23-torso", "god-torso"]
@@ -4135,14 +4275,16 @@ function miniCardHtml(id, opts) {
     (opts.extraClass ? " " + opts.extraClass : "");
   var stats = c.type === "event"
     ? '<div class="m-stats"><span class="stat-chip pw">全員同時バトル</span></div>'
-    : '<div class="m-stats"><span class="stat-chip pw">武 <b>' + c.power + '</b></span>' +
-      '<span class="stat-chip ws">知 <b>' + c.wisdom + "</b></span></div>";
+    : '<div class="m-stats"><span class="stat-chip pw">武<b>' + c.power + '</b></span>' +
+      '<span class="stat-chip ws">知<b>' + c.wisdom + "</b></span></div>";
   var originLine = c.type === "equip" ? esc(c.origin) : esc(c.origin) + "・" + esc(meta.race);
   var label = TYPE_LABEL[c.type] + "「" + c.frag + "」" + rarityLabel(c) + (c.type === "event" ? "" :
     " 武力" + c.power + " 知力" + c.wisdom);
   var side = c.type === "event" ? "全員バトル" :
     "武<b>" + c.power + "</b>・知<b>" + c.wisdom + "</b>";
-  return '<div class="' + cls + '" role="button" tabindex="0" aria-label="' + esc(label) + '"' +
+  return '<div class="' + cls + '" role="button" tabindex="0" aria-label="' + esc(label) +
+    '（長押しで詳細）" data-card-id="' + esc(id) + '" data-detail-context="' +
+    (opts.detailContext || opts.context || "none") + '"' +
     (opts.drag ? ' data-drag-source="' + opts.drag + '" data-card-type="' + c.type + '"' : "") +
     (opts.style ? ' style="' + opts.style + '"' : "") +
     (opts.action ? ' data-action="' + opts.action + '" data-id="' + esc(id) + '"' +
@@ -4154,9 +4296,6 @@ function miniCardHtml(id, opts) {
     '<span class="rarity-chip m-rarity rar-' + rarityOf(c) + '">' + RARITY_INFO[rarityOf(c)].short + "</span>" +
     (c.god ? '<span class="m-god">神</span>' : "") +
     (opts.selected ? '<span class="m-check">✓</span>' : "") +
-    '<button type="button" class="m-detail" data-action="card-detail" data-id="' + esc(id) +
-    '" data-context="' + (opts.detailContext || "none") + '" aria-label="' +
-    esc(label) + 'の詳細を拡大表示">詳細</button>' +
     '<div class="m-frag">' + esc(c.frag) + "</div>" +
     '<div class="m-origin">' + originLine + "</div>" + stats + "</div>";
 }
@@ -4641,13 +4780,18 @@ function battleHtml(v) {
   var needPick = (v.stage === "action" && v.turn === v.me) ||
     (v.stage === "defend" && v.attacker && v.attacker.opp === v.me) ||
     (v.stage === "ww3" && v.ww3Submitted && !v.ww3Submitted[v.me]);
+  var showOverlay = ui.exchangeMode || v.stage === "choose" || v.stage === "take";
   var h = '<div class="battle-screen">' +
     battleTopHtml(v) + grailStripHtml(v) + playersStripHtml(v) +
-    '<div class="battle-field"><div class="arena-plane" aria-hidden="true"></div>' +
+    '<div class="pixi-wrap"><div id="pixi-mount" aria-label="PixiJS対戦アリーナ"></div>' +
+    '<div class="rotate-hint">横持ちで遊んでね</div>' +
+    (showOverlay ? '<div class="pixi-overlay">' + fieldHtml(v) + "</div>" : "") +
+    "</div>" +
+    '<div class="html-fallback"><div class="battle-field"><div class="arena-plane" aria-hidden="true"></div>' +
     '<span class="arena-label opp" aria-hidden="true">相手陣地</span>' +
     '<span class="arena-label own" aria-hidden="true">自陣</span>' +
     fieldHtml(v) + "</div>" +
-    handZoneHtml(v, needPick ? (ui.exchangeMode ? "keep" : "pick") : null) +
+    handZoneHtml(v, needPick ? (ui.exchangeMode ? "keep" : "pick") : null) + "</div>" +
     actionBarHtml(v) +
     (ui.error ? '<div class="battle-error">' + esc(ui.error) +
       '<button type="button" class="btn-plain" data-action="clear-error">閉じる</button></div>' : "") +
@@ -4693,7 +4837,7 @@ function rulesHtml() {
     "<li>部位カードの絵柄は、胴体＝頭・体幹部、右腕／左腕＝爪腕だけ。召喚すると3枚がつながって脚を除いた上半身の1枚絵になり、殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ</li>" +
     "<li>召喚・迎撃時は悪魔の目線だけの横長カットインが出るよ（タップでスキップ）。カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳の悪魔イラストで、種族ごとに姿が変わるよ</li>" +
     "<li>効果音（召喚・迎撃・衝突・勝ち／負け／引き分け・カードを奪う・殿堂入りファンファーレ・優勝・カードを引く／選ぶ／決定／キャンセル・第三次世界大戦の警報・聖杯決定）と、勝敗に合わせた画面の揺れ／フラッシュ／衝撃波の演出が付くよ。BGMと効果音は画面下で別々にON/OFF・音量調整できる。ホームの試聴ボタンでも聞けるよ</li>" +
-    "<li>対戦画面は<b>スクロールなしの1画面</b>で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。手札は画面下部に重ならず2段に並び、カードを指で掴んで場の部位スロット（右腕=赤・胴体=青・左腕=紫・装備=金）へドラッグして出せるよ。対応スロットはドラッグ中だけ光り、合わない場所で離すと手札へ戻る。タップで選ぶ方法もそのまま使えて、場に出したカードは手札へドラッグ／タップで戻せるよ。カード右上の「詳細」で拡大表示。記録と音量は上部の「記録」から見られるよ</li>" +
+    "<li>対戦画面は<b>横持ち固定のPixiJSアリーナ</b>（柱と魔法陣のある3Dゲーム風フィールド。縦持ちでも横向きに表示される）で、相手の手札・聖杯ルール・バトル場・手札・チャットが同時に見えるよ。手札は画面下部に並び、カードを指で掴んで場の部位スロット（右腕=赤・胴体=青・左腕=紫・装備=金）へドラッグして出せるよ。対応スロットはドラッグ中だけ光り、合わない場所で離すと手札へ戻る。タップで選ぶ方法もそのまま使えて、場に出したカードは手札へドラッグ／タップで戻せるよ。召喚・迎撃は右側の六角形ボタン、悪魔交換・様子を見る・チャットも場の中のボタンでできるよ。カードを長押しすると詳細を拡大表示。記録と音量は上部の「記録」から見られるよ</li>" +
     "<li>画面下の「チャット」ボタンから<b>スタンプ</b>（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と<b>定型文</b>（「ヒーホー！」「召喚！」「やられた…」など）を送れるよ。送信者の名前付きで全員の画面に大きく出て、少し経つと消える。ロビーでも対戦中でも使えて、連打防止で少し間隔が空くよ</li></ul>" +
     "<h3>ポイント・パック・個人デッキ</h3><ul>" +
     "<li>試合に勝つと<b>10ポイント</b>、負けても<b>2ポイント</b>。60ポイントで<b>6枚1パック</b>と交換できる</li>" +
@@ -5301,6 +5445,45 @@ function endCardDrag(ev, cancelled) {
 }
 document.addEventListener("pointerup", function (ev) { endCardDrag(ev, false); });
 document.addEventListener("pointercancel", function (ev) { endCardDrag(ev, true); });
+
+/* カード長押し（約450ms・動かさない）で詳細を開く。
+   ドラッグ／タップ選択とは競合させない：動いたらキャンセル、
+   発火したらドラッグ候補と直後のクリックを止める。閉じるのは
+   詳細シートの「閉じる」か背景タップ。 */
+var longPress = null;
+document.addEventListener("pointerdown", function (ev) {
+  if (ev.button !== undefined && ev.button > 0) return;
+  if (!ev.target.closest) return;
+  var card = ev.target.closest("[data-card-id]");
+  if (!card) return;
+  var id = card.getAttribute("data-card-id");
+  if (!CARDS[id]) return;
+  var ctx = card.getAttribute("data-detail-context") || "none";
+  longPress = { pointerId: ev.pointerId, x: ev.clientX, y: ev.clientY, fired: false,
+    timer: setTimeout(function () {
+      if (!longPress) return;
+      longPress.fired = true;
+      if (dragState && dragState.id === id && !dragState.active) dragState = null;
+      suppressClickUntil = Date.now() + 700;
+      ui.detail = { id: id, context: ctx };
+      playSfx("select");
+      render();
+    }, 450) };
+});
+document.addEventListener("pointermove", function (ev) {
+  if (!longPress || ev.pointerId !== longPress.pointerId) return;
+  if (Math.hypot(ev.clientX - longPress.x, ev.clientY - longPress.y) > 10) {
+    clearTimeout(longPress.timer); longPress = null;
+  }
+});
+function endLongPress(ev) {
+  if (!longPress || ev.pointerId !== longPress.pointerId) return;
+  clearTimeout(longPress.timer);
+  if (longPress.fired) suppressClickUntil = Date.now() + 700;
+  longPress = null;
+}
+document.addEventListener("pointerup", endLongPress);
+document.addEventListener("pointercancel", endLongPress);
 document.addEventListener("input", function (ev) {
   if (ev.target.id === "name-input") ui.name = ev.target.value;
   if (ev.target.id === "code-input") ui.joinCode = ev.target.value.toUpperCase();
@@ -6533,9 +6716,9 @@ function updateChatHistory() {
       "  アクションボタン・チャットが同時表示）。場は奥の相手陣地から手前の",
       "  自陣へ傾いた立体アリーナで、手札の大きなカードをドラッグすると",
       "  速度に合わせて傾きながら滑らかに付いてきて、スロットへ吸着して立つ。",
-      "  手札は重ならず2段に並び、タップ／ホバーで浮き上がって拡大、選択中はさらに浮いて",
+      "  手札は横持ち画面に1段で並び、武力・知力が大きな数字で読める。選択中は少し浮いて",
       "  部位の色（右腕=赤・胴体=青・左腕=紫・装備=金）に光ります。",
-      "  「詳細」タップでカードを拡大表示できる",
+      "  カード長押しで詳細を拡大表示できる",
       "- 「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・",
       "  骸骨・爪・三日月のオリジナル絵柄）と定型文（「ヒーホー！」など）を",
       "  送れます。送信者の名前付きで全員の画面に大きく表示され、",
@@ -6548,6 +6731,912 @@ function updateChatHistory() {
   document.getElementById("gh-open-guide").addEventListener("click", function () { modal.classList.add("open"); });
   document.getElementById("gh-close-guide").addEventListener("click", function () { modal.classList.remove("open"); });
   modal.addEventListener("click", function (ev) { if (ev.target === modal) modal.classList.remove("open"); });
+})();
+</script>
+<script>
+/* ================= PixiJS 対戦アリーナ（横持ち優先） =================
+   ゲーム本体（P2P・CPU・ルール・パック/デッキ・BGM・チャット）は
+   既存エンジンをそのまま使い、対戦画面の場＋手札だけを
+   PixiJSキャンバスで描く。Pixiが読めない環境ではHTML表示に戻る。 */
+(function () {
+  if (typeof PIXI === "undefined") return;
+  var TYPE_COLOR = { right: 0xe60012, torso: 0x2ea6ff, left: 0x9b5de5, equip: 0xf5b301, event: 0x222222 };
+  var app = null, scene = null, fxLayer = null, dragLayer = null;
+  var bgLayer = null, ambientLayer = null;
+  var PX = { W: 0, H: 0, slots: {}, hand: [], drag: null, particles: [], tweens: [],
+             hex: null, ready: false, needPick: false, status: "",
+             bgW: 0, bgH: 0, bgFar: null, bgMid: null, rings: [], beams: [], embers: [],
+             par: { x: 0, y: 0, tx: 0, ty: 0 },
+             reduced: !!(window.matchMedia &&
+               window.matchMedia("(prefers-reduced-motion: reduce)").matches) };
+  window.__pxState = PX;
+
+  function txt(str, size, color, weight, align) {
+    var t = new PIXI.Text(String(str), {
+      fontFamily: "'Noto Sans JP','Hiragino Kaku Gothic ProN',sans-serif",
+      fontSize: size, fontWeight: weight || "900", fill: color == null ? 0xffffff : color,
+      align: align || "center", stroke: 0x0a0a0a, strokeThickness: Math.max(2, size / 7),
+      lineJoin: "round", wordWrap: true, wordWrapWidth: 400
+    });
+    t.anchor.set(0.5);
+    return t;
+  }
+  function rr(g, x, y, w, h, r, fill, alpha, lineColor, lineW) {
+    if (lineW) g.lineStyle(lineW, lineColor, 1); else g.lineStyle(0);
+    g.beginFill(fill, alpha == null ? 1 : alpha);
+    g.drawRoundedRect(x, y, w, h, r);
+    g.endFill();
+    return g;
+  }
+  function hexPath(g, cx, cy, r) {
+    var pts = [];
+    for (var i = 0; i < 6; i++) {
+      var a = Math.PI / 3 * i - Math.PI / 2;
+      pts.push(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+    }
+    g.drawPolygon(pts);
+  }
+  function cardTexture(c) {
+    var meta = cardMeta(c.id);
+    var art = (typeof raceArt === "function") ? raceArt(meta.race) : null;
+    if (c.type === "equip" || c.type === "event") art = RACE_ART["夜魔"];
+    return art ? PIXI.Texture.from(art.img) : null;
+  }
+  function fitTxt(t, maxW) {
+    if (t.style.wordWrap) { t.style.wordWrap = false; t.updateText(true); }
+    if (t.width > maxW) t.scale.set(maxW / t.width);
+    return t;
+  }
+  function makeCard(id, w, h, opts) {
+    opts = opts || {};
+    var c = CARDS[id];
+    var box = new PIXI.Container();
+    if (!c) return box;
+    var col = TYPE_COLOR[c.type] || 0x333333;
+    var g = new PIXI.Graphics();
+    if (opts.glow) rr(g, -w/2-5, -h/2-5, w+10, h+10, 12, 0xffd60a, 0.9);
+    rr(g, -w/2, -h/2, w, h, 9, 0xffffff, 1);
+    rr(g, -w/2+2.5, -h/2+2.5, w-5, h-5, 8, 0x0b0b10, 1);
+    box.addChild(g);
+    /* イラスト（上部） */
+    var artH = h * 0.42, artY = -h/2 + 3;
+    var tex = cardTexture(c);
+    if (tex) {
+      var sp = new PIXI.Sprite(tex);
+      sp.anchor.set(0.5);
+      var mask = new PIXI.Graphics();
+      mask.beginFill(0xffffff); mask.drawRoundedRect(-w/2+4, artY, w-8, artH, 6); mask.endFill();
+      box.addChild(mask); sp.mask = mask;
+      var fit = function () {
+        var tw = tex.width || 512, th = tex.height || 512;
+        var sc = Math.max((w-8)/tw, artH/th) * 1.25;
+        sp.scale.set(sc);
+        var shift = c.type === "right" ? w*0.16 : c.type === "left" ? -w*0.16 : 0;
+        sp.position.set(shift, artY + artH/2 + h*0.03);
+      };
+      fit();
+      if (tex.baseTexture && !tex.baseTexture.valid) tex.baseTexture.once("loaded", fit);
+      box.addChild(sp);
+    }
+    /* 名前帯（部位色・白文字＋黒縁） */
+    var bandY = artY + artH + 2, bandH = h * 0.20;
+    var band = new PIXI.Graphics();
+    rr(band, -w/2+3, bandY, w-6, bandH, 5, col, 0.97);
+    box.addChild(band);
+    var name = c.type === "equip" ? c.frag + c.origin : c.frag;
+    var nt = txt(name, Math.max(11, Math.min(w*0.30, h*0.165)), 0xffffff);
+    nt.position.set(0, bandY + bandH/2);
+    box.addChild(fitTxt(nt, w - 9));
+    /* 武力・知力：下部の濃いバッジに大きな白数字（重なりなし） */
+    var statY = h/2 - h*0.275, statH = h * 0.245;
+    var sg = new PIXI.Graphics();
+    if (c.type !== "event") {
+      var bw = (w - 10) / 2;
+      rr(sg, -w/2+3, statY, bw, statH, 5, 0x2b0208, 1, 0xff2a3c, 2.5);
+      rr(sg, w/2-3-bw, statY, bw, statH, 5, 0x04182e, 1, 0x2ea6ff, 2.5);
+      box.addChild(sg);
+      var fs = Math.max(12, h * 0.19);
+      var pw = txt("武 " + c.power, fs, 0xffffff);
+      pw.style.strokeThickness = Math.max(3, fs / 4.5);
+      pw.position.set(-w/2 + 3 + bw/2, statY + statH/2);
+      box.addChild(fitTxt(pw, bw - 3));
+      var ws = txt("知 " + c.wisdom, fs, 0xffffff);
+      ws.style.strokeThickness = Math.max(3, fs / 4.5);
+      ws.position.set(w/2 - 3 - bw/2, statY + statH/2);
+      box.addChild(fitTxt(ws, bw - 3));
+    } else {
+      rr(sg, -w/2+3, statY, w-6, statH, 5, 0x2b2102, 1, 0xffd60a, 2.5);
+      box.addChild(sg);
+      var ev = txt("即発動", Math.max(12, h*0.18), 0xffd60a);
+      ev.position.set(0, statY + statH/2);
+      box.addChild(fitTxt(ev, w - 10));
+    }
+    /* 左上バッジ：部位 */
+    var badge = new PIXI.Graphics();
+    badge.lineStyle(2, 0xffffff, 1); badge.beginFill(col, 1);
+    hexPath(badge, -w/2+12, -h/2+12, 11.5); badge.endFill();
+    box.addChild(badge);
+    var bt = txt(TYPE_LABEL[c.type].slice(0,1), 11, 0xffffff);
+    bt.position.set(-w/2+12, -h/2+12); box.addChild(bt);
+    /* 右上：レア度の小プレート（詳細ボタンとは重ならない） */
+    var rp = new PIXI.Graphics();
+    rr(rp, w/2-31, -h/2+4, 27, 16, 4, 0x050505, 0.9, 0xffd60a, 1.5);
+    box.addChild(rp);
+    var rt = txt(rarityOf(c), 10, 0xffd60a);
+    rt.style.strokeThickness = 2;
+    rt.position.set(w/2-17.5, -h/2+12); box.addChild(rt);
+    if (c.god) {
+      var gp = new PIXI.Graphics();
+      rr(gp, -13, -h/2+4, 26, 16, 4, 0xffd60a, 1, 0x0a0a0a, 1.5);
+      box.addChild(gp);
+      var gt = txt("神", 11, 0x0a0a0a); gt.style.strokeThickness = 0;
+      gt.position.set(0, -h/2+12); box.addChild(gt);
+    }
+    if (opts.selected) {
+      var ck = new PIXI.Graphics();
+      ck.lineStyle(2, 0x0a0a0a, 1); ck.beginFill(0xffd60a, 1);
+      ck.drawCircle(-w/2+12, -h/2+33, 10); ck.endFill();
+      box.addChild(ck);
+      var ckt = txt("✓", 12, 0x0a0a0a); ckt.style.strokeThickness = 0;
+      ckt.position.set(-w/2+12, -h/2+33); box.addChild(ckt);
+    }
+    box.__cardId = id; box.__w = w; box.__h = h;
+    return box;
+  }
+  function makeBack(w, h) {
+    var box = new PIXI.Container();
+    var g = new PIXI.Graphics();
+    rr(g, -w/2, -h/2, w, h, 7, 0xffffff, 1);
+    rr(g, -w/2+2.5, -h/2+2.5, w-5, h-5, 6, 0x1b3a8f, 1);
+    g.lineStyle(2, 0xf5b301, 0.95);
+    g.drawEllipse(0, -h*0.08, w*0.30, h*0.16);
+    g.beginFill(0xe60012, 1); g.drawCircle(0, -h*0.08, Math.max(3, w*0.09)); g.endFill();
+    g.lineStyle(2, 0xf5b301, 0.8);
+    g.moveTo(-w*0.32, h*0.30); g.lineTo(0, h*0.16); g.lineTo(w*0.32, h*0.30);
+    box.addChild(g);
+    return box;
+  }
+  function plate(w, h, fill, alpha) {
+    var g = new PIXI.Graphics();
+    rr(g, -w/2, -h/2, w, h, Math.min(14, h/2), fill, alpha == null ? 0.88 : alpha, 0xffffff, 2);
+    return g;
+  }
+  function burst(x, y, color, n) {
+    for (var i = 0; i < (n || 26); i++) {
+      var p = new PIXI.Graphics();
+      var r = 2 + Math.random() * 4;
+      p.beginFill(color || 0xffd60a, 1); p.drawCircle(0, 0, r); p.endFill();
+      p.position.set(x, y);
+      var a = Math.random() * Math.PI * 2, sp = 1.5 + Math.random() * 4.5;
+      PX.particles.push({ g: p, vx: Math.cos(a)*sp, vy: Math.sin(a)*sp - 2, life: 1 });
+      fxLayer.addChild(p);
+    }
+  }
+  function flash() {
+    var g = new PIXI.Graphics();
+    g.beginFill(0xffffff, 0.55); g.drawRect(0, 0, PX.W, PX.H); g.endFill();
+    fxLayer.addChild(g);
+    PX.tweens.push({ g: g, t: 0, dur: 22, fn: function (k) { g.alpha = 0.55 * (1-k); },
+                     done: function () { g.destroy(); } });
+  }
+
+  function statusText(v) {
+    if (v.phase === "finished") return "優勝決定！";
+    if (v.stage === "ww3") return "第三次世界大戦！ 裏向きで召喚せよ";
+    if (v.stage === "action") return v.turn === v.me
+      ? (ui.exchangeMode ? "悪魔交換：残す1枚をタップ" : "あなたのターン！ 悪魔を合体召喚せよ")
+      : v.players[v.turn].name + " のターン…";
+    if (v.stage === "choose") return v.attacker && v.attacker.idx === v.me
+      ? "次に挑む相手を選べ！" : "相手を選んでいる…";
+    if (v.stage === "defend") return v.attacker && v.attacker.opp === v.me
+      ? "挑まれた！ 悪魔を召喚して迎え撃て" : "悪魔を召喚している…";
+    if (v.stage === "take") return v.attacker && v.attacker.idx === v.me
+      ? "奪うパーツを1枚選べ！" : "パーツを選んでいる…";
+    return "対戦中…";
+  }
+  function gradientTexture(stops, radial) {
+    var cv = document.createElement("canvas");
+    cv.width = radial ? 256 : 4; cv.height = 256;
+    var ctx = cv.getContext("2d");
+    var gr = radial
+      ? ctx.createRadialGradient(128, 118, 40, 128, 128, 190)
+      : ctx.createLinearGradient(0, 0, 0, 256);
+    stops.forEach(function (st) { gr.addColorStop(st[0], st[1]); });
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, cv.width, cv.height);
+    return PIXI.Texture.from(cv);
+  }
+  function seeded(i) { var x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); }
+  /* 3Dゲーム風アリーナ：奥の柱・月輪／遠近フロア／回る魔法陣／光線／霧／火の粉。
+     背景は専用レイヤーに保持し、再描画のたびに作り直さない。視差（パララックス）付き。 */
+  function buildBackground(W, H) {
+    if (!bgLayer || !ambientLayer) return;
+    PX.bgW = W; PX.bgH = H;
+    [bgLayer, ambientLayer].forEach(function (layer) {
+      layer.removeChildren().forEach(function (ch) { ch.destroy({ children: true }); });
+    });
+    PX.rings = []; PX.beams = []; PX.embers = [];
+    var far = new PIXI.Container(), mid = new PIXI.Container();
+    PX.bgFar = far; PX.bgMid = mid;
+    bgLayer.addChild(far); bgLayer.addChild(mid);
+    /* 空：深い藍→地平の金→暗い赤 */
+    var sky = new PIXI.Sprite(gradientTexture([
+      [0, "#070b26"], [0.38, "#16224d"], [0.58, "#3d3a5e"],
+      [0.68, "#8a6a3b"], [0.76, "#2c1a24"], [1, "#12060c"]]));
+    sky.width = W + 60; sky.height = H + 30; sky.position.set(-30, -15);
+    far.addChild(sky);
+    /* 星屑 */
+    var stars = new PIXI.Graphics();
+    for (var si = 0; si < 90; si++) {
+      stars.beginFill(0xffffff, 0.25 + seeded(si) * 0.6);
+      stars.drawCircle(seeded(si + 100) * (W + 40) - 20,
+        seeded(si + 200) * H * 0.52, seeded(si + 300) < 0.12 ? 1.8 : 1);
+      stars.endFill();
+    }
+    far.addChild(stars);
+    /* 月輪＋後光 */
+    var moon = new PIXI.Graphics();
+    moon.beginFill(0xffd60a, 0.10); moon.drawCircle(W/2, H*0.20, H*0.42); moon.endFill();
+    moon.lineStyle(3, 0xffd60a, 0.55); moon.drawCircle(W/2, H*0.20, H*0.34);
+    moon.lineStyle(1.5, 0xffffff, 0.35); moon.drawCircle(W/2, H*0.20, H*0.30);
+    moon.beginFill(0xfff3c4, 0.9); moon.drawCircle(W/2, H*0.20, H*0.085); moon.endFill();
+    far.addChild(moon);
+    /* 遠景の柱とアーチ（左右のシルエット） */
+    var arch = new PIXI.Graphics();
+    arch.lineStyle(Math.max(10, H*0.055), 0x14102e, 0.95);
+    arch.arc(W/2, H*0.66, W*0.40, Math.PI * 1.08, Math.PI * 1.92);
+    arch.lineStyle(2, 0xffd60a, 0.35);
+    arch.arc(W/2, H*0.66, W*0.40 + Math.max(6, H*0.03), Math.PI * 1.10, Math.PI * 1.90);
+    far.addChild(arch);
+    [-1, 1].forEach(function (side) {
+      for (var i = 0; i < 4; i++) {
+        var t = i / 3;
+        var px = W/2 + side * W * (0.20 + t * 0.30);
+        var pw = W * (0.035 + t * 0.045), ph = H * (0.52 - t * 0.10);
+        var baseY = H * (0.66 + t * 0.16), topY = baseY - ph;
+        var pil = new PIXI.Graphics();
+        pil.beginFill(0x2a1e5c, 0.97);
+        pil.drawPolygon([px-pw/2, baseY, px-pw*0.36, topY, px+pw*0.36, topY, px+pw/2, baseY]);
+        pil.endFill();
+        pil.beginFill(0x241a4d, 0.96);
+        pil.drawRect(px-pw*0.55, topY-7, pw*1.1, 9);
+        pil.drawRect(px-pw*0.6, baseY-8, pw*1.2, 9);
+        pil.endFill();
+        pil.lineStyle(2.5, 0xffd60a, 0.7);
+        pil.moveTo(px - side*pw*0.36, topY); pil.lineTo(px - side*pw/2, baseY);
+        pil.beginFill(0xff9a3c, 0.95);
+        pil.drawCircle(px, topY - 14, 3.5); pil.endFill();
+        pil.beginFill(0xff9a3c, 0.20);
+        pil.drawCircle(px, topY - 14, 12); pil.endFill();
+        far.addChild(pil);
+      }
+      /* 浮遊する岩片 */
+      for (var j = 0; j < 3; j++) {
+        var fx = W/2 + side * W * (0.30 + j * 0.11), fy = H * (0.16 + j * 0.13);
+        var fs = 7 + j * 4, shard = new PIXI.Graphics();
+        shard.beginFill(0x1d1540, 0.95);
+        shard.drawPolygon([fx, fy-fs, fx+fs*0.8, fy, fx, fy+fs*1.3, fx-fs*0.8, fy]);
+        shard.endFill();
+        shard.lineStyle(1.5, 0x8fd0ff, 0.5);
+        shard.moveTo(fx, fy-fs); shard.lineTo(fx, fy+fs*1.3);
+        far.addChild(shard);
+      }
+    });
+    /* 遠近フロア（楕円プラットフォーム＋透視グリッド） */
+    var cx = W/2, cy = H*0.68, rx = W*0.52, ry = H*0.50;
+    var floor = new PIXI.Graphics();
+    floor.beginFill(0x08141f, 1); floor.drawEllipse(cx, cy + 10, rx, ry); floor.endFill();
+    floor.beginFill(0x0e2e38, 1); floor.drawEllipse(cx, cy, rx, ry); floor.endFill();
+    floor.beginFill(0x14505a, 0.55); floor.drawEllipse(cx, cy - ry*0.18, rx*0.86, ry*0.78); floor.endFill();
+    mid.addChild(floor);
+    var grid = new PIXI.Graphics();
+    var gmask = new PIXI.Graphics();
+    gmask.beginFill(0xffffff); gmask.drawEllipse(cx, cy, rx*0.985, ry*0.97); gmask.endFill();
+    mid.addChild(gmask); grid.mask = gmask;
+    var horizonY = cy - ry*0.92;
+    for (var vi = -8; vi <= 8; vi++) {
+      grid.lineStyle(vi === 0 ? 2.5 : 1.5, vi === 0 ? 0xffd60a : 0x53d8e8, vi === 0 ? 0.55 : 0.30);
+      grid.moveTo(cx + vi * W * 0.012, horizonY);
+      grid.lineTo(cx + vi * W * 0.11, cy + ry * 1.05);
+    }
+    for (var hi = 0; hi <= 9; hi++) {
+      var ht = hi / 9, hy = horizonY + Math.pow(ht, 1.75) * (cy + ry*1.02 - horizonY);
+      grid.lineStyle(1.5, 0x53d8e8, 0.16 + ht * 0.30);
+      grid.moveTo(cx - rx, hy); grid.lineTo(cx + rx, hy);
+    }
+    /* 自陣（赤）／相手陣地（青）の色分け */
+    grid.beginFill(0x2ea6ff, 0.13); grid.drawRect(cx-rx, horizonY, rx*2, (cy-horizonY)*0.92); grid.endFill();
+    grid.beginFill(0xe60012, 0.14); grid.drawRect(cx-rx, cy, rx*2, ry*1.05); grid.endFill();
+    mid.addChild(grid);
+    var rim = new PIXI.Graphics();
+    rim.lineStyle(4, 0xffd60a, 0.9); rim.drawEllipse(cx, cy, rx, ry);
+    rim.lineStyle(2, 0xffffff, 0.45); rim.drawEllipse(cx, cy, rx*0.965, ry*0.94);
+    rim.lineStyle(2, 0xe60012, 0.75); rim.drawEllipse(cx, cy + 7, rx*0.995, ry*0.99);
+    mid.addChild(rim);
+    /* 召喚魔法陣（回転する破線リング＋ルーン刻み） */
+    var rcx = W/2, rcy = H*0.60;
+    var rune = new PIXI.Graphics();
+    rune.lineStyle(2, 0xffd60a, 0.5); rune.drawEllipse(rcx, rcy, W*0.30, H*0.30);
+    rune.lineStyle(1.5, 0xffffff, 0.35); rune.drawEllipse(rcx, rcy, W*0.20, H*0.20);
+    for (var ri = 0; ri < 36; ri++) {
+      var ra = ri / 36 * Math.PI * 2, long = ri % 3 === 0;
+      rune.lineStyle(long ? 2.5 : 1.5, 0xffd60a, long ? 0.8 : 0.45);
+      rune.moveTo(rcx + Math.cos(ra)*W*0.285, rcy + Math.sin(ra)*H*0.285);
+      rune.lineTo(rcx + Math.cos(ra)*W*(long ? 0.325 : 0.312),
+                  rcy + Math.sin(ra)*H*(long ? 0.325 : 0.312));
+    }
+    mid.addChild(rune);
+    PX.rings.push(
+      { g: new PIXI.Graphics(), cx: rcx, cy: rcy, rx: W*0.345, ry: H*0.345,
+        color: 0xffd60a, width: 3, speed: 0.35, phase: 0, seg: 12, alpha: 0.85 },
+      { g: new PIXI.Graphics(), cx: rcx, cy: rcy, rx: W*0.245, ry: H*0.245,
+        color: 0x53d8e8, width: 2.5, speed: -0.55, phase: 1.3, seg: 9, alpha: 0.7 },
+      { g: new PIXI.Graphics(), cx: rcx, cy: rcy, rx: W*0.14, ry: H*0.14,
+        color: 0xff5964, width: 2, speed: 0.8, phase: 2.6, seg: 6, alpha: 0.65 });
+    PX.rings.forEach(function (r) { mid.addChild(r.g); });
+    /* 光線（加算ブレンド） */
+    [[W*0.06, 0, W*0.40, H*0.72], [W*0.94, 0, W*0.60, H*0.72],
+     [W*0.30, 0, W*0.48, H*0.66], [W*0.70, 0, W*0.52, H*0.66]].forEach(function (b, bi) {
+      var beam = new PIXI.Graphics();
+      beam.beginFill(0xffe9a8, 1);
+      beam.drawPolygon([b[0]-16, b[1], b[0]+16, b[1], b[2]+34, b[3], b[2]-34, b[3]]);
+      beam.endFill();
+      beam.blendMode = PIXI.BLEND_MODES.ADD;
+      beam.alpha = 0.08;
+      mid.addChild(beam);
+      PX.beams.push({ g: beam, phase: bi * 1.7 });
+    });
+    /* 両脇の炎の祭壇 */
+    [-1, 1].forEach(function (side) {
+      var bx = W/2 + side * W * 0.44, by = H * 0.70;
+      var alt = new PIXI.Graphics();
+      alt.beginFill(0xff9a3c, 0.22); alt.drawCircle(bx, by-16, 30); alt.endFill();
+      alt.blendMode = PIXI.BLEND_MODES.ADD;
+      mid.addChild(alt);
+      var bowl = new PIXI.Graphics();
+      bowl.beginFill(0x171233, 1);
+      bowl.drawPolygon([bx-17, by, bx+17, by, bx+9, by+13, bx-9, by+13]);
+      bowl.drawRect(bx-4, by+13, 8, 20);
+      bowl.endFill();
+      bowl.lineStyle(2, 0xffd60a, 0.7);
+      bowl.moveTo(bx-17, by); bowl.lineTo(bx+17, by);
+      bowl.beginFill(0xffb03c, 0.95);
+      bowl.drawPolygon([bx, by-30, bx+9, by-6, bx, by-12, bx-9, by-6]);
+      bowl.endFill();
+      bowl.beginFill(0xfff3c4, 0.95);
+      bowl.drawPolygon([bx, by-19, bx+5, by-5, bx, by-9, bx-5, by-5]);
+      bowl.endFill();
+      mid.addChild(bowl);
+    });
+    /* 霧＋ビネット */
+    var fog = new PIXI.Sprite(gradientTexture([
+      [0, "rgba(20,16,48,0)"], [0.55, "rgba(20,16,48,0.28)"], [1, "rgba(5,2,10,0.62)"]]));
+    fog.width = W + 40; fog.height = H * 0.52; fog.position.set(-20, H * 0.50);
+    mid.addChild(fog);
+    var vig = new PIXI.Sprite(gradientTexture([
+      [0, "rgba(0,0,0,0)"], [0.72, "rgba(0,0,0,0.08)"], [1, "rgba(0,0,0,0.55)"]], true));
+    vig.width = W + 40; vig.height = H + 30; vig.position.set(-20, -15);
+    mid.addChild(vig);
+    /* 火の粉・浮遊粒子（カードより手前、ドラッグより奥） */
+    var emberColors = [0xffd60a, 0xff9a3c, 0x8fd0ff, 0xff8f98];
+    for (var ei = 0; ei < 44; ei++) {
+      var eg = new PIXI.Graphics();
+      var er = 1 + seeded(ei + 500) * 2.4;
+      eg.beginFill(emberColors[ei % 4], 0.85); eg.drawCircle(0, 0, er); eg.endFill();
+      eg.blendMode = PIXI.BLEND_MODES.ADD;
+      eg.position.set(seeded(ei + 600) * W, seeded(ei + 700) * H);
+      ambientLayer.addChild(eg);
+      PX.embers.push({ g: eg, vy: 0.25 + seeded(ei + 800) * 0.7,
+        phase: seeded(ei + 900) * 6.28, baseX: eg.position.x });
+    }
+  }
+  function interactive(box, w, h) {
+    box.eventMode = "static"; box.cursor = "pointer";
+    box.hitArea = new PIXI.Rectangle(-w/2, -h/2, w, h);
+    return box;
+  }
+  function sideBtn(x, y, w, h, label, enabled, fill, onTap) {
+    var btn = new PIXI.Container();
+    var g = new PIXI.Graphics();
+    rr(g, -w/2, -h/2, w, h, 8, enabled ? fill : 0x2a2f38, enabled ? 0.94 : 0.75,
+       0xffffff, 2);
+    btn.addChild(g);
+    var t = txt(label, 13.5, enabled ? 0xffffff : 0x9aa3ad);
+    btn.addChild(fitTxt(t, w - 10));
+    btn.position.set(x, y);
+    if (enabled) {
+      interactive(btn, w, h);
+      btn.on("pointertap", onTap);
+    }
+    scene.addChild(btn);
+    return btn;
+  }
+  function rebuild() {
+    var v = view;
+    if (!v || !app) return;
+    scene.removeChildren().forEach(function (ch) { ch.destroy({ children: true }); });
+    PX.slots = {}; PX.hand = [];
+    var W = PX.W, H = PX.H;
+    if (PX.bgW !== W || PX.bgH !== H) buildBackground(W, H);
+    PX.needPick = (v.stage === "action" && v.turn === v.me) ||
+      (v.stage === "defend" && v.attacker && v.attacker.opp === v.me) ||
+      (v.stage === "ww3" && v.ww3Submitted && !v.ww3Submitted[v.me]);
+    PX.status = statusText(v);
+    var me = v.players[v.me];
+    var others = v.players.map(function (p, i) { return { p: p, i: i }; })
+      .filter(function (x) { return x.i !== v.me; });
+    var mainOpp = null;
+    if (v.attacker && v.attacker.idx !== v.me) mainOpp = v.players[v.attacker.idx];
+    else if (v.stage === "action" && v.turn !== v.me) mainOpp = v.players[v.turn];
+    else if (others.length) mainOpp = others[0].p;
+    var compact = !!(v.attacker &&
+      (v.stage === "choose" || v.stage === "defend" || v.stage === "take"));
+
+    /* 状況タイトル（左上の濃いプレート） */
+    var stW = Math.min(330, W * 0.40);
+    var stPl = plate(stW, 27, 0x12060c, 0.92);
+    stPl.position.set(stW/2 + 7, 20);
+    scene.addChild(stPl);
+    var st = txt("★ " + PX.status, 14.5, 0xffffff);
+    st.position.copyFrom(stPl.position);
+    scene.addChild(fitTxt(st, stW - 14));
+    /* 山札（右上プレート） */
+    var dkPl = plate(86, 24, 0x12060c, 0.9);
+    dkPl.position.set(W - 50, 19);
+    scene.addChild(dkPl);
+    var deckT = txt("山札 " + v.deckCount + "枚", 12, 0xffd60a);
+    deckT.position.copyFrom(dkPl.position);
+    scene.addChild(deckT);
+    /* 他プレイヤー小プレート（左列・タイトルの下） */
+    others.slice(0, 5).forEach(function (x, idx) {
+      var pw2 = 124, ph2 = 20;
+      var pl = plate(pw2, ph2, v.turn === x.i ? 0xe60012 : 0x101014, 0.9);
+      pl.position.set(pw2/2 + 7, 47 + idx * (ph2 + 3));
+      scene.addChild(pl);
+      var t = txt(x.p.name + " ★" + x.p.hall.length + "/" + v.needed + " " + x.p.handCount + "枚",
+        10.5, 0xffffff);
+      t.position.copyFrom(pl.position);
+      scene.addChild(fitTxt(t, pw2 - 8));
+    });
+
+    /* 相手の手札（裏面）＋プラットフォーム */
+    var backW = Math.min(27, H * 0.095), backH = backW * 1.38;
+    var backY = backH/2 + 5;
+    var platY = backY + backH/2 + 12;
+    if (mainOpp) {
+      var nBack = Math.min(mainOpp.handCount || 0, 8);
+      var step = backW * 0.62;
+      for (var bi = 0; bi < nBack; bi++) {
+        var bk = makeBack(backW, backH);
+        bk.position.set(W/2 + (bi - (nBack-1)/2) * step, backY);
+        bk.rotation = (bi - (nBack-1)/2) * 0.05;
+        scene.addChild(bk);
+      }
+      var plat = new PIXI.Graphics();
+      plat.beginFill(0x1a0f2e, 0.94);
+      plat.drawEllipse(W/2, platY, W*0.155, 13);
+      plat.endFill();
+      plat.lineStyle(2.5, 0xffd60a, 0.95);
+      plat.drawEllipse(W/2, platY, W*0.155, 13);
+      scene.addChild(plat);
+      var oname = txt(mainOpp.name + "　★" + mainOpp.hall.length + "/" + v.needed +
+        "　手札" + mainOpp.handCount + "枚", 12.5, 0xffffff);
+      oname.position.set(W/2, platY);
+      scene.addChild(fitTxt(oname, W * 0.30));
+    }
+    /* 攻撃側の召喚悪魔（コンパクトな帯＋合計プレート） */
+    if (compact) {
+      var ids = v.attacker.parts.concat(v.attacker.equip ? [v.attacker.equip] : []);
+      /* 合計プレートは右端に固定し、カード列はその左の領域に収める（重ならない） */
+      var labW = Math.min(205, Math.max(158, W * 0.26));
+      var cardsRightLimit = W - labW - 26;
+      var cardsLeftLimit = 142;
+      var cw = Math.min(38, H * 0.145,
+        (cardsRightLimit - cardsLeftLimit) / ids.length - 7);
+      var ch = cw * 1.18;
+      var oppY = platY + 10 + ch/2 + 2;
+      /* カード列＋合計プレートをひと組として中央に置く */
+      var cardsW = ids.length * cw + (ids.length - 1) * 7;
+      var groupLeft = Math.max(cardsLeftLimit, (W - (cardsW + 14 + labW)) / 2);
+      var cardsCX = groupLeft + cardsW / 2;
+      var labCX = groupLeft + cardsW + 14 + labW / 2;
+      ids.forEach(function (id, i2) {
+        var sh = new PIXI.Graphics();
+        sh.beginFill(0x000000, 0.4);
+        sh.drawEllipse(cardsCX + (i2-(ids.length-1)/2)*(cw+7), oppY + ch/2 + 3, cw*0.54, 6);
+        sh.endFill(); scene.addChild(sh);
+        var cd = interactive(makeCard(id, cw, ch, {}), cw, ch);
+        cd.position.set(cardsCX + (i2-(ids.length-1)/2)*(cw+7), oppY);
+        cd.__source = "opp"; cd.__type = CARDS[id].type;
+        cd.on("pointerdown", onCardDown);
+        scene.addChild(cd);
+      });
+      var tot = summonTotals({ parts: v.attacker.parts, equip: v.attacker.equip });
+      var labPl = plate(labW, 46, 0x12060c, 0.94);
+      labPl.position.set(labCX, oppY);
+      scene.addChild(labPl);
+      var lab = txt(v.players[v.attacker.idx].name + " の悪魔\n武力 " + tot.power +
+        "　知力 " + tot.wisdom, 14, 0xffd60a);
+      lab.position.copyFrom(labPl.position);
+      scene.addChild(fitTxt(lab, labW - 12));
+    }
+
+    /* 自分のスロット（右腕・胴体・左腕・装備）：大きく、数値が読める */
+    var slotW = compact ? Math.min(54, H*0.20, W*0.072) : Math.min(72, H*0.255, W*0.092);
+    var slotH = slotW * 1.18;
+    var slotCY = compact ? H * 0.565 : H * 0.425;
+    var slotCX = W * 0.49;
+    var gap = slotW + 14;
+    ["right","torso","left","equip"].forEach(function (type, i3) {
+      var x = slotCX + (i3 - 1.5) * gap, y = slotCY;
+      var sh2 = new PIXI.Graphics();
+      sh2.beginFill(0x000000, 0.45); sh2.drawEllipse(x, y + slotH/2 + 5, slotW*0.58, 8); sh2.endFill();
+      scene.addChild(sh2);
+      var glow = new PIXI.Graphics();
+      rr(glow, x-slotW/2-6, y-slotH/2-6, slotW+12, slotH+12, 14, 0xffd60a, 0.8);
+      glow.alpha = 0; scene.addChild(glow);
+      PX.slots[type] = { x: x, y: y, w: slotW, h: slotH, glow: glow };
+      var selId = ui.sel[type];
+      if (selId && CARDS[selId]) {
+        var cd2 = interactive(makeCard(selId, slotW, slotH, { glow: true, selected: true }),
+          slotW, slotH);
+        cd2.position.set(x, y);
+        cd2.__source = "slot"; cd2.__type = type;
+        cd2.on("pointerdown", onCardDown);
+        scene.addChild(cd2);
+      } else {
+        var eg = new PIXI.Graphics();
+        rr(eg, x-slotW/2, y-slotH/2, slotW, slotH, 10, 0x0a1420, 0.62,
+           TYPE_COLOR[type], 3.5);
+        scene.addChild(eg);
+        var lt = txt(TYPE_LABEL[type], Math.max(15, slotW*0.27), 0xffffff);
+        lt.position.set(x, y - 9); scene.addChild(lt);
+        var ht = txt(type === "equip" ? "任意" : "ドラッグで置く",
+          Math.max(9.5, slotW*0.155), 0xffd60a);
+        ht.position.set(x, y + slotH*0.24); scene.addChild(fitTxt(ht, slotW - 6));
+      }
+    });
+    /* 合計カウンター（スロットと手札の間の専用プレート・他と重ならない） */
+    var pt = partialTotals();
+    var cnt = ["right","torso","left"].filter(function (t2) { return !!ui.sel[t2]; }).length;
+    PX.ready = selectionReady();
+    var totW = Math.min(400, W * 0.52);
+    var totY = slotCY + slotH/2 + 15;
+    var cpl = plate(totW, 28, 0x050505, 0.95);
+    cpl.position.set(slotCX, totY);
+    scene.addChild(cpl);
+    var ct = txt("武力 " + pt.power + "　知力 " + pt.wisdom + "　部位 " + cnt + "/3" +
+      (PX.ready ? "　" + summonName(selectedSummon()) : "") +
+      "　手札" + (me.hand ? me.hand.length : 0) + "枚", 16, 0xffd60a);
+    ct.position.copyFrom(cpl.position);
+    scene.addChild(fitTxt(ct, totW - 16));
+
+    /* 右側 六角形アクションボタン */
+    var hexR = Math.min(47, H * 0.175);
+    var hexX = W - hexR - 10, hexY = slotCY;
+    var hexActive = ui.exchangeMode ? !!ui.keepSel : (PX.ready && PX.needPick);
+    PX.hexActive = hexActive;
+    var hex = new PIXI.Container();
+    var hg = new PIXI.Graphics();
+    if (hexActive) {
+      hg.beginFill(0xffd60a, 0.85); hexPath(hg, 0, 0, hexR + 7); hg.endFill();
+    }
+    hg.lineStyle(4, 0xffffff, 1);
+    hg.beginFill(hexActive ? 0x1b6fe0 : 0x46586a, 1);
+    hexPath(hg, 0, 0, hexR); hg.endFill();
+    hg.lineStyle(2, 0xbfe0ff, 0.9); hexPath(hg, 0, 0, hexR - 7);
+    hex.addChild(hg);
+    var hexLabel = ui.exchangeMode ? (ui.keepSel ? "交換\n確定" : "残す1枚を\n選んで") :
+      v.stage === "defend" ? "迎撃！" : v.stage === "ww3" ? "裏向き\n召喚" :
+      PX.needPick ? "悪魔\n召喚！" : "待機中";
+    var htxt = txt(hexLabel, hexR * 0.36, 0xffffff);
+    hex.addChild(htxt);
+    hex.position.set(hexX, hexY);
+    interactive(hex, hexR*2, hexR*2);
+    hex.on("pointertap", function () {
+      if (ui.exchangeMode) {
+        if (!ui.keepSel) return;
+        flash(); burst(hexX, hexY, 0xffd60a, 34);
+        if (typeof playSfx === "function") playSfx("decide");
+        sendIntent({ type: "exchange", keepId: ui.keepSel });
+        return;
+      }
+      if (!PX.ready || !PX.needPick) return;
+      flash(); burst(hexX, hexY, 0xffd60a, 34);
+      if (typeof playSfx === "function") playSfx("decide");
+      var parts = [ui.sel.right, ui.sel.torso, ui.sel.left];
+      if (parts.indexOf(null) >= 0) return;
+      var type = v.stage === "defend" ? "defend" :
+        v.stage === "ww3" ? "ww3summon" : "summon";
+      sendIntent({ type: type, parts: parts, equip: ui.sel.equip });
+    });
+    scene.addChild(hex);
+    PX.hex = { x: hexX, y: hexY, r: hexR, box: hex };
+
+    /* 場の中のサブボタン（下部バーの代わり）：左列に交換／様子見、右にチャット */
+    var sideY = 47 + Math.min(others.length, 5) * 23 + 10;
+    if (v.stage === "action" && v.turn === v.me && !ui.exchangeMode) {
+      sideBtn(69, sideY, 124, 31, "悪魔交換", true, 0x101014, function () {
+        ui.exchangeMode = true; ui.keepSel = null;
+        if (typeof playSfx === "function") playSfx("select");
+        render();
+      });
+      sideBtn(69, sideY + 37, 124, 31, "様子を見る", true, 0x101014, function () {
+        if (typeof playSfx === "function") playSfx("cancel");
+        sendIntent({ type: "pass" });
+      });
+    } else if (ui.exchangeMode) {
+      sideBtn(69, sideY, 124, 31, "交換をやめる", true, 0x101014, function () {
+        ui.exchangeMode = false; ui.keepSel = null;
+        if (typeof playSfx === "function") playSfx("cancel");
+        render();
+      });
+    }
+    sideBtn(W - 54, hexY + hexR + 27, 92, 30, "チャット", true, 0xe60012, function () {
+      if (typeof toggleChatTray === "function") toggleChatTray();
+    });
+
+    /* 手札（下部・常に1段・全カードの武力／知力が見える） */
+    var hand = (me.hand || []).slice();
+    var order = { right: 0, torso: 1, left: 2, equip: 3, event: 4 };
+    hand.sort(function (a, b) { return order[CARDS[a].type] - order[CARDS[b].type]; });
+    var n = hand.length;
+    var handW = compact ? Math.min(52, H*0.198) : Math.min(68, H*0.255);
+    var stepX = n > 1 ? Math.min(handW + 7, (W - 26) / n) : handW + 7;
+    if (stepX < handW + 4) handW = Math.max(40, stepX - 4);
+    var handH = handW * 1.18;
+    var handCX = W / 2;
+    var baseY = H - handH/2 + 3;
+    hand.forEach(function (id, i4) {
+      var rx = handCX + (i4 - (n-1)/2) * stepX;
+      var selected = [ui.sel.right, ui.sel.torso, ui.sel.left, ui.sel.equip, ui.keepSel].indexOf(id) >= 0;
+      var lift = selected ? 5 : 0;
+      var sh3 = new PIXI.Graphics();
+      sh3.beginFill(0x000000, 0.45);
+      sh3.drawEllipse(rx, H - 3, handW*0.54, 6);
+      sh3.endFill(); scene.addChild(sh3);
+      var cd3 = interactive(makeCard(id, handW, handH, { glow: selected, selected: selected }),
+        handW, handH);
+      cd3.position.set(rx, baseY - lift);
+      cd3.__source = "hand"; cd3.__type = CARDS[id].type;
+      cd3.__home = { x: rx, y: cd3.position.y };
+      cd3.on("pointerdown", onCardDown);
+      scene.addChild(cd3);
+      PX.hand.push(cd3);
+    });
+  }
+
+  /* ---- ドラッグ（バネ追従・速度で傾く・吸着） ---- */
+  function onCardDown(ev) {
+    var box = ev.currentTarget;
+    var id = box.__cardId, type = box.__type;
+    var p = ev.getLocalPosition(scene);
+    var d = { id: id, type: type, source: box.__source, box: box,
+      startX: p.x, startY: p.y, x: box.position.x, y: box.position.y,
+      tx: p.x, ty: p.y, vx: 0, moved: false, ghost: null, longPressed: false,
+      home: box.__home || { x: box.position.x, y: box.position.y } };
+    PX.drag = d;
+    /* 長押し（約450ms・動かさない）で詳細。動いたらドラッグ優先でキャンセル */
+    d.longTimer = setTimeout(function () {
+      if (PX.drag !== d || d.moved) return;
+      d.longPressed = true;
+      ui.detail = { id: id, context: d.source === "slot" ? "unselect" :
+        d.source === "opp" ? "none" :
+        ui.exchangeMode ? "keep" : PX.needPick ? "pick" : "none" };
+      if (typeof playSfx === "function") playSfx("select");
+      render();
+    }, 450);
+  }
+  function startGhost(d) {
+    var w = Math.min(100, PX.H * 0.36), h = w * 1.18;
+    d.ghost = makeCard(d.id, w, h, { glow: true });
+    d.ghost.position.set(d.x, d.y);
+    d.ghost.scale.set(1.12);
+    dragLayer.addChild(d.ghost);
+    d.box.alpha = 0.25;
+  }
+  function endDrag(d, p) {
+    var id = d.id, type = d.type;
+    if (d.longTimer) { clearTimeout(d.longTimer); d.longTimer = null; }
+    if (d.ghost) { d.ghost.destroy({ children: true }); d.ghost = null; }
+    d.box.alpha = 1;
+    if (d.longPressed) { rebuild(); return; }
+    if (!d.moved) { tapCard(d); return; }
+    if (d.source === "hand" && PX.needPick && !ui.exchangeMode && type !== "event") {
+      var s = PX.slots[type];
+      if (s && Math.abs(p.x - s.x) < s.w * 0.95 && Math.abs(p.y - s.y) < s.h * 0.85) {
+        ui.sel[type] = id; ui.justPlaced = type;
+        if (typeof playSfx === "function") playSfx("select");
+        burst(s.x, s.y, TYPE_COLOR[type], 30);
+        render();
+        setTimeout(function () { ui.justPlaced = null; }, 400);
+        return;
+      }
+    }
+    if (d.source === "slot") {
+      var s2 = PX.slots[type];
+      var nearSlot = s2 && Math.abs(p.x - s2.x) < s2.w * 0.8 && Math.abs(p.y - s2.y) < s2.h * 0.75;
+      if (!nearSlot) {
+        ui.sel[type] = null;
+        if (typeof playSfx === "function") playSfx("deselect");
+        render(); return;
+      }
+    }
+    rebuild();
+  }
+  function tapCard(d) {
+    var id = d.id, type = d.type;
+    if (d.source === "opp") return; /* 相手カードは長押しで詳細のみ */
+    if (d.source === "slot") {
+      ui.sel[type] = null;
+      if (typeof playSfx === "function") playSfx("deselect");
+      render(); return;
+    }
+    if (ui.exchangeMode) { ui.keepSel = id; render(); return; }
+    if (PX.needPick && type !== "event") {
+      var turningOff = ui.sel[type] === id;
+      ui.sel[type] = turningOff ? null : id;
+      if (typeof playSfx === "function") playSfx(turningOff ? "deselect" : "select");
+      render();
+      if (!turningOff && PX.slots[type]) burst(PX.slots[type].x, PX.slots[type].y, TYPE_COLOR[type], 22);
+      return;
+    }
+    ui.detail = { id: id, context: "none" };
+    render();
+  }
+  function tick(delta) {
+    /* アリーナのアニメーション：回る魔法陣・光線の明滅・火の粉・視差 */
+    var now = PX.reduced ? 0 : Date.now() / 1000;
+    PX.rings.forEach(function (r) {
+      r.g.clear();
+      r.g.lineStyle(r.width, r.color, r.alpha);
+      for (var segI = 0; segI < r.seg; segI++) {
+        var a0 = r.phase + now * r.speed + segI * Math.PI * 2 / r.seg;
+        var a1 = a0 + Math.PI * 2 / r.seg * 0.62;
+        for (var k = 0; k <= 8; k++) {
+          var a = a0 + (a1 - a0) * k / 8;
+          var px = r.cx + Math.cos(a) * r.rx, py = r.cy + Math.sin(a) * r.ry;
+          if (k === 0) r.g.moveTo(px, py); else r.g.lineTo(px, py);
+        }
+      }
+    });
+    PX.beams.forEach(function (b) {
+      b.g.alpha = PX.reduced ? 0.07 : 0.055 + 0.05 * (0.5 + 0.5 * Math.sin(now * 0.9 + b.phase));
+    });
+    if (!PX.reduced) {
+      PX.embers.forEach(function (e) {
+        e.g.position.y -= e.vy * delta;
+        e.g.position.x = e.baseX + Math.sin(now * 1.6 + e.phase) * 9;
+        e.g.alpha = 0.45 + 0.45 * (0.5 + 0.5 * Math.sin(now * 3 + e.phase * 2));
+        if (e.g.position.y < -6) {
+          e.g.position.y = PX.H + 6;
+          e.baseX = Math.random() * PX.W;
+        }
+      });
+    }
+    PX.par.x += (PX.par.tx - PX.par.x) * 0.055;
+    PX.par.y += (PX.par.ty - PX.par.y) * 0.055;
+    var sway = PX.reduced ? 0 : Math.sin(now * 0.35) * 0.25;
+    if (PX.bgFar) PX.bgFar.position.set((PX.par.x + sway) * -7, PX.par.y * -3.5);
+    if (PX.bgMid) PX.bgMid.position.set((PX.par.x + sway) * -15, PX.par.y * -7);
+    if (ambientLayer) ambientLayer.position.set(PX.par.x * 10, PX.par.y * 5);
+    var d = PX.drag;
+    if (d && d.ghost) {
+      var px = d.x;
+      d.x += (d.tx - d.x) * 0.38 * Math.min(delta, 2);
+      d.y += (d.ty - d.y) * 0.38 * Math.min(delta, 2);
+      d.vx = d.x - px;
+      d.ghost.position.set(d.x, d.y);
+      d.ghost.rotation += ((Math.max(-0.32, Math.min(0.32, d.vx * 0.03))) - d.ghost.rotation) * 0.25;
+    }
+    Object.keys(PX.slots).forEach(function (type) {
+      var s = PX.slots[type];
+      var on = d && d.moved && d.source === "hand" && d.type === type && PX.needPick;
+      s.glow.alpha = on ? 0.45 + 0.35 * Math.sin(Date.now() / 110) : 0;
+    });
+    if (PX.hex && PX.hexActive) {
+      var sc = 1 + 0.05 * Math.sin(Date.now() / 160);
+      PX.hex.box.scale.set(sc);
+    } else if (PX.hex) PX.hex.box.scale.set(1);
+    for (var i = PX.particles.length - 1; i >= 0; i--) {
+      var p = PX.particles[i];
+      p.g.position.x += p.vx * delta; p.g.position.y += p.vy * delta;
+      p.vy += 0.16 * delta; p.life -= 0.022 * delta;
+      p.g.alpha = Math.max(0, p.life);
+      if (p.life <= 0) { p.g.destroy(); PX.particles.splice(i, 1); }
+    }
+    for (var j = PX.tweens.length - 1; j >= 0; j--) {
+      var tw = PX.tweens[j]; tw.t += delta;
+      var k = Math.min(1, tw.t / tw.dur);
+      tw.fn(k);
+      if (k >= 1) { PX.tweens.splice(j, 1); if (tw.done) tw.done(); }
+    }
+  }
+  function ensureApp(mount) {
+    if (app) return;
+    app = new PIXI.Application({
+      width: Math.max(320, mount.clientWidth), height: Math.max(240, mount.clientHeight),
+      backgroundAlpha: 0, antialias: true,
+      resolution: Math.min(2, window.devicePixelRatio || 1), autoDensity: true
+    });
+    bgLayer = new PIXI.Container(); scene = new PIXI.Container();
+    ambientLayer = new PIXI.Container();
+    fxLayer = new PIXI.Container(); dragLayer = new PIXI.Container();
+    app.stage.addChild(bgLayer); app.stage.addChild(scene);
+    app.stage.addChild(ambientLayer); app.stage.addChild(fxLayer);
+    app.stage.addChild(dragLayer);
+    /* 縦持ち時は画面全体をCSSで90度回しているため、ポインタ座標を
+       キャンバスのローカル座標へ正しく変換し直す */
+    if (app.renderer.events && app.renderer.events.mapPositionToPoint) {
+      var origMap = app.renderer.events.mapPositionToPoint.bind(app.renderer.events);
+      app.renderer.events.mapPositionToPoint = function (point, clientX, clientY) {
+        var rotated = document.body.classList.contains("battle") &&
+          window.matchMedia("(orientation: portrait)").matches;
+        if (!rotated) { origMap(point, clientX, clientY); return; }
+        var rect = app.view.getBoundingClientRect();
+        point.x = clientY - rect.top;
+        point.y = rect.width - (clientX - rect.left);
+      };
+    }
+    app.stage.eventMode = "static";
+    app.stage.on("pointermove", function (ev) {
+      if (PX.W > 0 && ev.global) {
+        PX.par.tx = Math.max(-1, Math.min(1, ev.global.x / PX.W * 2 - 1));
+        PX.par.ty = Math.max(-1, Math.min(1, ev.global.y / PX.H * 2 - 1));
+      }
+      var d = PX.drag; if (!d) return;
+      var p = ev.getLocalPosition(scene);
+      d.tx = p.x; d.ty = p.y;
+      if (!d.moved && Math.hypot(p.x - d.startX, p.y - d.startY) > 9) {
+        if (d.longTimer) { clearTimeout(d.longTimer); d.longTimer = null; }
+        d.moved = true;
+        if (d.source !== "opp" && !d.longPressed) startGhost(d);
+      }
+    });
+    var up = function (ev) {
+      var d = PX.drag; if (!d) return;
+      PX.drag = null;
+      endDrag(d, ev.getLocalPosition(scene));
+    };
+    app.stage.on("pointerup", up);
+    app.stage.on("pointerupoutside", up);
+    app.ticker.add(tick);
+    if (PIXI.Assets && RACE_ART) {
+      var urls = Object.keys(RACE_ART).map(function (k) { return RACE_ART[k].img; });
+      urls.push(LEGS_IMG);
+      PIXI.Assets.load(urls).then(function () { syncPixi(); }).catch(function () {});
+    }
+  }
+  function syncPixi() {
+    var mount = document.getElementById("pixi-mount");
+    if (!mount || !view || view.phase === "lobby") {
+      document.body.classList.remove("pixi-battle");
+      return;
+    }
+    ensureApp(mount);
+    document.body.classList.add("pixi-battle");
+    if (app.view.parentNode !== mount) mount.appendChild(app.view);
+    var w = mount.clientWidth, h = mount.clientHeight;
+    if (w < 50 || h < 50) { requestAnimationFrame(syncPixi); return; }
+    if (Math.abs(w - PX.W) > 1 || Math.abs(h - PX.H) > 1) {
+      PX.W = w; PX.H = h;
+      app.renderer.resize(w, h);
+      app.stage.hitArea = new PIXI.Rectangle(0, 0, w, h);
+      buildBackground(w, h);
+    }
+    if (!PX.drag) rebuild();
+  }
+  window.__pixiSync = syncPixi;
+  var origRender = render;
+  render = function () { origRender(); syncPixi(); };
+  var resizeTimer = null;
+  window.addEventListener("resize", function () {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(syncPixi, 60);
+  });
+  window.addEventListener("orientationchange", function () {
+    setTimeout(syncPixi, 120); setTimeout(syncPixi, 450);
+  });
+  syncPixi();
 })();
 </script>
 </body>
