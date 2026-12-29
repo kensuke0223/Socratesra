@@ -1465,8 +1465,23 @@
      召喚はキャンバス内の六角形ボタン、交換／様子見／チャットもキャンバス内ボタン */
   body.pixi-battle .battle-screen { grid-template-rows: auto auto auto minmax(0,1fr); }
   body.pixi-battle .action-bar { display: none; }
+  /* ☆（殿堂入り数）はキャンバス内だけで表示する：相手は左列プレートに1回、
+     自分は自陣側プレートに1回。HTML側のプレイヤー帯と二重に出さない */
+  body.pixi-battle .players-strip { display: none; }
+  body.pixi-battle .battle-screen { grid-template-rows: auto auto 0 minmax(0,1fr); }
   @media (orientation: landscape) and (max-height: 520px), (orientation: portrait) {
     body.pixi-battle .battle-screen { grid-template-rows: auto auto 0 minmax(0,1fr); }
+    /* カード詳細は横持ちでも閉じるボタンまで必ず画面内に収める */
+    .sheet-bg { padding: 8px; }
+    .sheet { padding: 10px 12px; }
+    .sheet h2 { font-size: 18px; margin-bottom: 5px; }
+    .detail-wrap { gap: 10px; }
+    .detail-card .card { width: min(138px, 34dvh); }
+    .detail-card .card .c-frag { font-size: 20px; }
+    .detail-info { font-size: 12.5px; line-height: 1.6; }
+    .detail-info .d-name { font-size: 16px; }
+    .sheet-foot { margin-top: 8px; }
+    .sheet-foot button { min-height: 44px; }
   }
 </style>
 </head>
@@ -3684,7 +3699,7 @@ function sendIntent(msg) {
 }
 function resetSelection() {
   ui.sel = { right: null, torso: null, left: null, equip: null };
-  ui.exchangeMode = false; ui.keepSel = null;
+  ui.exchangeMode = false; ui.keepSel = null; ui.detail = null;
 }
 
 function peerUnavailable() {
@@ -4193,7 +4208,7 @@ function homeHtml() {
     cardHtml(SAMPLE_SUMMON.equip, { small: true }) + "</div>" +
     '<div class="note" style="margin-top:10px">召喚カットイン（目線だけの帯）</div>' +
     '<div class="hp-art">' + chimeraArt(SAMPLE_SUMMON) + "</div>" +
-    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはバイオリン・チェロ・コントラバス・トランペット・ホルン・ティンパニ・大太鼓・ハープのコンサート風オーケストラで、覚えやすい7音モチーフが16小節ループで変奏されるよ。ホームは穏やかな弦とハープ、対戦中はテンポと金管・弦の刻みが増えて盛り上がり、召喚は一瞬の無音からファンファーレ、勝敗と殿堂入りにはモチーフのジングルが鳴るよ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。対戦の場は奥の相手陣地から手前の自陣へ傾いた立体アリーナで、手札の大きなカードを掴むと速度に合わせて傾きながら滑らかに付いてきて、場のスロットへ吸着して立つよ。手札は横持ち画面の下部に1段で並んで全カードの武力・知力が大きな数字で読めるよ。縦持ちでも対戦画面は横向きに表示されるよ（対応スロットが光り、合わない場所では手札へ戻る。タップ選択も併用可、場のカードは手札へドラッグで戻せる）（右腕=赤・胴体=青・左腕=紫・装備=金）。カードを長押しすると詳細を拡大表示できる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。勝敗でポイントが貯まり、60ポイントで6枚パックと交換できる。引いたカードはコレクションに残り、90枚のマイデッキを組んで各自の山札から引いて戦うよ。</p>' +
+    '<p class="note">右腕・胴体・左腕の悪魔パーツを合体させて召喚。3枚を並べると脚を除いた上半身の1枚絵になり、勝ち切って殿堂入りすると脚（聖杯）がそろって、頭から脚までの完成形が大きく表示されるよ。カットインは目線だけの横長の帯。カードの絵柄は人間ではなく悪魔そのものの姿で、赤背景に黒い影絵のような強いコントラスト＋仮面のような顔と赤い瞳。種族ごとに翼・角・獣や鳥や骸骨の要素が変わる。BGMはバイオリン・チェロ・コントラバス・トランペット・ホルン・ティンパニ・大太鼓・ハープのコンサート風オーケストラで、覚えやすい7音モチーフが16小節ループで変奏されるよ。曲は場面で分かれていて、ゲーム開始前は穏やかなハープと弦、対戦中は金管・打楽器・弦の刻みで駆ける曲、ゲーム終了後は勝ちなら長調の凱旋、負けなら低弦の静かな曲が結果画面で回り続けるよ。召喚は一瞬の無音からファンファーレ、勝敗と殿堂入りにはモチーフのジングルも鳴るよ。召喚・迎撃・バトルの衝突・勝敗・カードを奪う音・殿堂入りのファンファーレ・優勝・第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／フラッシュ／衝撃波の演出も付いたよ。対戦画面はスクロールなしの1画面で、相手情報・聖杯ルール・バトル場・手札・アクションボタン・チャットが同時に見えるよ。対戦の場は奥の相手陣地から手前の自陣へ傾いた立体アリーナで、手札の大きなカードを掴むと速度に合わせて傾きながら滑らかに付いてきて、場のスロットへ吸着して立つよ。手札は横持ち画面の下部に1段で並んで全カードの武力・知力が大きな数字で読めるよ。縦持ちでも対戦画面は横向きに表示されるよ（対応スロットが光り、合わない場所では手札へ戻る。タップ選択も併用可、場のカードは手札へドラッグで戻せる）（右腕=赤・胴体=青・左腕=紫・装備=金）。カードを長押しすると詳細を拡大表示できる。BGMと効果音は別々にON/OFF・音量調整できる（対戦中は上部の♪／SEと「記録」から）。「チャット」ボタンからスタンプ（目線・仮面・悪魔・翼・聖杯・骸骨・爪・三日月）と定型文（「ヒーホー！」など）も送れて、対戦中は全員の画面に名前付きで大きく出るよ（ホームでは自分の画面で試せる）。勝敗でポイントが貯まり、60ポイントで6枚パックと交換できる。引いたカードはコレクションに残り、90枚のマイデッキを組んで各自の山札から引いて戦うよ。</p>' +
     '<div class="note" style="margin-top:10px">悪魔たち（種族別・人間ではない異形の姿）</div>' +
     '<div class="cards">' +
     ["fig2-torso", "fig25-torso", "fig9-torso", "fig13-torso", "fig6-torso", "fig23-torso", "god-torso"]
@@ -4780,7 +4795,10 @@ function battleHtml(v) {
   var needPick = (v.stage === "action" && v.turn === v.me) ||
     (v.stage === "defend" && v.attacker && v.attacker.opp === v.me) ||
     (v.stage === "ww3" && v.ww3Submitted && !v.ww3Submitted[v.me]);
-  var showOverlay = ui.exchangeMode || v.stage === "choose" || v.stage === "take";
+  /* 悪魔交換はキャンバス内のバナー＋手札タップ＋六角形「交換確定」＋
+     「交換をやめる」で完結させる。暗いオーバーレイで場を覆うと
+     確定ボタンが見えず押せなくなるため、交換では出さない */
+  var showOverlay = v.stage === "choose" || v.stage === "take";
   var h = '<div class="battle-screen">' +
     battleTopHtml(v) + grailStripHtml(v) + playersStripHtml(v) +
     '<div class="pixi-wrap"><div id="pixi-mount" aria-label="PixiJS対戦アリーナ"></div>' +
@@ -4873,6 +4891,12 @@ function render() {
     if (award) ui.lastAward = award;
   }
   if (inBattle && view.phase === "playing") { ui.tcgOpen = false; ui.packResult = null; }
+  /* 交換モードは自分のアクション中だけ。場面が変わったら残さない
+     （詳細ポップアップも一緒に閉じて、画面に張り付かせない） */
+  if (ui.exchangeMode && !(view && view.phase === "playing" &&
+      view.stage === "action" && view.turn === view.me)) {
+    ui.exchangeMode = false; ui.keepSel = null; ui.detail = null;
+  }
   if (!inBattle && !ui.tcgOpen && !ui.packResult) { ui.detail = null; ui.showLog = false; }
   if (view && view.phase !== "finished") ui.finishedDismissed = false;
   var html = (mode === "home" || !view) ? homeHtml() : roomHtml(view);
@@ -4882,8 +4906,13 @@ function render() {
   app.innerHTML = html;
   var logEl = app.querySelector(".log");
   if (logEl) logEl.scrollTop = 0;
-  bgmBattle = !!(view && view.phase === "playing" &&
-    (view.stage === "choose" || view.stage === "defend" || view.stage === "take" || view.stage === "ww3"));
+  /* 音楽は3場面で分ける：開始前（ホーム／ロビー）／対戦中（全ステージ）／
+     終了後（勝ち・負けで別の曲）。切り替え時は前の曲を止めて頭から鳴らす */
+  var nextScene = (!view || view.phase === "lobby") ? "home" :
+    view.phase === "finished" ? (view.winner === view.me ? "result-win" : "result-lose") :
+    "battle";
+  if (typeof setMusicScene === "function") setMusicScene(nextScene);
+  else bgmBattle = nextScene === "battle";
   if (view) {
     var ls = view.lastSummon;
     if (ui.seenSummonSeq === null) {
@@ -5137,11 +5166,11 @@ document.addEventListener("click", function (ev) {
     if (c2) { ui.sel[c2.type] = null; render(); }
   }
   else if (action === "keep") {
-    ui.keepSel = id; ui.popId = id; render();
+    ui.keepSel = id; ui.popId = id; ui.detail = null; render();
     setTimeout(function () { ui.popId = null; }, 300);
   }
-  else if (action === "exchange-mode") { ui.exchangeMode = true; ui.keepSel = null; render(); }
-  else if (action === "cancel-exchange") { ui.exchangeMode = false; ui.keepSel = null; render(); }
+  else if (action === "exchange-mode") { ui.exchangeMode = true; ui.keepSel = null; ui.detail = null; render(); }
+  else if (action === "cancel-exchange") { ui.exchangeMode = false; ui.keepSel = null; ui.detail = null; render(); }
   else if (action === "confirm-exchange") {
     if (ui.keepSel) sendIntent({ type: "exchange", keepId: ui.keepSel });
   }
@@ -5530,8 +5559,21 @@ var sfxEnabled = true, userGestured = false;
 var sfxLog = [];
 try { window.__sokuSfxLog = sfxLog; } catch (e) {}
 var bgmStep = 0, bgmNextTime = 0, bgmLoopCount = 0, bgmBattle = false;
-var bgmIntensity = 0;          /* 0=ホーム 1=対戦。滑らかに遷移する */
-var bgmTempo = 112;            /* ホーム112 → 対戦132 へ滑らかに */
+/* 音楽の場面は3つに分ける。切り替え時は前の曲を止めて頭から鳴らす。
+   home=ゲーム開始前（ハープ＋弦の穏やかな曲・100BPM）
+   battle=対戦中（金管・打楽器・刻みの駆ける曲・136BPM）
+   result-win=終了後・勝ち（長調の凱旋ループ・100BPM）
+   result-lose=終了後・負け（低弦の静かなループ・72BPM） */
+var bgmScene = "home";
+var MUSIC_SCENES = {
+  "home": { tempo: 100, intensity: 0 },
+  "battle": { tempo: 136, intensity: 1 },
+  "result-win": { tempo: 100, intensity: 0 },
+  "result-lose": { tempo: 72, intensity: 0 }
+};
+try { window.__sokuMusicScene = function () { return bgmScene; }; } catch (e) {}
+var bgmIntensity = 0;          /* 0=開始前 1=対戦 */
+var bgmTempo = 100;
 var BGM_BPM = 132;
 var lastMelodyMidi = null;
 /* 主モチーフ（A4 D5 F5 A5 G5 F5 D5）。旋律・ジングル共通 */
@@ -5579,6 +5621,29 @@ var BGM_BARS = BGM_PROG.map(function (bar) {
   return { root: bar.root, chord: bar.chord, celloBase: bar.cello,
     trumpet: bar.trumpet, melody: melody };
 });
+/* 終了後の曲（ジングルではなく、結果画面で回り続ける専用ループ）。
+   勝ち＝D長調でモチーフを明るく、金管とハープとティンパニで凱旋。
+   負け＝Dmでモチーフを沈め、低弦とホルンとまばらなハープだけ。 */
+var RESULT_WIN_PROG = [
+  { root: 38, chord: [62, 66, 69], melody: [[0, 69, 4], [4, 74, 4], [8, 78, 4], [12, 81, 4]] },
+  { root: 43, chord: [59, 62, 67], melody: [[0, 79, 6], [6, 78, 4], [10, 74, 6]] },
+  { root: 45, chord: [61, 64, 69], melody: [[0, 76, 4], [4, 81, 4], [8, 85, 4], [12, 81, 4]] },
+  { root: 38, chord: [62, 66, 69, 74], melody: [[0, 86, 6], [6, 81, 4], [10, 78, 6]] },
+  { root: 47, chord: [59, 62, 66], melody: [[0, 74, 4], [4, 78, 4], [8, 83, 4], [12, 78, 4]] },
+  { root: 43, chord: [59, 62, 67], melody: [[0, 79, 4], [4, 74, 4], [8, 71, 4], [12, 74, 4]] },
+  { root: 45, chord: [61, 64, 69], melody: [[0, 73, 4], [4, 76, 4], [8, 81, 4], [12, 85, 4]] },
+  { root: 38, chord: [62, 66, 69, 74], melody: [[0, 86, 8], [8, 81, 4], [12, 78, 4]] }
+];
+var RESULT_LOSE_PROG = [
+  { root: 38, chord: [62, 65, 69], melody: [[0, 74, 8], [8, 72, 8]] },
+  { root: 34, chord: [58, 62, 65], melody: [[0, 70, 8], [8, 69, 8]] },
+  { root: 43, chord: [58, 62, 67], melody: [[0, 67, 8], [8, 65, 8]] },
+  { root: 33, chord: [57, 61, 64], melody: [[0, 64, 8], [8, 61, 8]] },
+  { root: 38, chord: [62, 65, 69], melody: [[0, 62, 8], [8, 65, 8]] },
+  { root: 34, chord: [58, 62, 65], melody: [[0, 70, 8], [8, 74, 8]] },
+  { root: 43, chord: [58, 62, 67], melody: [[0, 67, 12], [12, 65, 4]] },
+  { root: 33, chord: [57, 61, 64], melody: [[0, 64, 16]] }
+];
 function midiHz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 /* ヒューマナイズ：強弱とタイミングの微妙な揺らぎ */
 function humVel(v) { return v * (0.92 + Math.random() * 0.16); }
@@ -5910,7 +5975,9 @@ function scheduleStep(step, t, stepDur) {
   var mel = bar.melody[s16];
   if (mel) {
     var melDur = mel[1] * stepDur + 0.1;
-    stringNote(mel[0], t, melDur, 0.094 + battle * 0.014,
+    /* 開始前はハープが旋律を担い弦はそっと、対戦中は弦が前に出る */
+    if (battle < 0.12) harpNote(mel[0] + 12, t, 0.05);
+    stringNote(mel[0], t, melDur, 0.068 + battle * 0.04,
       { cutoff: 2900, attack: 0.07, vibrato: 5.6, vibDepth: 17, verb: 0.55,
         pan: -0.28, glideFrom: lastMelodyMidi });
     if (battle > 0.12 || barIdx >= 12) {
@@ -5927,8 +5994,9 @@ function scheduleStep(step, t, stepDur) {
     stringNote(celloMidi - 12, t, stepDur * 8 + 0.1, 0.062 + battle * 0.02,
       { cutoff: 600, attack: 0.14, vibrato: 4.1, vibDepth: 8, verb: 0.42, pan: 0.05, bow: 0.08 });
   }
-  /* トランペット：ホームはフレーズ頭だけ遠くに、対戦は刻みが増える */
-  if (bar.trumpet.indexOf(s16) >= 0 && (battle > 0.18 || (s16 === 0 && barIdx % 4 === 0))) {
+  /* トランペット：開始前の曲には出さない（対戦の曲との聞き分け）。
+     対戦中だけ刻みが入る */
+  if (bar.trumpet.indexOf(s16) >= 0 && battle > 0.18) {
     var top = bar.chord.slice(-2);
     var fanfare = [bar.root + 36, top[0] + 12, top[1] + 12];
     var tDur = s16 === 0 ? stepDur * 6 : stepDur * 3.4;
@@ -5957,15 +6025,15 @@ function scheduleStep(step, t, stepDur) {
   }
   /* ティンパニ・大太鼓・小太鼓：ホームは控えめ、対戦で底が厚くなる */
   if (s16 === 0) {
-    timpaniNote(bar.root, t, 0.3 + battle * 0.24);
+    timpaniNote(bar.root, t, 0.11 + battle * 0.43);
     if (battle > 0.2) bassDrumNote(t, 0.42 * battle);
   }
-  if (s16 === 8) timpaniNote(bar.root + 7, t, 0.24 + battle * 0.22);
+  if (s16 === 8) timpaniNote(bar.root + 7, t, 0.08 + battle * 0.38);
   if (battle > 0.25 && (s16 === 4 || s16 === 12)) {
     timpaniNote(bar.root, t, 0.3 * battle);
     orchestralSnare(t, 0.12 * battle);
   }
-  if (s16 === 0 && (barIdx === 0 || barIdx === 8) && step > 0) {
+  if (battle > 0.2 && s16 === 0 && (barIdx === 0 || barIdx === 8) && step > 0) {
     cymbalCrash(t, 0.055 + battle * 0.075);
   }
   /* フレーズ終わりのティンパニロールで次へ引っ張る（最終小節が最大） */
@@ -5976,19 +6044,104 @@ function scheduleStep(step, t, stepDur) {
     if (battle > 0.3) orchestralSnare(t + stepDur / 2, (0.09 + (s16 - 12) * 0.025) * battle);
   }
 }
+/* 終了後の曲：勝ちは長調の凱旋、負けは低弦の静かなループ。
+   どちらも結果画面にいる間ずっと回り、対戦／開始前の曲には戻らない */
+function scheduleResultStep(step, t, stepDur, win) {
+  var prog = win ? RESULT_WIN_PROG : RESULT_LOSE_PROG;
+  var barIdx = Math.floor(step / 16) % prog.length;
+  var bar = prog[barIdx];
+  var s16 = step % 16;
+  var barDur = stepDur * 16;
+  if (s16 === 0) {
+    bar.chord.forEach(function (m, i) {
+      stringNote(m, t, barDur + 0.12, win ? 0.034 : 0.03,
+        { cutoff: win ? 2000 : 1300, attack: 0.34, vibrato: 4.8, vibDepth: 9,
+          verb: 0.65, pan: -0.18 + i * 0.1 });
+    });
+    stringNote(bar.root + 12, t, barDur + 0.1, win ? 0.11 : 0.1,
+      { cutoff: 900, attack: 0.12, vibrato: 4.5, vibDepth: 11, verb: 0.45, pan: 0.26 });
+    stringNote(bar.root, t, barDur + 0.1, 0.07,
+      { cutoff: 560, attack: 0.14, vibrato: 4.0, vibDepth: 7, verb: 0.42, pan: 0.05, bow: 0.07 });
+    if (win) {
+      bar.chord.forEach(function (m) { trumpetNote(m + 12, t, stepDur * 6, 0.05); });
+      hornNote(bar.chord[0], t, stepDur * 8, 0.07);
+      timpaniNote(bar.root, t, 0.5);
+      bassDrumNote(t, 0.42);
+      if (barIdx % 4 === 0) cymbalCrash(t, 0.1);
+    } else {
+      hornNote(bar.chord[0] - 12, t, stepDur * 10, 0.05);
+      timpaniNote(bar.root, t, 0.16);
+    }
+  }
+  if (win && s16 === 8) {
+    bar.chord.forEach(function (m) { trumpetNote(m + 12, t, stepDur * 4, 0.042); });
+    timpaniNote(bar.root + 7, t, 0.4);
+  }
+  bar.melody.forEach(function (n) {
+    if (n[0] !== s16) return;
+    var melDur = n[2] * stepDur + 0.1;
+    if (win) {
+      stringNote(n[1], t, melDur, 0.1,
+        { cutoff: 3000, attack: 0.06, vibrato: 5.6, vibDepth: 16, verb: 0.55, pan: -0.28 });
+      trumpetNote(n[1], t, melDur, 0.04);
+    } else {
+      stringNote(n[1] - 12, t, melDur, 0.12,
+        { cutoff: 850, attack: 0.14, vibrato: 4.5, vibDepth: 11, verb: 0.55, pan: 0.26 });
+      stringNote(n[1], t, melDur, 0.032,
+        { cutoff: 1700, attack: 0.16, vibrato: 5.0, vibDepth: 12, verb: 0.65, pan: -0.25 });
+    }
+  });
+  if (win) {
+    if (s16 % 2 === 0) {
+      var arp = bar.chord.concat(bar.chord.map(function (m) { return m + 12; }));
+      harpNote(arp[(s16 / 2) % arp.length] + 12, t, 0.045);
+    }
+  } else if (s16 === 0 || s16 === 8) {
+    harpNote(bar.chord[s16 === 0 ? 0 : bar.chord.length - 1] + 12, t, 0.04);
+  }
+}
 function bgmScheduler() {
   while (bgmNextTime < audioCtx.currentTime + 0.16) {
-    /* 場面遷移：強さとテンポを数小節かけて滑らかに寄せる */
-    var target = bgmBattle ? 1 : 0;
-    bgmIntensity += (target - bgmIntensity) * 0.04;
-    if (Math.abs(target - bgmIntensity) < 0.01) bgmIntensity = target;
-    var targetTempo = bgmBattle ? 132 : 112;
-    bgmTempo += (targetTempo - bgmTempo) * 0.03;
+    var cfg = MUSIC_SCENES[bgmScene] || MUSIC_SCENES.home;
+    bgmIntensity += (cfg.intensity - bgmIntensity) * 0.08;
+    if (Math.abs(cfg.intensity - bgmIntensity) < 0.01) bgmIntensity = cfg.intensity;
+    bgmTempo += (cfg.tempo - bgmTempo) * 0.08;
+    if (Math.abs(cfg.tempo - bgmTempo) < 0.5) bgmTempo = cfg.tempo;
     var stepDur = 60 / bgmTempo / 4;
-    scheduleStep(bgmStep, bgmNextTime, stepDur);
+    if (bgmScene === "result-win" || bgmScene === "result-lose") {
+      scheduleResultStep(bgmStep, bgmNextTime, stepDur, bgmScene === "result-win");
+    } else {
+      scheduleStep(bgmStep, bgmNextTime, stepDur);
+    }
     bgmStep++;
     if (bgmStep % 256 === 0) bgmLoopCount++;
     bgmNextTime += stepDur;
+  }
+}
+/* 場面の切り替え：前の曲の予約を止め、短い無音を挟んで新しい曲を
+   頭（1小節目）から鳴らす。終了後は優勝ジングルが鳴り終わる頃に
+   結果の曲が入るよう少し長く空ける */
+function setMusicScene(scene) {
+  if (typeof MUSIC_SCENES === "undefined" || !MUSIC_SCENES[scene]) return;
+  if (scene === bgmScene) { bgmBattle = scene === "battle"; return; }
+  bgmScene = scene;
+  bgmBattle = scene === "battle";
+  var cfg = MUSIC_SCENES[scene];
+  bgmIntensity = cfg.intensity;
+  bgmTempo = cfg.tempo;
+  lastMelodyMidi = null;
+  if (!bgmPlaying || !audioCtx) return;
+  var now = audioCtx.currentTime;
+  var hold = (scene === "result-win" || scene === "result-lose") ? 2.6 : 0.45;
+  bgmStep = 0; bgmLoopCount = 0;
+  bgmNextTime = now + hold;
+  if (musicBus) {
+    var g = musicBus.gain;
+    g.cancelScheduledValues(now);
+    g.setValueAtTime(Math.max(0.0001, g.value), now);
+    g.linearRampToValueAtTime(0.0001, now + 0.32);
+    g.setValueAtTime(0.0001, now + Math.max(0.33, hold - 0.05));
+    g.linearRampToValueAtTime(1, now + hold + 0.35);
   }
 }
 /* ダッキング：ジングルの直前にBGMを落として「無音→一撃」を作る */
@@ -6089,8 +6242,9 @@ function startBgm() {
   if (audioCtx.state === "suspended") audioCtx.resume();
   bgmPlaying = true;
   bgmStep = 0; bgmLoopCount = 0; lastMelodyMidi = null;
-  bgmIntensity = bgmBattle ? 1 : 0;
-  bgmTempo = bgmBattle ? 132 : 112;
+  var cfg = MUSIC_SCENES[bgmScene] || MUSIC_SCENES.home;
+  bgmIntensity = cfg.intensity;
+  bgmTempo = cfg.tempo;
   if (musicBus) {
     musicBus.gain.cancelScheduledValues(audioCtx.currentTime);
     musicBus.gain.setValueAtTime(1, audioCtx.currentTime);
@@ -6969,7 +7123,7 @@ function updateChatHistory() {
       "  確立できない場合があります。その場合は別の回線でお試しください。",
       "- 悪魔カードの絵柄は赤×黒×白のコマ割り＋仮面と赤い瞳で描いたオリジナルの悪魔",
       "  イラスト（assets/demon-*.jpg、種族ごとに異形の姿が変わる）です。",
-      "  召喚カットインは目線だけの帯。BGMは弦・金管・打楽器・ハープのコンサート風オーケストラで、7音モチーフの16小節ループ。ホームは穏やか、対戦は盛り上がり、召喚・勝敗・殿堂入りにジングルが鳴ります。",
+      "  召喚カットインは目線だけの帯。BGMは弦・金管・打楽器・ハープのコンサート風オーケストラで、7音モチーフの16小節ループ。開始前は穏やかなハープと弦、対戦中は金管と打楽器で駆ける曲、終了後は勝ち・負けで別の結果曲が回ります。",
       "  召喚・迎撃・衝突・勝敗・奪取・殿堂入り／優勝ファンファーレ・",
       "  第三次世界大戦の警報・聖杯決定などの効果音と、画面の揺れ／",
       "  フラッシュ／衝撃波の演出もWebAudio生成のオリジナル音で付きます。",
@@ -7480,8 +7634,8 @@ function updateChatHistory() {
       plat.lineStyle(2.5, 0xffd60a, 0.95);
       plat.drawEllipse(W/2, platY, W*0.155, 13);
       scene.addChild(plat);
-      var oname = txt(mainOpp.name + "　★" + mainOpp.hall.length + "/" + v.needed +
-        "　手札" + mainOpp.handCount + "枚", 12.5, 0xffffff);
+      /* 相手の★は左列の小プレートに1回だけ。ここでは重ねて出さない */
+      var oname = txt(mainOpp.name + "　手札" + mainOpp.handCount + "枚", 12.5, 0xffffff);
       oname.position.set(W/2, platY);
       scene.addChild(fitTxt(oname, W * 0.30));
     }
@@ -7525,7 +7679,8 @@ function updateChatHistory() {
     /* 自分のスロット（右腕・胴体・左腕・装備）：大きく、数値が読める */
     var slotW = compact ? Math.min(54, H*0.20, W*0.072) : Math.min(72, H*0.255, W*0.092);
     var slotH = slotW * 1.18;
-    var slotCY = compact ? H * 0.565 : H * 0.425;
+    /* 交換中はスロットを少し下げて、上に案内バナーの場所を作る */
+    var slotCY = ui.exchangeMode ? H * 0.50 : compact ? H * 0.565 : H * 0.425;
     var slotCX = W * 0.49;
     var gap = slotW + 14;
     ["right","torso","left","equip"].forEach(function (type, i3) {
@@ -7572,6 +7727,33 @@ function updateChatHistory() {
     ct.position.copyFrom(cpl.position);
     scene.addChild(fitTxt(ct, totW - 16));
 
+    /* 自分の★（殿堂入り数）：自陣側・手札のすぐ上左に1回だけ大きく出す */
+    var ownHandW = compact ? Math.min(52, H * 0.198) : Math.min(68, H * 0.255);
+    var ownPl = plate(122, 28, 0xe60012, 0.96);
+    ownPl.position.set(68, H - ownHandW * 1.18 - 21);
+    scene.addChild(ownPl);
+    var ownT = txt("あなた ★" + me.hall.length + "/" + v.needed, 14.5, 0xffffff);
+    ownT.position.copyFrom(ownPl.position);
+    scene.addChild(fitTxt(ownT, 112));
+
+    /* 悪魔交換の案内バナー（場を覆わない帯。手札・確定・やめるは全部見える） */
+    if (ui.exchangeMode) {
+      var banW = Math.min(500, W * 0.58);
+      var banPl = plate(banW, 44, 0x12060c, 0.95);
+      banPl.position.set(W * 0.52, slotCY - slotH / 2 - 27);
+      scene.addChild(banPl);
+      var banT = txt(ui.keepSel
+        ? "★ 悪魔交換：残す1枚を選んだ！右の「交換確定」を押してね"
+        : "★ 悪魔交換：残す1枚を手札からタップしてね", 15.5, 0xffd60a);
+      banT.position.set(banPl.position.x, banPl.position.y - 10);
+      scene.addChild(fitTxt(banT, banW - 16));
+      var banS = txt(ui.keepSel
+        ? "残りは全部捨てて7枚まで引き直すよ（やめるは左のボタン）"
+        : "残りは全部捨てて7枚まで引き直すよ", 11.5, 0xffffff);
+      banS.position.set(banPl.position.x, banPl.position.y + 11);
+      scene.addChild(fitTxt(banS, banW - 16));
+    }
+
     /* 右側 六角形アクションボタン */
     var hexR = Math.min(47, H * 0.175);
     var hexX = W - hexR - 10, hexY = slotCY;
@@ -7597,6 +7779,7 @@ function updateChatHistory() {
     hex.on("pointertap", function () {
       if (ui.exchangeMode) {
         if (!ui.keepSel) return;
+        ui.detail = null;
         flash(); burst(hexX, hexY, 0xffd60a, 34);
         if (typeof playSfx === "function") playSfx("decide");
         sendIntent({ type: "exchange", keepId: ui.keepSel });
@@ -7618,7 +7801,7 @@ function updateChatHistory() {
     var sideY = 47 + Math.min(others.length, 5) * 23 + 10;
     if (v.stage === "action" && v.turn === v.me && !ui.exchangeMode) {
       sideBtn(69, sideY, 124, 31, "悪魔交換", true, 0x101014, function () {
-        ui.exchangeMode = true; ui.keepSel = null;
+        ui.exchangeMode = true; ui.keepSel = null; ui.detail = null;
         if (typeof playSfx === "function") playSfx("select");
         render();
       });
@@ -7627,8 +7810,8 @@ function updateChatHistory() {
         sendIntent({ type: "pass" });
       });
     } else if (ui.exchangeMode) {
-      sideBtn(69, sideY, 124, 31, "交換をやめる", true, 0x101014, function () {
-        ui.exchangeMode = false; ui.keepSel = null;
+      sideBtn(69, sideY, 124, 34, "交換をやめる", true, 0xe60012, function () {
+        ui.exchangeMode = false; ui.keepSel = null; ui.detail = null;
         if (typeof playSfx === "function") playSfx("cancel");
         render();
       });
@@ -7651,7 +7834,7 @@ function updateChatHistory() {
     hand.forEach(function (id, i4) {
       var rx = handCX + (i4 - (n-1)/2) * stepX;
       var selected = [ui.sel.right, ui.sel.torso, ui.sel.left, ui.sel.equip, ui.keepSel].indexOf(id) >= 0;
-      var lift = selected ? 5 : 0;
+      var lift = selected ? (ui.exchangeMode && id === ui.keepSel ? 11 : 5) : 0;
       var sh3 = new PIXI.Graphics();
       sh3.beginFill(0x000000, 0.45);
       sh3.drawEllipse(rx, H - 3, handW*0.54, 6);
@@ -7659,6 +7842,8 @@ function updateChatHistory() {
       var cd3 = interactive(makeCard(id, handW, handH, { glow: selected, selected: selected }),
         handW, handH);
       cd3.position.set(rx, baseY - lift);
+      /* 交換中は残す1枚以外を薄くして、選んだカードが一目で分かるように */
+      if (ui.exchangeMode && ui.keepSel && id !== ui.keepSel) cd3.alpha = 0.5;
       cd3.__source = "hand"; cd3.__type = CARDS[id].type;
       cd3.__home = { x: rx, y: cd3.position.y };
       cd3.on("pointerdown", onCardDown);
@@ -7733,7 +7918,11 @@ function updateChatHistory() {
       if (typeof playSfx === "function") playSfx("deselect");
       render(); return;
     }
-    if (ui.exchangeMode) { ui.keepSel = id; render(); return; }
+    if (ui.exchangeMode) {
+      ui.keepSel = id; ui.detail = null;
+      if (typeof playSfx === "function") playSfx("select");
+      render(); return;
+    }
     if (PX.needPick && type !== "event") {
       var turningOff = ui.sel[type] === id;
       ui.sel[type] = turningOff ? null : id;
